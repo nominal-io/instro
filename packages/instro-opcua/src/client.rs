@@ -4,6 +4,7 @@ use std::sync::mpsc;
 
 use futures_util::StreamExt;
 use opcua::client::ClientBuilder;
+use opcua::client::ConnectionSource;
 use opcua::client::Session;
 use opcua::client::SessionDropGuard;
 use opcua::client::SessionEventLoop;
@@ -24,6 +25,16 @@ use crate::config::{self};
 use crate::error;
 use crate::util;
 use crate::values::EndpointDescription;
+
+struct DialUrl<'a>(&'a str);
+
+impl<'a> ConnectionSource for DialUrl<'a> {
+    type Builder = &'a str;
+
+    fn get_connector(&self, _: &ua::EndpointDescription) -> Result<Self::Builder, ua::Error> {
+        Ok(self.0)
+    }
+}
 
 #[derive(Clone)]
 pub(crate) enum ClientState {
@@ -396,12 +407,12 @@ impl OpcUaClient {
             builder = builder.private_key_path(path);
         }
 
-        let mut factory = builder
+        let factory = builder
             .client()
             .map_err(|errors| PyValueError::new_err(errors.join("; ")))?;
 
         let endpoint = ua::EndpointDescription {
-            endpoint_url: endpoint_url.into(),
+            endpoint_url: endpoint_url.as_str().into(),
             security_policy_uri: opcua::crypto::SecurityPolicy::None.to_uri().into(),
             security_mode: ua::MessageSecurityMode::None,
             ..Default::default()
@@ -416,10 +427,24 @@ impl OpcUaClient {
         let (result_tx, result_rx) = mpsc::sync_channel(1);
 
         runtime.spawn(async move {
+            let connect = async {
+                let endpoints = factory
+                    .get_server_endpoints_from_url(endpoint_url.as_str())
+                    .await?;
+
+                factory
+                    .session_builder()
+                    .with_endpoints(endpoints)
+                    .connect_to_matching_endpoint(endpoint)?
+                    .with_connector(DialUrl(&endpoint_url))
+                    .user_identity_token(identity)
+                    .build(factory.certificate_store().clone())
+            };
+
             let resource = tokio::select! {
                 biased;
                 _ = &mut cancelled => return,
-                result = factory.connect_to_matching_endpoint(endpoint, identity) => result,
+                result = connect => result,
             };
 
             let result = match resource {
@@ -533,7 +558,8 @@ fn get_endpoints(
 ) -> PyResult<Vec<EndpointDescription>> {
     let mut builder = ClientBuilder::new()
         .application_name(config::APPLICATION_NAME)
-        .application_uri(config::APPLICATION_URI);
+        .application_uri(config::APPLICATION_URI)
+        .session_retry_limit(0);
 
     if let Some(path) = pki_dir.or_else(config::pki_dir) {
         builder = builder.pki_dir(path);

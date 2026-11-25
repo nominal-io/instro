@@ -6,6 +6,9 @@ from typing_extensions import TypeAlias
 
 from instro.unstable.opcua import OpcUaClient, get_endpoints
 
+from .conftest import _Run
+from .server import start_server
+
 Endpoint: TypeAlias = tuple[str, int]
 
 ENDPOINTS: set[Endpoint] = {
@@ -20,6 +23,36 @@ def test_discovery_returns_advertised_security_modes(endpoint: str, tmp_path: Pa
     endpoints = get_endpoints(endpoint, pki_dir=store)
     assert {(item.security_policy, int(item.security_mode)) for item in endpoints} == ENDPOINTS
     assert store.is_dir()
+
+
+def test_connect_uses_requested_port_when_discovery_advertises_another(
+    endpoint: str, run: _Run, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    discovery_server = run(start_server())
+    try:
+        assert discovery_server.bserver is not None
+        requested_url = f"opc.tcp://127.0.0.1:{discovery_server.bserver.port}/instro-tests/"
+
+        async def advertise_other_server() -> None:
+            discovery_server.set_match_discovery_endpoint_url(False)
+            discovery_server.set_match_discovery_client_ip(False)
+            for description in discovery_server.iserver.endpoints:
+                description.EndpointUrl = endpoint
+
+        async def has_active_session() -> bool:
+            return any(session.is_activated() for session in discovery_server.iserver._external_sessions.values())
+
+        run(advertise_other_server())
+        advertised = get_endpoints(requested_url, pki_dir=tmp_path)
+        assert {description.endpoint_url for description in advertised} == {endpoint}
+
+        with OpcUaClient.connect(requested_url):
+            assert run(has_active_session())
+    finally:
+        run(discovery_server.stop())
 
 
 @pytest.mark.parametrize("operation", ["discovery", "connect"])
