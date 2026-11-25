@@ -9,6 +9,7 @@ use opcua::client::ConnectionSource;
 use opcua::client::Session;
 use opcua::client::SessionDropGuard;
 use opcua::client::SessionEventLoop;
+use opcua::client::SessionPollResult;
 use opcua::client::transport::TcpConnector;
 use opcua::crypto::SecurityPolicy;
 use opcua::types as ua;
@@ -110,7 +111,20 @@ impl OpcUaClient {
 
         let (shutdown_tx, shutdown) = watch::channel(None);
 
-        let event_loop_driver = tokio::spawn(driver.enter().try_for_each(|_| ready(Ok(()))));
+        let event_loop_driver = tokio::spawn(async move {
+            driver
+                .enter()
+                .try_for_each(|event| {
+                    if matches!(event, SessionPollResult::Reconnected(_))
+                        && session.subscription_state().lock().len() > 0
+                    {
+                        session.trigger_publish_now();
+                    }
+
+                    ready(Ok(()))
+                })
+                .await
+        });
 
         tokio::spawn(async move {
             let result = match event_loop_driver.await {
