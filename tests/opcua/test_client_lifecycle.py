@@ -15,7 +15,7 @@ from asyncua.ua.status_codes import StatusCodes
 from typing_extensions import Any, TypeAlias
 
 from instro.unstable.opcua import IdentityToken, OpcUaClient, OpcUaError, get_endpoints
-from instro.unstable.opcua.types import MessageSecurityMode, SecurityPolicy
+from instro.unstable.opcua.types import MessageSecurityMode, NodeId, SecurityPolicy
 from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
 
 from .server import start_server
@@ -27,6 +27,32 @@ ENDPOINTS: set[Endpoint] = {
     (SecurityPolicy.BASIC256_SHA256.uri, int(MessageSecurityMode.SIGN)),
     (SecurityPolicy.BASIC256_SHA256.uri, int(MessageSecurityMode.SIGN_AND_ENCRYPT)),
 }
+
+
+def test_client_context_disconnects_network_but_retains_local_node_metadata(endpoint, connection_options):
+    with OpcUaClient.connect(endpoint, **connection_options) as client:
+        node = client.get_node("/Objects/2:Rig/2:Temperature")
+        assert node.value.value == 23.5
+
+    assert node.node_id == NodeId("ns=2;s=Temperature")
+    assert node.browse_path.starting_node == NodeId("i=84")
+    with pytest.raises(OpcUaError) as failure:
+        _ = node.value
+
+    assert failure.value.status_code.code == StatusCodes.BadServerNotConnected
+
+
+def test_node_retains_client_after_original_reference_is_deleted(endpoint, connection_options):
+    client = OpcUaClient.connect(endpoint, **connection_options)
+    try:
+        node = client.get_node("/Objects/2:Rig/2:Temperature")
+    finally:
+        del client
+
+    try:
+        assert node.value.value == 23.5
+    finally:
+        del node
 
 
 def test_discovery_returns_advertised_security_modes(endpoint: str, tmp_path: Path):
