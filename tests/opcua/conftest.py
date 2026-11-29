@@ -11,8 +11,7 @@ from asyncua.ua.attribute_ids import AttributeIds
 from pytest import FixtureRequest, MonkeyPatch, TempPathFactory
 from typing_extensions import Any, Coroutine, Generator, Protocol, TypeVar
 
-from instro.unstable.opcua import IdentityToken, Node, OpcUaClient
-from instro.unstable.opcua.types import MessageSecurityMode, SecurityPolicy
+from instro.unstable.opcua import Node, OpcUaClient
 
 from .server import CERT_DIR, start_server
 
@@ -97,18 +96,13 @@ def client(endpoint: str, tmp_path_factory: TempPathFactory) -> Generator[OpcUaC
         yield connected
 
 
-@pytest.fixture(scope="session")
-def test_nodes(server_node: NodeData, client_node: Node) -> tuple[NodeData, Node]:
-    return server_node, client_node
-
-
 @pytest.fixture
 def client_node(client: OpcUaClient) -> Node:
     return client.get_node("/Objects/2:Rig/2:Temperature")
 
 
 class ServerNode(Protocol):
-    """MonkeyPath-ing adapter for setting test-case-scoped attribute values on the test server node."""
+    """Override server node attributes for one test."""
 
     def set_attr(self, attribute_id: AttributeIds, value: ua.DataValue) -> None: ...
 

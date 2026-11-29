@@ -8,8 +8,10 @@ from asyncua.common.utils import ServiceError
 from asyncua.server.internal_session import InternalSession
 from asyncua.server.server import Server
 from asyncua.server.uaprocessor import UaProcessor
+from asyncua.ua.object_ids import ObjectIds
+from asyncua.ua.status_codes import StatusCodes
 from asyncua.ua.ua_binary import struct_from_binary
-from typing_extensions import Any, Awaitable, Callable, Generator, TypeAlias
+from typing_extensions import Any, Awaitable, Callable, Generator, Protocol, TypeAlias
 
 from instro.unstable.opcua import Node, OpcUaClient, OpcUaError
 from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
@@ -19,7 +21,11 @@ class SignalObserved(Exception):
     pass
 
 
-StalledReply: TypeAlias = tuple[Callable[[str, float], None], asyncio.Event, list[int], int, Callable[[], None]]
+class Arm(Protocol):
+    def __call__(self, method: str, release_after: float = 5) -> None: ...
+
+
+StalledReply: TypeAlias = tuple[Arm, asyncio.Event, list[int], int, Callable[[], None]]
 
 
 @pytest.fixture
@@ -38,7 +44,7 @@ def stalled_reply(
 
     signal.signal(signal.SIGINT, interrupt)
 
-    def arm(method, release_after: float = 5):
+    def arm(method: str, release_after: float = 5) -> None:
         original = getattr(InternalSession, method)
 
         # inject an interrupt signal while the client is waiting for the expected service reply
@@ -163,7 +169,7 @@ def test_interrupted_browse_finishes_the_held_page_and_releases_on_error(
         return results
 
     async def browse_next(processor, typeid, header, sequence, body):
-        if typeid != ua.NodeId(ua.Int32(ua.ObjectIds.BrowseNextRequest_Encoding_DefaultBinary)):
+        if typeid != ua.NodeId(ua.Int32(ObjectIds.BrowseNextRequest_Encoding_DefaultBinary)):
             return await process(processor, typeid, header, sequence, body)
 
         params = struct_from_binary(ua.BrowseNextParameters, body)
@@ -173,7 +179,7 @@ def test_interrupted_browse_finishes_the_held_page_and_releases_on_error(
         if params.ReleaseContinuationPoints:
             released_point.set()
         else:
-            status = ua.StatusCode(ua.UInt32(ua.StatusCodes.BadTimeout))
+            status = ua.StatusCode(ua.UInt32(StatusCodes.BadTimeout))
             response.Parameters.Results = [ua.BrowseResult(StatusCode=status)]
 
         processor.send_response(header.RequestHandle, sequence, response)
@@ -199,13 +205,13 @@ def test_interrupted_browse_finishes_the_held_page_and_releases_on_error(
         assert requests == [(False, [point]), (True, [point])]
 
 
-CloseHook: TypeAlias = Callable[[Callable[[], Awaitable[None]]], None]
+RequestHook: TypeAlias = Callable[[int, Callable[[], Awaitable[None]]], None]
 
 
 @pytest.fixture
 def closing_client(
     endpoint: str, connection_options: DefaultConnectionOptions, server: Server, monkeypatch: pytest.MonkeyPatch
-) -> Generator[tuple[OpcUaClient, CloseHook], None, None]:
+) -> Generator[tuple[OpcUaClient, RequestHook], None, None]:
     assert server.bserver is not None
     existing = set(server.bserver.clients)
     connection_options["request_timeout"] = 10
@@ -216,21 +222,22 @@ def closing_client(
             if peer not in existing and peer.processor is not None and peer.processor.session is not None
         )
         process = processor._process_message
-        close_request = ua.NodeId(ua.Int32(ua.ObjectIds.CloseSessionRequest_Encoding_DefaultBinary))
 
-        def on_close(hook):
+        def on_request(encoding_id: int, hook: Callable[[], Awaitable[None]]) -> None:
+            request = ua.NodeId(ua.Int32(encoding_id))
+
             async def intercept(typeid, header, sequence, body):
-                if typeid == close_request:
+                if typeid == request:
                     await hook()
                 return await process(typeid, header, sequence, body)
 
             monkeypatch.setattr(processor, "_process_message", intercept)
 
-        yield client, on_close
+        yield client, on_request
 
 
-def test_disconnect_waits_through_a_signal(closing_client: tuple[OpcUaClient, CloseHook]):
-    client, on_close = closing_client
+def test_disconnect_waits_through_a_signal(closing_client: tuple[OpcUaClient, RequestHook]):
+    client, on_request = closing_client
     released = asyncio.Event()
     observed = []
 
@@ -239,7 +246,7 @@ def test_disconnect_waits_through_a_signal(closing_client: tuple[OpcUaClient, Cl
         await asyncio.sleep(0.2)
         released.set()
 
-    on_close(stall)
+    on_request(ObjectIds.CloseSessionRequest_Encoding_DefaultBinary, stall)
     previous = signal.signal(signal.SIGINT, lambda *_: observed.append((get_ident(), released.is_set())))
     try:
         client.disconnect()
@@ -249,15 +256,15 @@ def test_disconnect_waits_through_a_signal(closing_client: tuple[OpcUaClient, Cl
     assert observed == [(get_ident(), True)]
 
 
-def test_disconnect_reports_a_rejected_close_session_after_shutdown(closing_client: tuple[OpcUaClient, CloseHook]):
-    client, on_close = closing_client
+def test_disconnect_reports_a_rejected_close_session_after_shutdown(closing_client: tuple[OpcUaClient, RequestHook]):
+    client, on_request = closing_client
 
     async def reject():
-        raise ServiceError(ua.UInt32(ua.StatusCodes.BadUserAccessDenied))
+        raise ServiceError(ua.UInt32(StatusCodes.BadUserAccessDenied))
 
-    on_close(reject)
+    on_request(ObjectIds.CloseSessionRequest_Encoding_DefaultBinary, reject)
     with pytest.raises(OpcUaError) as rejected:
         client.disconnect()
 
-    assert rejected.value.status_code.code == ua.StatusCodes.BadUserAccessDenied
+    assert rejected.value.status_code.code == StatusCodes.BadUserAccessDenied
     client.disconnect()

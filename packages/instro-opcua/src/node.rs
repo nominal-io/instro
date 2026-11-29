@@ -304,10 +304,10 @@ impl Node {
 
     /// list[Node]: All immediate local hierarchical children, across every page.
     ///
-    /// Out-of-server references are omitted with one aggregated ``RuntimeWarning``.
+    /// The client skips references to other servers and emits one ``RuntimeWarning``.
     /// Each page is bounded by the client decoder and any usable server array limit.
-    /// Enumeration failure returns no partial list and retains the original error.
-    /// If Python interrupts the wait, browsing continues in the background.
+    /// A failed browse raises the original error. If Python interrupts the wait,
+    /// browsing continues in the background.
     #[getter]
     fn children(&self, py: Python<'_>) -> PyResult<Vec<Self>> {
         let node = self.clone();
@@ -344,9 +344,8 @@ impl Node {
     ///         canonical or snake-case attribute name.
     ///
     /// Returns:
-    ///     AttributeValue: Result whose payload is already converted. Access
-    ///         ``.value`` to retrieve it. A failed conversion raises then.
-    ///         Bad or Uncertain sample quality alone does not raise.
+    ///     AttributeValue: The value, status, and timestamps from the server.
+    ///         A conversion error raises when you access ``value``.
     fn get_attribute(&self, py: Python<'_>, attr: &Bound<'_, PyAny>) -> PyResult<PyAttributeValue> {
         let attribute = attribute_id(attr)?;
         self.read_attribute(py, attribute)
@@ -443,6 +442,9 @@ impl OpcUaClient {
 
     /// Read the same attribute from several nodes in a batch.
     ///
+    /// The client splits translation and read requests as needed to fit its
+    /// decoded array limit.
+    ///
     /// Args:
     ///     nodes (Iterable[Node | RelativePath | str]): Nodes belonging to this client
     ///         or browse paths starting at RootFolder.
@@ -533,6 +535,8 @@ impl OpcUaClient {
     }
 
     /// Resolve paths from RootFolder and return Nodes in input order.
+    ///
+    /// The client splits translation requests as needed to fit its decoded array limit.
     #[pyo3(name = "_translate")]
     pub fn translate_py(&self, py: Python<'_>, paths: &Bound<'_, PyAny>) -> PyResult<Vec<Node>> {
         let paths = paths
