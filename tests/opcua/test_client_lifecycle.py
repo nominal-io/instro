@@ -8,8 +8,8 @@ import pytest
 from typing_extensions import TypeAlias
 
 from instro.unstable.opcua import OpcUaClient, get_endpoints
+from tests.opcua.conftest import AsyncRunner
 
-from .conftest import _Run
 from .server import start_server
 
 Endpoint: TypeAlias = tuple[str, int]
@@ -29,7 +29,7 @@ def test_discovery_returns_advertised_security_modes(endpoint: str, tmp_path: Pa
 
 
 def test_connect_uses_requested_port_when_discovery_advertises_another(
-    endpoint: str, run: _Run, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    endpoint: str, run: AsyncRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -82,7 +82,7 @@ def test_default_certificate_store_uses_local_data_directory(
 
 @pytest.mark.parametrize("operation", ["discovery", "connect"])
 def test_interrupted_handshake_closes_transport(
-    run: _Run, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str
+    run: AsyncRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str
 ):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     monkeypatch.setenv("HOME", str(tmp_path))

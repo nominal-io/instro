@@ -207,11 +207,17 @@ fn disconnected() -> PyErr {
 impl OpcUaClient {
     /// Connect anonymously with the native default connection settings.
     ///
+    /// Waiting releases the GIL. If Python interrupts the wait, cleanup starts
+    /// in the background.
+    ///
     /// Args:
     ///     endpoint_url (str): OPC UA server endpoint URL.
     ///
     /// Returns:
     ///     OpcUaClient: An activated shared client.
+    ///
+    /// Raises:
+    ///     KeyboardInterrupt: Python interrupts the connection wait.
     #[staticmethod]
     #[pyo3(signature = (endpoint_url))]
     fn connect(py: Python<'_>, endpoint_url: String) -> PyResult<Self> {
@@ -257,12 +263,12 @@ impl OpcUaClient {
         })
     }
 
-    /// Disconnect the shared session and wait for owned cleanup with the GIL released.
+    /// Disconnect the shared OPC UA session.
     ///
-    /// Admitted operations finish before the session is removed. This caller waits
-    /// if it takes cleanup ownership; repeated callers return without a shared
-    /// completion barrier. During recovery, native termination may skip graceful
-    /// protocol shutdown. This wait is not cancelled by Python signals.
+    /// Admitted operations finish first. The caller that takes the session waits
+    /// for shutdown with the GIL released and defers Python signals. A concurrent
+    /// caller can return before shutdown finishes. During recovery, the client can
+    /// stop without sending a CloseSession request.
     ///
     /// Raises:
     ///     OpcUaError: Native shutdown reports a failure.
@@ -332,7 +338,7 @@ impl OpcUaClient {
 
 /// Discover endpoint security, identity, and application metadata.
 ///
-/// Waiting releases the GIL and checks Python signals.
+/// The discovery wait releases the GIL and can be interrupted by Python signals.
 ///
 /// Args:
 ///     endpoint_url (str): OPC UA discovery endpoint URL.
@@ -344,6 +350,7 @@ impl OpcUaClient {
 ///
 /// Raises:
 ///     OpcUaError: Native endpoint discovery fails.
+///     KeyboardInterrupt: Python interrupts the discovery wait.
 #[pyfunction(signature = (endpoint_url, *, pki_dir = None))]
 fn get_endpoints(
     py: Python<'_>,

@@ -12,12 +12,12 @@ from .server import start_server
 T = TypeVar("T")
 
 
-class _Run(Protocol):
+class AsyncRunner(Protocol):
     def __call__(self, coroutine: Coroutine[Any, Any, T]) -> T: ...
 
 
 @pytest.fixture(scope="session")
-def run() -> Generator[_Run, None, None]:
+def run() -> Generator[AsyncRunner, None, None]:
     loop = asyncio.new_event_loop()
 
     def drive_loop() -> None:
@@ -45,7 +45,7 @@ def run() -> Generator[_Run, None, None]:
 
 
 @pytest.fixture(scope="session")
-def server(run: _Run) -> Generator[Server, None, None]:
+def server(run: AsyncRunner) -> Generator[Server, None, None]:
     peer = run(start_server())
     yield peer
     run(peer.stop())
