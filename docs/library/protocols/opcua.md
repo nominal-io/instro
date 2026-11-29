@@ -83,10 +83,10 @@ returns references to other servers, the client skips them and issues a
 ## Read several Nodes at once
 
 `client.read_nodes(nodes)` accepts a mix of Nodes, strings, and `RelativePath`
-objects. It resolves all paths from RootFolder in one translation request, then
-reads the selected attribute for every Node in one read request. Existing Nodes
-must belong to the client. Results follow input order. An empty input returns
-`[]` without contacting the server.
+objects. It resolves paths from RootFolder, then reads the selected attribute
+for every Node. The client splits translation and read requests as needed to fit
+its decoded array limit. Existing Nodes must belong to the client. Results
+follow input order. An empty input returns `[]` without contacting the server.
 
 ```python
 from instro.unstable.opcua import OpcUaClient

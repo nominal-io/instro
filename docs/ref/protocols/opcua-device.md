@@ -29,7 +29,8 @@ with OpcUaDevice("line_1", "line_1.json") as device:
 ```
 
 Construction validates the configuration without connecting. Opening the device
-connects and resolves all configured browse paths from RootFolder in one request.
+connects and resolves browse paths from RootFolder in configuration order.
+The client splits translation requests as needed to fit its decoded array limit.
 The names in `nodes` identify config entries. Use the browse path on `device.client`
 to get a node handle. The `client` property is available while the device is open.
 Use it for browsing, reading, and subscriptions, and use native node handles for
