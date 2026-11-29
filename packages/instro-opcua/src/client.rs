@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::mpsc;
 
 use futures_util::StreamExt;
 use opcua::client::ClientBuilder;
@@ -16,7 +15,6 @@ use pyo3::exceptions::PyRuntimeError;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use tokio::sync::RwLock;
-use tokio::sync::oneshot;
 use tokio::sync::watch;
 
 use crate::config::DurationInput;
@@ -40,15 +38,14 @@ impl<'a> ConnectionSource for DialUrl<'a> {
 pub(crate) enum ClientState {
     Recovering,
     Connected,
-    Finished(Result<ua::StatusCode, Arc<tokio::task::JoinError>>),
+    Finished(Option<(ua::StatusCode, String)>),
 }
 
 impl ClientState {
     pub(crate) fn finished_result(&self) -> Option<PyResult<()>> {
         match self {
-            Self::Finished(Ok(code)) if code.is_good() => Some(Ok(())),
-            Self::Finished(Ok(code)) => Some(Err(error::status(*code, "native session ended"))),
-            Self::Finished(Err(error)) => Some(Err(PyRuntimeError::new_err(error.to_string()))),
+            Self::Finished(None) => Some(Ok(())),
+            Self::Finished(Some((code, message))) => Some(Err(error::status(*code, message))),
             _ => None,
         }
     }
@@ -78,15 +75,15 @@ impl OpcUaClient {
         let (state_tx, state) = watch::channel(ClientState::Recovering);
         let progress = state_tx.clone();
 
-        let task = tokio::spawn(async move {
+        let event_loop_driver = tokio::spawn(async move {
             let events = driver.enter();
             tokio::pin!(events);
 
             while let Some(event) = events.next().await {
                 match event {
-                    Err(code) => return code,
+                    Err(code) => return Err(code),
 
-                    Ok(SessionPollResult::Reconnected(_)) => {
+                    Ok(SessionPollResult::Reconnected(_mode)) => {
                         progress.send_replace(ClientState::Connected);
                     }
 
@@ -102,11 +99,21 @@ impl OpcUaClient {
                 }
             }
 
-            ua::StatusCode::Good
+            Ok(())
         });
 
         tokio::spawn(async move {
-            state_tx.send_replace(ClientState::Finished(task.await.map_err(Arc::new)));
+            let result = match event_loop_driver.await {
+                Ok(result) => result.err().map(|s| {
+                    (
+                        s,
+                        "native event loop ended with a failure status".to_string(),
+                    )
+                }),
+                Err(e) => Some((ua::StatusCode::BadDisconnect, e.to_string())),
+            };
+
+            state_tx.send_replace(ClientState::Finished(result));
         });
 
         Self {
@@ -115,39 +122,21 @@ impl OpcUaClient {
         }
     }
 
-    async fn activate(self, cancelled: &mut oneshot::Receiver<()>) -> PyResult<Option<Self>> {
-        let activation = self.with_session(async |session| {
-            if session.wait_for_connection().await {
-                Ok(())
-            } else {
-                Err(disconnected())
-            }
-        });
+    async fn activate(self) -> PyResult<Self> {
+        let mut state = self.state.clone();
+        let state = state
+            .wait_for(|state| matches!(state, ClientState::Connected | ClientState::Finished(_)))
+            .await
+            .map_err(|e| {
+                PyRuntimeError::new_err(format!("native session supervisor ended: {}", e))
+            })?;
 
-        let mut completion = self.state.clone();
-
-        let activated = tokio::select! {
-            biased;
-            _ = cancelled => None,
-
-            result = wait_for_completion(&mut completion) =>
-                Some(result.and_then(|()| Err(disconnected()))),
-
-            result = activation => Some(result),
-        };
-
-        match activated {
-            Some(Ok(())) => Ok(Some(self)),
-
-            Some(Err(error)) => {
-                let _ = self.disconnect_async().await;
-                Err(error)
-            }
-
-            None => {
-                let _ = self.disconnect_async().await;
-                Ok(None)
-            }
+        match state.clone() {
+            ClientState::Connected => Ok(self),
+            ClientState::Finished(Some((code, message))) => Err(error::status(code, message)),
+            _ => Err(PyRuntimeError::new_err(
+                "native session supervisor ended without a result",
+            )),
         }
     }
 
@@ -187,36 +176,25 @@ impl OpcUaClient {
             return Ok(());
         };
 
-        let mut state = self.state.clone();
-        let healthy = matches!(*state.borrow_and_update(), ClientState::Connected);
-
-        let result = if healthy {
-            let disconnect = session.disconnect();
-            tokio::pin!(disconnect);
-
-            loop {
-                tokio::select! {
-                    biased;
-                    result = &mut disconnect => break result.map_err(error::native),
-
-                    changed = state.changed() => {
-                        changed
-                            .map_err(|_| PyRuntimeError::new_err("native session supervisor ended"))?;
-
-                        if !matches!(*state.borrow_and_update(), ClientState::Connected) {
-                            break Ok(());
-                        }
-                    }
-                }
-            }
-        } else {
-            Ok(())
-        };
-
+        let close = session.disconnect().await.map_err(error::native);
         drop(session);
-        let completion = wait_for_completion(&mut state).await;
 
-        result.and(completion)
+        let mut state = self.state.clone();
+        let shutdown = state
+            .wait_for(|state| matches!(state, ClientState::Finished(_)))
+            .await
+            .map_err(|error| PyRuntimeError::new_err(error.to_string()))
+            .and_then(|state| state.finished_result().unwrap_or(Ok(())));
+
+        match shutdown {
+            Err(shutdown) => {
+                if let Err(close) = close {
+                    Python::attach(|py| shutdown.set_context(py, Some(close)));
+                }
+                Err(shutdown)
+            }
+            Ok(()) => close,
+        }
     }
 }
 
@@ -260,18 +238,6 @@ fn disconnected() -> PyErr {
         ua::StatusCode::BadServerNotConnected,
         "client is disconnected",
     )
-}
-
-async fn wait_for_completion(state: &mut watch::Receiver<ClientState>) -> PyResult<()> {
-    loop {
-        if let Some(result) = state.borrow_and_update().finished_result() {
-            return result;
-        }
-
-        state.changed().await.map_err(|_| {
-            PyRuntimeError::new_err("native session supervisor ended without a result")
-        })?;
-    }
 }
 
 #[pymethods]
@@ -422,54 +388,28 @@ impl OpcUaClient {
             .map(Into::into)
             .unwrap_or(opcua::client::IdentityToken::Anonymous);
 
-        let runtime = util::get_runtime(py)?;
-        let (cancel, mut cancelled) = oneshot::channel::<()>();
-        let (result_tx, result_rx) = mpsc::sync_channel(1);
+        // Endpoint negotiation supplies the session and driver; only the driver's
+        // Connected state establishes that the client is ready to return.
+        let (session, driver) = util::wait_cancellable(py, async {
+            let endpoints = factory
+                .get_server_endpoints_from_url(endpoint_url.as_str())
+                .await
+                .map_err(error::native)?;
 
-        runtime.spawn(async move {
-            let connect = async {
-                let endpoints = factory
-                    .get_server_endpoints_from_url(endpoint_url.as_str())
-                    .await?;
+            factory
+                .session_builder()
+                .with_endpoints(endpoints)
+                .connect_to_matching_endpoint(endpoint)
+                .map_err(error::native)?
+                .with_connector(DialUrl(&endpoint_url))
+                .user_identity_token(identity)
+                .build(factory.certificate_store().clone())
+                .map_err(error::native)
+        })?;
 
-                factory
-                    .session_builder()
-                    .with_endpoints(endpoints)
-                    .connect_to_matching_endpoint(endpoint)?
-                    .with_connector(DialUrl(&endpoint_url))
-                    .user_identity_token(identity)
-                    .build(factory.certificate_store().clone())
-            };
-
-            let resource = tokio::select! {
-                biased;
-                _ = &mut cancelled => return,
-                result = connect => result,
-            };
-
-            let result = match resource {
-                Err(error) => Err(error::native(error)),
-
-                Ok((session, driver)) => {
-                    let activated = Self::from_native(session, driver)
-                        .activate(&mut cancelled)
-                        .await;
-
-                    match activated {
-                        Ok(Some(client)) => Ok(client),
-                        Ok(None) => return,
-                        Err(error) => Err(error),
-                    }
-                }
-            };
-
-            let _ = result_tx.send(result);
-        });
-
-        let result = util::receive(py, result_rx);
-        drop(cancel);
-
-        result?
+        util::wait_cancellable(py, async {
+            Self::from_native(session, driver).activate().await
+        })
     }
 
     /// Disconnect the shared session and wait for owned cleanup with the GIL released.
@@ -483,7 +423,10 @@ impl OpcUaClient {
     ///     OpcUaError: Native shutdown reports a failure.
     fn disconnect(&self, py: Python<'_>) -> PyResult<()> {
         let client = self.clone();
-        util::wait(py, async move { client.disconnect_async().await })
+
+        let disconnect = async move { client.disconnect_async().await };
+
+        util::wait(py, util::run_detached(disconnect))
     }
 
     /// Enable native reconnect attempts for the existing session.
@@ -491,27 +434,33 @@ impl OpcUaClient {
     /// This does not restart a native event loop that has already finished.
     fn enable_reconnects(&self, py: Python<'_>) -> PyResult<()> {
         let client = self.clone();
-        util::wait(py, async move {
+
+        let enable = async move {
             client
                 .with_session(async |session| {
                     session.enable_reconnects();
                     Ok(())
                 })
                 .await
-        })
+        };
+
+        util::wait_detached(py, enable)
     }
 
     /// Disable native reconnect attempts for the existing session.
     fn disable_reconnects(&self, py: Python<'_>) -> PyResult<()> {
         let client = self.clone();
-        util::wait(py, async move {
+
+        let disable = async move {
             client
                 .with_session(async |session| {
                     session.disable_reconnects();
                     Ok(())
                 })
                 .await
-        })
+        };
+
+        util::wait_detached(py, disable)
     }
 
     fn __enter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
@@ -556,41 +505,24 @@ fn get_endpoints(
     endpoint_url: String,
     pki_dir: Option<PathBuf>,
 ) -> PyResult<Vec<EndpointDescription>> {
-    let mut builder = ClientBuilder::new()
-        .application_name(config::APPLICATION_NAME)
-        .application_uri(config::APPLICATION_URI)
-        .session_retry_limit(0);
+    util::wait_cancellable(py, async {
+        let mut builder = ClientBuilder::new()
+            .application_name(config::APPLICATION_NAME)
+            .application_uri(config::APPLICATION_URI)
+            .session_retry_limit(0);
 
-    if let Some(path) = pki_dir.or_else(config::pki_dir) {
-        builder = builder.pki_dir(path);
-    }
+        if let Some(path) = pki_dir.or_else(config::pki_dir) {
+            builder = builder.pki_dir(path);
+        }
 
-    let factory = builder
-        .client()
-        .map_err(|errors| PyValueError::new_err(errors.join("; ")))?;
-
-    let runtime = util::get_runtime(py)?;
-    let (cancel, mut cancelled) = oneshot::channel::<()>();
-    let (tx, rx) = mpsc::sync_channel(1);
-
-    runtime.spawn(async move {
-        let result = tokio::select! {
-            biased;
-            _ = &mut cancelled => return,
-            result = factory.get_server_endpoints_from_url(endpoint_url) => result,
-        };
-
-        let endpoints = result
+        builder
+            .client()
+            .map_err(|errors| PyValueError::new_err(errors.join("; ")))?
+            .get_server_endpoints_from_url(endpoint_url)
+            .await
             .map(|values| values.into_iter().map(EndpointDescription::from).collect())
-            .map_err(error::native);
-
-        let _ = tx.send(endpoints);
-    });
-
-    let result = util::receive(py, rx);
-    drop(cancel);
-
-    result?
+            .map_err(error::native)
+    })
 }
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -605,6 +537,7 @@ pub(crate) mod lifecycle_tests {
 
     use futures_util::poll;
     use instro_opcua_test::TestServer;
+    use tokio::sync::oneshot;
 
     use super::*;
 
@@ -691,10 +624,16 @@ pub(crate) mod lifecycle_tests {
         );
 
         client.disconnect_async().await?;
-        wait_for_completion(&mut native_completion).await?;
+        native_completion
+            .wait_for(|state| matches!(state, ClientState::Finished(..)))
+            .await
+            .expect("native session supervisor ended");
         assert!(poll!(disconnect.as_mut()).is_pending());
 
-        completion.send_replace(ClientState::Finished(Ok(ua::StatusCode::BadTimeout)));
+        completion.send_replace(ClientState::Finished(Some((
+            ua::StatusCode::BadTimeout,
+            "test".to_string(),
+        ))));
         assert_eq!(failure_status(disconnect.await), ua::StatusCode::BadTimeout);
         Ok(())
     }
@@ -724,16 +663,14 @@ pub(crate) mod lifecycle_tests {
     }
 
     #[tokio::test]
-    async fn ready_activation_cancellation_returns_none_after_native_cleanup() -> PyResult<()> {
+    async fn successful_activation_reports_connected() -> PyResult<()> {
         let server = TestServer::builder().start().expect("server starts");
         let pki = tempfile::tempdir().expect("temporary PKI");
         let client = native_client(&server, pki.path()).await;
         let state = client.native_state();
-        let (cancel, mut cancelled) = oneshot::channel();
-        cancel.send(()).expect("activation receiver exists");
 
-        assert!(client.activate(&mut cancelled).await?.is_none());
-        assert!(matches!(*state.borrow(), ClientState::Finished(_)));
+        let _client = client.activate().await?;
+        assert!(matches!(*state.borrow(), ClientState::Connected));
 
         Ok(())
     }
@@ -749,7 +686,12 @@ pub(crate) mod lifecycle_tests {
         }
 
         drop(client);
-        wait_for_completion(&mut state).await
+        state
+            .wait_for(|state| matches!(state, ClientState::Finished(..)))
+            .await
+            .expect("native session supervisor ended");
+
+        Ok(())
     }
 
     #[test]
