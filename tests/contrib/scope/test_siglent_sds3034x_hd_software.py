@@ -8,7 +8,14 @@ import pytest
 
 from instro.contrib.drivers import SiglentSDS3034XHD
 from instro.lib.transports.visa import VisaConfig
-from instro.scope import AcquisitionMode, InstroScope, ScopeMeasurementType, TriggerType
+from instro.scope import (
+    AcquisitionMode,
+    AcquisitionState,
+    InstroScope,
+    ScopeMeasurementType,
+    TriggerStatus,
+    TriggerType,
+)
 
 
 @pytest.fixture
@@ -110,6 +117,15 @@ def test_single_then_hal_measure_preserves_the_only_trigger(transport):
         visa.write.assert_called_once_with(":TRIG:MODE SING")
     finally:
         scope.close()
+
+
+@pytest.mark.parametrize(("reply", "state"), [("Ready", AcquisitionState.RUNNING), ("Stop", AcquisitionState.STOPPED)])
+def test_ready_and_stop_have_distinct_acquisition_states(transport, reply, state):
+    driver, visa = transport
+    visa.query.return_value = reply
+    assert driver.get_trigger_status() is TriggerStatus.READY
+    assert driver.get_acquisition_state() is state
+    assert visa.query.call_args_list == [call(":TRIG:STAT?")] * 2
 
 
 def test_transfer_failure_recovers_text_termination(transport, tmp_path):

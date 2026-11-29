@@ -129,6 +129,7 @@ class SiglentSDS3034XHD(ScopeDriverBase):
         self._visa.write(f":CHAN{channel}:COUP {coupling.value}")
 
     def get_coupling(self, channel: int) -> Coupling:
+        """Read AC or DC coupling. Ground coupling raises NotImplementedError."""
         response = self._visa.query(f":CHAN{channel}:COUP?").strip().upper()
         if response == "GND":
             raise NotImplementedError(f"InstroScope cannot represent ground coupling on channel {channel}")
@@ -193,7 +194,7 @@ class SiglentSDS3034XHD(ScopeDriverBase):
 
     def run(self) -> None:
         with self._visa.lock():
-            if self._visa.query(":TRIG:MODE?").strip().upper().startswith("SING"):
+            if self._get_trigger_mode().startswith("SING"):
                 self._visa.write(f":TRIG:MODE {self._continuous_mode}")
             else:
                 self._visa.write(":TRIG:RUN")
@@ -214,7 +215,7 @@ class SiglentSDS3034XHD(ScopeDriverBase):
 
     def single(self) -> None:
         with self._visa.lock():
-            mode = self._visa.query(":TRIG:MODE?").strip().upper()
+            mode = self._get_trigger_mode()
             if mode in ("AUTO", "NORMAL"):
                 self._continuous_mode = mode
             self._visa.write(":TRIG:MODE SING")
@@ -236,8 +237,8 @@ class SiglentSDS3034XHD(ScopeDriverBase):
         raise TimeoutError(f"SDS3034X HD single acquisition timed out after {timeout:g} s")
 
     def get_acquisition_state(self) -> AcquisitionState:
-        status = self._visa.query(":TRIG:STAT?").strip().upper()
-        return AcquisitionState.STOPPED if status == "STOP" else AcquisitionState.RUNNING
+        # Both STOP and READY map to TriggerStatus.READY, but only STOP ends an acquisition.
+        return AcquisitionState.STOPPED if self._raw_trigger_status() == "STOP" else AcquisitionState.RUNNING
 
     def _binary_query(self, command: str) -> bytes:
         """Read to the VISA end-of-message, including embedded and trailing newlines."""
@@ -258,7 +259,10 @@ class SiglentSDS3034XHD(ScopeDriverBase):
                 resource.read_termination = termination  # type: ignore[assignment]
 
     def fetch_waveform(self, channel: int) -> WaveformData:
-        """Read a stopped, non-segmented acquisition as signed words with trigger-relative timestamps."""
+        """Read a stopped, non-segmented acquisition with trigger-relative timestamps.
+
+        Voltages are scaled from signed words using the probe factor recorded with the acquisition.
+        """
         with self._visa.lock():
             if self.get_acquisition_state() is not AcquisitionState.STOPPED:
                 raise RuntimeError("Stop acquisition or call single() before fetching a waveform")
@@ -361,26 +365,33 @@ class SiglentSDS3034XHD(ScopeDriverBase):
             token = {TriggerSlope.RISING: "RIS", TriggerSlope.FALLING: "FALL", TriggerSlope.EITHER: "ALT"}[slope]
             self._visa.write(f":TRIG:EDGE:SLOP {token}")
 
+    def _get_trigger_mode(self) -> str:
+        return self._visa.query(":TRIG:MODE?").strip().upper()
+
     def set_trigger_mode(self, mode: TriggerMode) -> None:
-        self._visa.write(f":TRIG:MODE {mode.value}")
-        self._single_armed = False
+        with self._visa.lock():
+            self._visa.write(f":TRIG:MODE {mode.value}")
+            self._single_armed = False
 
     def force_trigger(self) -> None:
         # The HD temporarily enters FTRIG. Commands sent during that transition can be ignored.
         with self._visa.lock():
-            single = self._visa.query(":TRIG:MODE?").strip().upper().startswith("SING")
+            single = self._get_trigger_mode().startswith("SING")
             self._visa.write(":TRIG:MODE FTRIG")
             self.check_errors()
             deadline = time.monotonic() + 15
-            while self._visa.query(":TRIG:MODE?").strip().upper() == "FTRIG" or (
+            while self._get_trigger_mode() == "FTRIG" or (
                 single and self.get_acquisition_state() is not AcquisitionState.STOPPED
             ):
                 if time.monotonic() >= deadline:
                     raise TimeoutError("SDS3034X HD did not finish the forced trigger")
                 time.sleep(0.02)
 
+    def _raw_trigger_status(self) -> str:
+        return self._visa.query(":TRIG:STAT?").strip().upper()
+
     def get_trigger_status(self) -> TriggerStatus:
-        return _TRIGGER_STATUS[self._visa.query(":TRIG:STAT?").strip().upper()]
+        return _TRIGGER_STATUS[self._raw_trigger_status()]
 
     def save_screenshot(self, filepath: str, to_instrument: bool = False) -> bytes:
         """Save a PNG on the host or the instrument."""
@@ -406,6 +417,10 @@ class SiglentSDS3034XHD(ScopeDriverBase):
         return data
 
     def load_settings(self, name: str, from_instrument: bool = False) -> None:
+        """Recall a setup.
+
+        With disabled inputs, the scope can reassign auxiliary sources and recalculate decoder thresholds.
+        """
         with self._visa.lock():
             if from_instrument:
                 self._visa.write(f":REC:SET EXT,{_instrument_path(name)}")
