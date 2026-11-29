@@ -156,7 +156,10 @@ class OpcUaDevice(Instrument):
         return self._client
 
     def open(self) -> None:
-        """Connect and resolve all configured browse paths in one request."""
+        """Connect and resolve browse paths in configuration order.
+
+        The client splits translation requests as needed to fit its decoded array limit.
+        """
         if self._client is not None:
             return
 

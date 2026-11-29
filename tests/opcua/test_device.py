@@ -65,7 +65,7 @@ def test_username_password_is_required_at_open(monkeypatch):
     connect.connect.assert_not_called()
 
 
-def test_device_opens_from_json_and_binds_in_one_ordered_request(
+def test_device_opens_from_json_and_batches_two_paths_in_order(
     endpoint: str, server: Server, tmp_path: Path, monkeypatch
 ):
     view = server.iserver.view_service
