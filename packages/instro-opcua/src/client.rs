@@ -473,6 +473,14 @@ impl OpcUaClient {
             .client()
             .map_err(|errors| PyValueError::new_err(errors.join("; ")))?;
 
+        if security_policy != SecurityPolicy::None {
+            // async-opcua discards credential load errors and unwraps the missing
+            // certificate or key during the secure handshake.
+            let store = factory.certificate_store().read();
+            store.read_own_cert().map_err(PyValueError::new_err)?;
+            store.read_own_pkey().map_err(PyValueError::new_err)?;
+        }
+
         let endpoint = ua::EndpointDescription {
             endpoint_url: endpoint_url.as_str().into(),
             security_policy_uri: security_policy.to_uri().into(),

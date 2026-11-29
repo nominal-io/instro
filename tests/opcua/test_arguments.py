@@ -1,4 +1,5 @@
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from typing_extensions import Any
@@ -66,3 +67,17 @@ def test_invalid_connection_arguments_fail_before_network(
 
     with pytest.raises(error):
         OpcUaClient.connect("opc.tcp://127.0.0.1:1", **options)
+
+
+def test_secure_connect_rejects_missing_application_certificate(
+    tmp_path: Path, connection_options: DefaultConnectionOptions
+) -> None:
+    connection_options["certificate_path"] = tmp_path / "missing-cert.pem"
+
+    with pytest.raises(ValueError, match=r"missing-cert\.pem"):
+        OpcUaClient.connect(
+            "opc.tcp://127.0.0.1:1",
+            security_policy="Basic256Sha256",
+            security_mode="SignAndEncrypt",
+            **connection_options,
+        )
