@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::ffi::CString;
 
@@ -8,7 +9,6 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 use crate::client::OpcUaClient;
-use crate::config::extract_integer;
 use crate::error;
 use crate::util;
 use crate::values::AttributeId;
@@ -674,16 +674,24 @@ pub(crate) fn extract_relative_path(path: Bound<'_, PyAny>) -> PyResult<ua::Rela
 
 pub(crate) fn attribute_id(value: &Bound<'_, PyAny>) -> PyResult<ua::AttributeId> {
     if let Ok(value) = value.cast_exact::<AttributeId>() {
-        return Ok(*value.get().as_ref());
-    }
+        Ok(*value.get().as_ref())
+    } else if let Ok(name) = value.extract::<String>() {
+        attributes::named_attribute(&name)
+            .ok_or_else(|| PyValueError::new_err(format!("invalid attribute id: {name:?}")))
+    } else if let Ok(id) = value.extract::<u32>() {
+        ua::AttributeId::from_u32(id).map_err(|error| PyValueError::new_err(error.to_string()))
+    } else {
+        let type_name = value.get_type().name();
 
-    if let Ok(name) = value.extract::<String>() {
-        return attributes::named_attribute(&name)
-            .ok_or_else(|| PyValueError::new_err(format!("invalid attribute id: {name:?}")));
-    }
+        let type_name = type_name
+            .as_ref()
+            .map(PyStringMethods::to_string_lossy)
+            .unwrap_or(Cow::Borrowed("<unknown-type>"));
 
-    let id = extract_integer(value)?;
-    ua::AttributeId::from_u32(id).map_err(|error| PyValueError::new_err(error.to_string()))
+        Err(PyValueError::new_err(format!(
+            "attribute id must be AttributeId, int, or str, found '{type_name}' instead"
+        )))
+    }
 }
 
 fn translation_request(

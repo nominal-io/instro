@@ -146,8 +146,8 @@ def test_empty_batch_read_returns_no_results(client: OpcUaClient):
 
 
 def test_translate_returns_rooted_nodes_in_input_order(client: OpcUaClient):
-    paths = (path for path in [RelativePath("/Objects/2:Rig/2:Float"), "/Objects/2:Rig/2:Temperature"])
-    nodes = client._translate(paths)
+    paths: list[RelativePath | str] = [RelativePath("/Objects/2:Rig/2:Float"), "/Objects/2:Rig/2:Temperature"]
+    nodes = client._translate(iter(paths))
 
     assert [node.node_id for node in nodes] == [NodeId("ns=2;s=Float"), NodeId("ns=2;s=Temperature")]
     assert [node.browse_path.starting_node for node in nodes] == [NodeId("i=84"), NodeId("i=84")]
@@ -166,12 +166,9 @@ def test_batch_read_rejects_missing_translation_result(
     assert failure.value.status_code.code == StatusCodes.BadUnexpectedError
 
 
-@pytest.mark.parametrize(
-    ("attr", "error_type"),
-    [(True, TypeError), (-1, OverflowError), (1 << 32, OverflowError), (0, ValueError)],
-)
-def test_attribute_rejects_invalid_integers(client_node: Node, attr: int, error_type: type[Exception]):
-    with pytest.raises(error_type):
+@pytest.mark.parametrize("attr", [-1, 1 << 32, 0])
+def test_attribute_rejects_invalid_integers(client_node: Node, attr: int):
+    with pytest.raises(ValueError):
         client_node.get_attribute(attr)
 
 

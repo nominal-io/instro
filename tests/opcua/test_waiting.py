@@ -109,7 +109,7 @@ def test_interruption_returns_before_held_service_reply(
         "translate": "translate_browsepaths_to_nodeids",
     }
 
-    connection_options["request_timeout"] = 10
+    connection_options["request_timeout_s"] = 10
     with OpcUaClient.connect(endpoint, **connection_options) as client:
         path = "/Objects/2:Rig/2:Temperature"
         node = client.get_node(path)
@@ -187,7 +187,7 @@ def test_interrupted_browse_finishes_the_held_page_and_releases_on_error(
 
     monkeypatch.setattr(view, "browse", first_page)
     monkeypatch.setattr(UaProcessor, "_process_message", browse_next)
-    connection_options["request_timeout"] = 10
+    connection_options["request_timeout_s"] = 10
 
     with OpcUaClient.connect(endpoint, **connection_options) as client:
         arm("browse", 5)
@@ -214,7 +214,7 @@ def closing_client(
 ) -> Generator[tuple[OpcUaClient, RequestHook], None, None]:
     assert server.bserver is not None
     existing = set(server.bserver.clients)
-    connection_options["request_timeout"] = 10
+    connection_options["request_timeout_s"] = 10
     with OpcUaClient.connect(endpoint, **connection_options) as client:
         (processor,) = (
             peer.processor
