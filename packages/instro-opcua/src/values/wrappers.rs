@@ -650,18 +650,9 @@ impl PartialOrd for RelativePathElement {
     }
 }
 
-fn path_element_fields(element: &ua::RelativePathElement) -> impl Hash + '_ {
-    (
-        &element.reference_type_id,
-        element.is_inverse,
-        element.include_subtypes,
-        &element.target_name,
-    )
-}
-
 impl Hash for RelativePathElement {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        path_element_fields(&self.0).hash(state);
+        relative_path_element(&self.0).hash(state);
     }
 }
 
@@ -736,7 +727,7 @@ impl PartialOrd for RelativePath {
 
 impl Hash for RelativePath {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        hash_array(self.0.elements.as_deref(), path_element_fields, state);
+        hash_array(self.0.elements.as_deref(), relative_path_element, state);
     }
 }
 
