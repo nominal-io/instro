@@ -62,8 +62,8 @@ from all configured nodes. Opening the device starts the subscription. Pass
 }
 ```
 
-`publishing_interval_ms` defaults to the sampling interval. Set it explicitly
-when `sampling_interval_ms` is zero or negative. The device requests
+`publishing_interval_ms` defaults to the sampling interval. Zero or negative
+values request the fastest supported publishing interval. The device requests
 `queue_size=2` per monitored item. The server can grant a smaller queue.
 `poll_interval_ms` defaults to 1000 ms for nodes with no recent notification.
 Set it to `null` to disable fallback reads.

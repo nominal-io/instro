@@ -57,10 +57,11 @@ To write DisplayName, assign a `LocalizedText` to `node.display_name`. With
 
 ### Connection settings
 
-Every setting is a named keyword of `OpcUaClient.connect()`. Duration settings
-accept `Duration`, `datetime.timedelta`, or finite nonnegative numeric **seconds**.
-`channel_lifetime` and `session_timeout` instead use integer **milliseconds**.
-Defaults and supported fields are listed on the generated client page.
+Connection durations take finite nonnegative numbers. Use seconds for
+`session_retry_initial_s`, `session_retry_max_s`, `keep_alive_interval_s`,
+`request_timeout_s`, and `publish_timeout_s`. Use milliseconds for
+`min_publish_interval_ms`. `channel_lifetime` and `session_timeout` take integer
+milliseconds. The generated client page lists all options and their defaults.
 
 `session_retry_limit=-1` permits unlimited retries. Set it to `0` to disable retries.
 `max_failed_keep_alive_count=0` disables termination due to that failure count.
@@ -83,16 +84,15 @@ Wrong types and unknown keywords raise `TypeError`. Invalid values raise
 
 ### Subscription iteration
 
-`client.subscribe(nodes)` returns an iterator of `(Node, AttributeValue)` pairs.
+`client.subscribe(nodes, publishing_interval_ms)` returns an iterator of `(Node, AttributeValue)` pairs.
 It monitors the same attribute on every node, defaulting to Value.
-Numeric `publishing_interval`, `sampling_interval`, and `poll_interval` values
-are in milliseconds. `publishing_interval` defaults to 500 ms and the server
-request uses whole milliseconds. `publishing_interval` and `poll_interval` also
-accept `Duration` or `datetime.timedelta`.
+All three intervals are in milliseconds. The publishing interval is required,
+and the server request uses whole milliseconds. Zero or negative values request
+the fastest supported publishing interval.
 
-For `sampling_interval`, zero requests the fastest supported sampling rate.
-A negative value requests the subscription's publishing interval.
-`poll_interval=None` disables fallback reads. A slow consumer can accumulate
+`sampling_interval_ms` defaults to `-1` and inherits the negotiated publishing
+interval. Zero requests the fastest practical sampling rate.
+`poll_interval_ms` defaults to `0.2`. Pass `None` to disable fallback reads. A slow consumer can accumulate
 samples without a client-side buffer limit. Samples already queued when you call
 `close()` remain available for iteration.
 
