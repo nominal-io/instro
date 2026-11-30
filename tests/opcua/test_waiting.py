@@ -255,7 +255,7 @@ def test_explicit_cleanup_waits_through_a_signal(
     target = None
     if operation != "disconnect":
         existing = set(subscriptions)
-        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"])
+        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], 500, poll_interval_ms=None)
         next(samples)
         (target,) = subscriptions.keys() - existing
         if operation == "close-subscription":
@@ -310,14 +310,14 @@ def test_interrupted_subscription_setup_finishes_and_rolls_back(
         return result
 
     monkeypatch.setattr(service, "delete_subscriptions", observe_deletion)
-    connection_options["request_timeout"] = 10
+    connection_options["request_timeout_s"] = 10
     with OpcUaClient.connect(endpoint, **connection_options) as client:
         node = client.get_node("/Objects/2:Rig/2:Temperature")
         arm("create_monitored_items", 5)
 
         try:
             with pytest.raises(SignalObserved):
-                client.subscribe([node])
+                client.subscribe([node], 500)
 
             assert not released.is_set()
             assert handled_on == [main_thread]

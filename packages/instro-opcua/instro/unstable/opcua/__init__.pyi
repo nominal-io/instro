@@ -105,18 +105,18 @@ class OpcUaClient:
     def subscribe(
         self,
         nodes: Iterable[Node | RelativePath | str],
+        publishing_interval_ms: float,
         *,
         attribute: AttributeId | int | str | None = None,
-        publishing_interval: Duration | timedelta | int | float = ...,
-        lifetime_count: int = ...,
-        max_keep_alive_count: int = ...,
-        max_notifications_per_publish: int = ...,
-        priority: int = ...,
+        lifetime_count: int = 60,
+        max_keep_alive_count: int = 20,
+        max_notifications_per_publish: int = 0,
+        priority: int = 0,
         publishing_enabled: bool = True,
-        sampling_interval: float = 0.0,
-        queue_size: int = ...,
+        sampling_interval_ms: float = ...,
+        queue_size: int = 0,
         discard_oldest: bool = False,
-        poll_interval: Duration | timedelta | int | float | None = None,
+        poll_interval_ms: float | None = 0.2,
     ) -> Subscription: ...
     def __enter__(self) -> OpcUaClient: ...
     def __exit__(

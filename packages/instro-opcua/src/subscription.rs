@@ -23,8 +23,8 @@ use tokio::time::interval_at;
 
 use crate::client::OpcUaClient;
 use crate::client::shutdown_result;
-use crate::config::MillisecondsInput;
-use crate::config::extract_integer;
+use crate::config::normalize_millis;
+use crate::config::validate_interval;
 use crate::error;
 use crate::node::Node;
 use crate::node::NodeInput;
@@ -38,7 +38,7 @@ type Sample = (usize, ua::DataValue);
 
 /// Iterate over ``(Node, AttributeValue)`` pairs from a subscription.
 ///
-/// Set ``poll_interval`` to read the selected attribute from nodes that sent
+/// Set ``poll_interval_ms`` to read the selected attribute from nodes that sent
 /// no notification during the interval. Samples accumulate while Python is idle.
 ///
 /// Poll results wait until the next interval or a matching notification. If either
@@ -163,20 +163,21 @@ impl OpcUaClient {
     ///     nodes (Iterable[Node | RelativePath | str]): Consumed once before native
     ///         allocation. Paths are rooted at RootFolder; duplicate or foreign
     ///         Nodes are rejected. Results retain these rooted Nodes.
+    ///     publishing_interval_ms (float): Requested publishing interval in milliseconds.
+    ///         Values at or below zero request the fastest supported publishing interval.
+    ///         The server request uses whole milliseconds.
     ///     attribute (AttributeId | int | str | None): Group attribute, default Value.
-    ///     publishing_interval (Duration | timedelta | int | float): Numeric values
-    ///         are in milliseconds. Defaults to 500 ms. The server request uses whole milliseconds.
     ///     lifetime_count (int): Requested subscription lifetime count, default 60.
     ///     max_keep_alive_count (int): Requested keep-alive count, default 20.
     ///     max_notifications_per_publish (int): Zero means no requested limit.
     ///     priority (int): Native unsigned byte priority, default zero.
     ///     publishing_enabled (bool): Enable native publishing, default True.
-    ///     sampling_interval (float): Finite native milliseconds; zero and negative
-    ///         native sentinels and fractional milliseconds are passed through.
+    ///     sampling_interval_ms (float): Milliseconds. Negative values (default -1) inherit
+    ///         the publishing interval. Zero requests the fastest practical sampling.
     ///     queue_size (int): Native monitored-item queue request, default zero.
     ///     discard_oldest (bool): Native monitored-item discard policy, default False.
-    ///     poll_interval (Duration | timedelta | int | float | None): Strictly positive
-    ///         fallback period. Numeric values are in milliseconds. None disables fallback reads.
+    ///     poll_interval_ms (float | None): Positive fallback polling period in
+    ///         milliseconds. Defaults to 0.2 ms. None disables fallback reads.
     ///
     /// Returns:
     ///     Subscription: Iterator over retained Node and AttributeValue pairs.
@@ -190,29 +191,64 @@ impl OpcUaClient {
     ///     OpcUaError: A native setup service fails. Cleanup cannot hide this error.
     #[allow(clippy::too_many_arguments)]
     #[pyo3(name = "subscribe", signature = (
-        nodes, *, attribute = None,
-        publishing_interval = MillisecondsInput::from_millis(500),
-        lifetime_count = 60, max_keep_alive_count = 20,
-        max_notifications_per_publish = 0, priority = 0,
-        publishing_enabled = true, sampling_interval = 0.0,
-        queue_size = 0, discard_oldest = false, poll_interval = None,
+        nodes,
+        publishing_interval_ms,
+        *,
+        attribute = None,
+        lifetime_count = 60,
+        max_keep_alive_count = 20,
+        max_notifications_per_publish = 0,
+        priority = 0,
+        publishing_enabled = true,
+        sampling_interval_ms = -1.0,
+        queue_size = 0,
+        discard_oldest = false,
+        poll_interval_ms = 0.2,
     ))]
     fn subscribe_py(
         &self,
         py: Python<'_>,
         nodes: &Bound<'_, PyAny>,
+        publishing_interval_ms: f64,
         attribute: Option<&Bound<'_, PyAny>>,
-        publishing_interval: MillisecondsInput,
-        #[pyo3(from_py_with = extract_integer)] lifetime_count: u32,
-        #[pyo3(from_py_with = extract_integer)] max_keep_alive_count: u32,
-        #[pyo3(from_py_with = extract_integer)] max_notifications_per_publish: u32,
-        #[pyo3(from_py_with = extract_integer)] priority: u8,
+        lifetime_count: u32,
+        max_keep_alive_count: u32,
+        max_notifications_per_publish: u32,
+        priority: u8,
         publishing_enabled: bool,
-        sampling_interval: f64,
-        #[pyo3(from_py_with = extract_integer)] queue_size: u32,
+        sampling_interval_ms: f64,
+        queue_size: u32,
         discard_oldest: bool,
-        poll_interval: Option<MillisecondsInput>,
+        poll_interval_ms: Option<f64>,
     ) -> PyResult<Subscription> {
+        // publish interval <= 0 means fastest publish frequency
+        let publishing_interval = if publishing_interval_ms > 0. {
+            normalize_millis(publishing_interval_ms)?
+        } else if !publishing_interval_ms.is_finite() {
+            return Err(PyValueError::new_err("publishing interval must be finite"));
+        } else {
+            Duration::ZERO
+        };
+
+        // sample interval < 0 means inherit the publish interval, == 0 means fastest sampling frequency
+        let sampling_interval = if sampling_interval_ms > 0. {
+            validate_interval(sampling_interval_ms)?
+        } else if !sampling_interval_ms.is_finite() {
+            return Err(PyValueError::new_err("sampling interval must be finite"));
+        } else {
+            sampling_interval_ms
+        };
+
+        let poll_interval = poll_interval_ms.map(normalize_millis).transpose()?;
+
+        if let Some(poll) = poll_interval
+            && poll.is_zero()
+        {
+            return Err(PyValueError::new_err(
+                "background poll interval must be positive",
+            ));
+        }
+
         let inputs = NodeInput::materialize(self, nodes)?;
         if inputs.is_empty() {
             return Err(PyValueError::new_err(
@@ -224,16 +260,6 @@ impl OpcUaClient {
             .map(attribute_id)
             .transpose()?
             .unwrap_or(ua::AttributeId::Value);
-
-        let poll_interval = poll_interval.map(MillisecondsInput::into_native);
-
-        let invalid_poll = poll_interval.is_some_and(|period| period.is_zero());
-
-        if !sampling_interval.is_finite() || invalid_poll {
-            return Err(PyValueError::new_err(
-                "sampling must be finite and polling strictly positive",
-            ));
-        }
 
         let paths = inputs
             .iter()
@@ -293,22 +319,22 @@ impl OpcUaClient {
             nodes.push(node);
         }
 
-        poll_interval.map(poll_deadline).transpose()?;
-
-        let options = SubscriptionOptions {
-            attribute,
-            publishing_interval: publishing_interval.into_native(),
-            lifetime_count,
-            max_keep_alive_count,
-            max_notifications_per_publish,
-            priority,
-            publishing_enabled,
-            poll_interval,
-        };
-
         let client = self.clone();
         let outcome = util::wait_detached(py, async move {
-            client.subscribe(nodes, requests, options).await
+            client
+                .subscribe(
+                    nodes,
+                    requests,
+                    attribute,
+                    publishing_interval,
+                    lifetime_count,
+                    max_keep_alive_count,
+                    max_notifications_per_publish,
+                    priority,
+                    publishing_enabled,
+                    poll_interval,
+                )
+                .await
         })?;
 
         match outcome {
@@ -318,23 +344,19 @@ impl OpcUaClient {
     }
 }
 
-struct SubscriptionOptions {
-    attribute: ua::AttributeId,
-    publishing_interval: Duration,
-    lifetime_count: u32,
-    max_keep_alive_count: u32,
-    max_notifications_per_publish: u32,
-    priority: u8,
-    publishing_enabled: bool,
-    poll_interval: Option<Duration>,
-}
-
 impl OpcUaClient {
     async fn subscribe(
         &self,
         nodes: Vec<Node>,
         requests: Vec<ua::MonitoredItemCreateRequest>,
-        options: SubscriptionOptions,
+        attribute: ua::AttributeId,
+        publishing_interval: Duration,
+        lifetime_count: u32,
+        max_keep_alive_count: u32,
+        max_notifications_per_publish: u32,
+        priority: u8,
+        publishing_enabled: bool,
+        poll_interval: Option<Duration>,
     ) -> PyResult<Result<Subscription, Vec<(Node, ua::StatusCode)>>> {
         let (ingress, notifications) = async_channel::unbounded();
         let callback_ingress = ingress.clone();
@@ -357,12 +379,12 @@ impl OpcUaClient {
         self.with_session(async |session| {
             let id = session
                 .create_subscription(
-                    options.publishing_interval,
-                    options.lifetime_count,
-                    options.max_keep_alive_count,
-                    options.max_notifications_per_publish,
-                    options.priority,
-                    options.publishing_enabled,
+                    publishing_interval,
+                    lifetime_count,
+                    max_keep_alive_count,
+                    max_notifications_per_publish,
+                    priority,
+                    publishing_enabled,
                     callback,
                 )
                 .await
@@ -394,8 +416,7 @@ impl OpcUaClient {
                     return Ok(Err(rejections));
                 }
 
-                let timer = options
-                    .poll_interval
+                let timer = poll_interval
                     .map(|period| {
                         poll_deadline(period).map(|deadline| {
                             let mut timer = interval_at(deadline, period);
@@ -424,7 +445,7 @@ impl OpcUaClient {
             let task = tokio::spawn(subscription_loop(
                 self.clone(),
                 nodes.clone(),
-                options.attribute,
+                attribute,
                 id,
                 notifications,
                 output,
@@ -433,7 +454,7 @@ impl OpcUaClient {
 
             Ok(Ok(Subscription {
                 nodes,
-                attribute: options.attribute,
+                attribute,
                 ingress,
                 samples,
                 task: Mutex::new(Some(task)),

@@ -149,8 +149,8 @@ def polling(client: OpcUaClient, server: Server, run: AsyncRunner, monkeypatch: 
                 [f"/Objects/2:Rig/2:{name}" for name in nodes],
                 attribute=int(attribute),
                 publishing_enabled=False,
-                publishing_interval=10,
-                poll_interval=period_ms,
+                publishing_interval_ms=10,
+                poll_interval_ms=period_ms,
             ) as samples:
                 try:
                     yield samples, lambda: run(requests.get()), lambda: run(release())
@@ -164,7 +164,7 @@ def polling(client: OpcUaClient, server: Server, run: AsyncRunner, monkeypatch: 
 def test_idle_python_retains_every_accepted_notification(
     client: OpcUaClient, client_node: Node, service: SubscriptionService, notify: Notify
 ):
-    samples = client.subscribe([client_node], publishing_interval=1)
+    samples = client.subscribe([client_node], 1, poll_interval_ms=None)
     assert next(samples)[1].value == 23.5
 
     notify(*(float(value) for value in range(80)))
@@ -264,7 +264,7 @@ def test_failed_deletion_seals_notification_admission(
     monkeypatch: pytest.MonkeyPatch,
     notify: Notify,
 ):
-    samples = client.subscribe([client_node], publishing_interval=1)
+    samples = client.subscribe([client_node], 1, poll_interval_ms=None)
 
     next(samples)
     notify(52.0)
@@ -300,7 +300,7 @@ def test_context_body_error_keeps_cleanup_error_as_context(
     )
 
     with pytest.raises(LookupError) as raised:
-        with client.subscribe([client_node], publishing_interval=1):
+        with client.subscribe([client_node], 1, poll_interval_ms=None):
             raise failure
     assert raised.value is failure
     assert isinstance(failure.__context__, OpcUaError)
@@ -314,7 +314,7 @@ def test_terminal_subscription_error_follows_retained_samples_once(
     service: SubscriptionService,
     monkeypatch: pytest.MonkeyPatch,
 ):
-    samples = client.subscribe([client_node], publishing_interval=1)
+    samples = client.subscribe([client_node], 1, poll_interval_ms=None)
     next(samples)
 
     notify(71.0)
@@ -358,7 +358,7 @@ def test_last_subscription_owner_does_not_wait_for_native_deletion(
         return result
 
     monkeypatch.setattr(service, "delete_subscriptions", hold)
-    samples = client.subscribe([client_node], publishing_interval=1)
+    samples = client.subscribe([client_node], 1, poll_interval_ms=None)
 
     del samples
 
@@ -392,15 +392,13 @@ def test_transport_failure_preserves_samples_before_terminal_error(
             raise ServiceError(ua.UInt32(StatusCodes.BadConnectionRejected))
         return await process(processor, typeid, header, sequence, body)
 
-    opts: Any = connection_options
-    opts["session_retry_initial"] = 0.001
-    opts["session_retry_max"] = 0.001
-
-    client = OpcUaClient.connect(endpoint, **connection_options)
+    client = OpcUaClient.connect(
+        endpoint, session_retry_initial_s=0.001, session_retry_max_s=0.001, **connection_options
+    )
     severed_session = None
 
     try:
-        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], publishing_interval=1)
+        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], 1, poll_interval_ms=None)
         next(samples)
         notify(61.0)
 
@@ -408,15 +406,17 @@ def test_transport_failure_preserves_samples_before_terminal_error(
             session_id = next(iter(service.subscriptions.values())).session_id
             assert server.bserver is not None
 
-            peer = next(
-                peer
+            peer, session = next(
+                (peer, session)
                 for peer in server.bserver.clients
-                if peer.processor.session is not None and peer.processor.session.session_id == session_id  # type: ignore
+                if (processor := peer.processor) is not None
+                and (session := processor.session) is not None
+                and session.session_id == session_id
             )
 
             assert isinstance(peer.transport, asyncio.Transport)
             peer.transport.abort()
-            return peer.processor.session
+            return session
 
         monkeypatch.setattr(UaProcessor, "_process_message", reject_reconnect)
         severed_session = run(sever())

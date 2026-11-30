@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import timedelta
 from typing import Protocol, cast
 from unittest.mock import AsyncMock
 
@@ -13,7 +12,7 @@ from asyncua.ua import CreateMonitoredItemsParameters, MonitoredItemCreateResult
 from asyncua.ua.status_codes import StatusCodes
 
 from instro.unstable.opcua import Node, OpcUaClient, OpcUaError
-from instro.unstable.opcua.types import Duration, LocalizedText, NodeId, RelativePath, StatusCode
+from instro.unstable.opcua.types import LocalizedText, NodeId, RelativePath, StatusCode
 from tests.opcua.conftest import DefaultConnectionOptions
 
 
@@ -47,7 +46,7 @@ def test_mixed_inputs_preserve_request_order_and_node_association(
         "/Objects/2:Rig/2:Float",
     ]
 
-    with client.subscribe(inputs, attribute="DisplayName", publishing_interval=1) as samples:
+    with client.subscribe(inputs, 1, attribute="DisplayName", poll_interval_ms=None) as samples:
         received = [next(samples) for _ in inputs]
 
     assert item_requests.call_args is not None
@@ -63,8 +62,7 @@ def test_mixed_inputs_preserve_request_order_and_node_association(
     ]
     assert [item.ItemToMonitor.AttributeId for item in requests] == [4, 4, 4]
     assert [item.RequestedParameters.ClientHandle for item in requests] == [1, 2, 3]
-
-    display_names: dict[str, str] = {}
+    assert [item.RequestedParameters.SamplingInterval for item in requests] == [-1.0, -1.0, -1.0]
 
     display_names = {
         "ns=2;s=Boolean": "Boolean",
@@ -98,7 +96,7 @@ def test_invalid_groups_never_allocate(
 
         for group in groups:
             with pytest.raises((TypeError, ValueError)):
-                client.subscribe(group)  # type: ignore[arg-type]
+                client.subscribe(group, 1)  # type: ignore[arg-type]
 
     allocations.assert_not_called()
 
@@ -115,7 +113,7 @@ def test_input_iterator_exception_is_preserved_before_allocation(
         raise failure
 
     with pytest.raises(LookupError) as raised:
-        client.subscribe(inputs())
+        client.subscribe(inputs(), 1)
 
     assert raised.value is failure
     allocations.assert_not_called()
@@ -135,7 +133,7 @@ def test_item_rejections_are_ordered_and_rolled_back(
     monkeypatch.setattr(service, "create_monitored_items", reject)
 
     with pytest.raises(ExceptionGroup) as raised:
-        client.subscribe(["/Objects/2:Rig/2:Boolean", "/Objects/2:Rig/2:Temperature"], publishing_interval=1)
+        client.subscribe(["/Objects/2:Rig/2:Boolean", "/Objects/2:Rig/2:Temperature"], publishing_interval_ms=1)
 
     rejections = cast(tuple[MonitoredItemRejection, ...], raised.value.exceptions)
 
@@ -163,7 +161,7 @@ def test_setup_error_survives_failed_rollback(
     monkeypatch.setattr(service, "delete_subscriptions", fail_cleanup)
 
     with pytest.raises(OpcUaError) as raised:
-        client.subscribe([client_node], publishing_interval=1, lifetime_count=60_000)
+        client.subscribe([client_node], publishing_interval_ms=1, lifetime_count=60_000)
 
     assert raised.value.status_code.code == 0x800A0000
     assert attempted == list(service.subscriptions)
@@ -178,32 +176,34 @@ def test_wrong_item_result_count_rolls_back(
     monkeypatch.setattr(service, "create_monitored_items", AsyncMock(return_value=[]))
 
     with pytest.raises(OpcUaError) as raised:
-        client.subscribe([client_node], publishing_interval=1)
+        client.subscribe([client_node], publishing_interval_ms=1)
 
     assert raised.value.status_code.code == 0x80010000
     assert service.subscriptions == {}
 
 
-@pytest.mark.parametrize("interval", [125, 125.25, timedelta(milliseconds=125), Duration(0, 125_000_000)])
+@pytest.mark.parametrize(("interval", "wire_interval"), [(125.25, 125.0), (-1, 0.0), (0, 0.0)])
 def test_nondefault_settings_reach_native_requests(
     client: OpcUaClient,
     client_node: Node,
     allocations: AsyncMock,
     item_requests: AsyncMock,
-    interval: float | timedelta | Duration,
+    interval: float,
+    wire_interval: float,
 ) -> None:
     with client.subscribe(
         [client_node],
+        interval,
         attribute="DisplayName",
-        publishing_interval=interval,
         lifetime_count=30,
         max_keep_alive_count=5,
         max_notifications_per_publish=7,
         priority=3,
         publishing_enabled=False,
-        sampling_interval=-0.25,
+        sampling_interval_ms=-0.25,
         queue_size=4,
         discard_oldest=True,
+        poll_interval_ms=None,
     ):
         pass
 
@@ -211,7 +211,7 @@ def test_nondefault_settings_reach_native_requests(
 
     group = allocations.call_args.args[0]
     assert isinstance(group, ua.CreateSubscriptionParameters)
-    assert group.RequestedPublishingInterval == 125.0
+    assert group.RequestedPublishingInterval == wire_interval
     assert item_requests.call_args is not None
     assert (
         group.RequestedLifetimeCount,
@@ -235,14 +235,16 @@ def test_nondefault_settings_reach_native_requests(
 @pytest.mark.parametrize(
     "options,exception",
     [
-        ({"publishing_interval": True}, TypeError),
-        ({"publishing_interval": -1}, ValueError),
-        ({"publishing_interval": float("nan")}, ValueError),
-        ({"poll_interval": 0}, ValueError),
-        ({"poll_interval": float("inf")}, ValueError),
-        ({"sampling_interval": float("nan")}, ValueError),
+        ({"publishing_interval_ms": "fast"}, TypeError),
+        ({"publishing_interval_ms": float("nan")}, ValueError),
+        ({"publishing_interval_ms": float("inf")}, ValueError),
+        ({"publishing_interval_ms": float("-inf")}, ValueError),
+        ({"poll_interval_ms": 0}, ValueError),
+        ({"poll_interval_ms": 1e-12}, ValueError),
+        ({"poll_interval_ms": float("inf")}, ValueError),
+        ({"sampling_interval_ms": float("nan")}, ValueError),
+        ({"sampling_interval_ms": float("-inf")}, ValueError),
         ({"priority": 256}, OverflowError),
-        ({"priority": True}, TypeError),
         ({"lifetime_count": -1}, OverflowError),
         ({"queue_size": 2**32}, OverflowError),
         ({"attribute": "Invalid"}, ValueError),
@@ -256,7 +258,8 @@ def test_invalid_subscription_options_never_allocate(
     options: dict[str, object],
     exception: type[Exception],
 ) -> None:
+    arguments = {"publishing_interval_ms": 1} | options
     with pytest.raises(exception):
-        client.subscribe([client_node], **options)  # type: ignore[arg-type]
+        client.subscribe([client_node], **arguments)  # type: ignore[arg-type]
 
     allocations.assert_not_called()
