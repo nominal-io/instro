@@ -422,12 +422,11 @@ impl OpcUaClient {
             store.read_own_pkey().map_err(PyValueError::new_err)?;
         }
 
-        let endpoint = ua::EndpointDescription {
-            endpoint_url: endpoint_url.as_str().into(),
-            security_policy_uri: security_policy.to_uri().into(),
+        let endpoint = ua::EndpointDescription::from((
+            endpoint_url.as_str(),
+            security_policy.to_uri(),
             security_mode,
-            ..Default::default()
-        };
+        ));
 
         let identity = identity
             .map(Into::into)
