@@ -2,26 +2,32 @@
 
 from __future__ import annotations
 
+import logging
 from contextlib import nullcontext
+from enum import StrEnum
 from os import getenv
 from pathlib import Path
+from threading import Thread
 from time import time_ns
 from typing import TYPE_CHECKING, Literal, Self
 from urllib.parse import urlsplit
 
 import pydantic
+from typing_extensions import cast
 
 from instro.lib import Instrument
 from instro.lib.config import load_config
 from instro.lib.publishers import Publisher
 from instro.lib.types import Measurement
 
-from .types import DataType, RelativePath, SecurityPolicy
+from .types import AttributePayload, AttributeValue, DataType, RelativePath, SecurityPolicy
 
 if TYPE_CHECKING:
-    from . import IdentityToken, Node, OpcUaClient
+    from . import IdentityToken, Node, OpcUaClient, Subscription
 else:
-    from instro.unstable._opcua import IdentityToken, Node, OpcUaClient
+    from instro.unstable._opcua import IdentityToken, Node, OpcUaClient, Subscription
+
+logger = logging.getLogger(__name__)
 
 
 class _ConfigModel(pydantic.BaseModel):
@@ -78,11 +84,53 @@ class OpcUaConnectionConfig(_ConfigModel):
         return self
 
 
+class SamplingStrategy(StrEnum):
+    """The sampling method for the value of a node."""
+
+    SUBSCRIPTION = "subscription"
+    POLL = "poll"
+
+
+class OpcUaSubscriptionConfig(_ConfigModel):
+    """Monitor one attribute across all nodes configured on the device.
+
+    All intervals are in milliseconds. ``sampling_interval_ms`` accepts the native
+    zero and negative sentinels. ``poll_interval_ms`` defaults to 1000 milliseconds
+    for nodes with no recent notification.
+    Set it to ``None`` to disable fallback reads. The attribute defaults to Value.
+    """
+
+    kind: Literal[SamplingStrategy.SUBSCRIPTION] = SamplingStrategy.SUBSCRIPTION
+    sampling_interval_ms: float = pydantic.Field(strict=True, serialization_alias="sampling_interval")
+    publishing_interval_ms: float | None = pydantic.Field(gt=0, strict=True, serialization_alias="publishing_interval")
+    poll_interval_ms: float | None = pydantic.Field(
+        default=1000.0, gt=0, strict=True, serialization_alias="poll_interval"
+    )
+    attribute: str | pydantic.StrictInt | None = None
+    lifetime_count: int = pydantic.Field(default=60, strict=True, ge=0, le=2**32 - 1)
+    max_keep_alive_count: int = pydantic.Field(default=20, strict=True, ge=0, le=2**32 - 1)
+    max_notifications_per_publish: int = pydantic.Field(default=0, strict=True, ge=0, le=2**32 - 1)
+    priority: int = pydantic.Field(default=0, strict=True, ge=0, le=255)
+    publishing_enabled: bool = True
+    queue_size: int = pydantic.Field(default=0, strict=True, ge=0, le=2**32 - 1)
+    discard_oldest: bool = False
+
+
+class OpcUaPollConfig(_ConfigModel):
+    """Poll server for the value of an attribute of all nodes specified.
+
+    Not implemented, for now.
+    """
+
+    kind: Literal[SamplingStrategy.POLL] = SamplingStrategy.POLL
+
+
 class OpcUaDeviceConfig(_ConfigModel):
-    """Connection settings and named browse paths to check on open."""
+    """Connection, named browse paths, and optional subscription settings."""
 
     connection: OpcUaConnectionConfig
     nodes: dict[str, str] = pydantic.Field(default_factory=dict)
+    sampling: OpcUaSubscriptionConfig | OpcUaPollConfig | None = pydantic.Field(default=None, discriminator="kind")
 
     @pydantic.field_validator("nodes")
     @classmethod
@@ -95,6 +143,12 @@ class OpcUaDeviceConfig(_ConfigModel):
             if not elements:
                 raise ValueError(f"Node {name!r} needs a nonempty browse path")
         return nodes
+
+    @pydantic.model_validator(mode="after")
+    def _validate_sampling_nodes(self) -> Self:
+        if self.sampling is not None and not self.nodes:
+            raise ValueError("Sampling requires at least one configured node")
+        return self
 
 
 def _connect(config: OpcUaConnectionConfig) -> OpcUaClient:
@@ -127,13 +181,15 @@ def _publishable_scalar(value: object) -> bool | int | float | str:
 
 
 class OpcUaDevice(Instrument):
-    """Own a configured OPC UA client and validate configured paths on open."""
+    """Own a configured OPC UA client and publish samples from a configured subscription."""
 
     def __init__(
         self,
         name: str,
         config: OpcUaDeviceConfig | dict[str, object] | Path | str,
         publishers: list[Publisher] | None = None,
+        *,
+        autostart: bool = False,
     ) -> None:
         """Validate a config and initialize the device.
 
@@ -142,6 +198,8 @@ class OpcUaDevice(Instrument):
             config (OpcUaDeviceConfig | dict[str, object] | Path | str): Config model,
                 mapping, or JSON file path.
             publishers (list[Publisher] | None): Publishers owned by the instrument.
+            autostart (bool): Open the connection and start any configured subscription
+                during construction.
 
         Examples:
             >>> with OpcUaDevice("line_1", "line_1.json") as device:
@@ -152,7 +210,11 @@ class OpcUaDevice(Instrument):
             config.model_dump() if isinstance(config, OpcUaDeviceConfig) else config, OpcUaDeviceConfig
         )
         self._client: OpcUaClient | None = None
+        self._sampling: tuple[Subscription, Thread] | None = None
         super().__init__(name, publishers=publishers)
+
+        if autostart:
+            self.open()
 
     @property
     def client(self) -> OpcUaClient:
@@ -166,21 +228,72 @@ class OpcUaDevice(Instrument):
         return self._client
 
     def open(self) -> None:
-        """Connect and resolve browse paths in configuration order.
+        """Connect and start publishing data, if configured.
 
-        The client splits translation requests as needed to fit its decoded array limit.
+        Browse paths are resolved in configuration order, with translation requests
+        split as needed to fit the client's decoded array limit.
         """
         if self._client is not None:
             return
 
+        options = self._config.sampling
+        if isinstance(options, OpcUaPollConfig):
+            raise NotImplementedError("Standalone OPC UA polling is not implemented")
+
         client = _connect(self._config.connection)
         try:
-            client._resolve_nodes(self._config.nodes.values())
+            nodes = client._resolve_nodes(self._config.nodes.values())
+            self._client = client
+            if options is not None:
+                self._start_subscription(client, nodes, options)
         except BaseException:
+            self._client = None
             # The native context preserves the binding exception if disconnect also fails.
             with client:
                 raise
-        self._client = client
+
+    def _start_subscription(self, client: OpcUaClient, nodes: list[Node], options: OpcUaSubscriptionConfig) -> None:
+        subscription = client.subscribe(nodes, **options.model_dump(by_alias=True, exclude={"kind"}))
+        worker = None
+
+        try:
+            worker = Thread(
+                target=self._publish_subscription, args=(subscription,), name=f"{self.name}-opcua", daemon=True
+            )
+            worker.start()
+
+        except BaseException:
+            try:
+                with subscription:
+                    raise
+            finally:
+                if worker is not None and worker.ident is not None:
+                    worker.join()
+
+        self._sampling = (subscription, cast(Thread, worker))
+
+    def _publish_subscription(self, subscription: Subscription) -> None:
+        try:
+            for node, sample in subscription:
+                try:
+                    self.publish(self._sample_measurement(node, sample))
+                except Exception:
+                    logger.exception("Failed to publish an OPC UA sample for %s", node.browse_path.relative_path)
+        except Exception:
+            logger.exception("OPC UA subscription for %s stopped", self.name)
+
+    def _sample_measurement(self, node: Node, sample: AttributeValue[AttributePayload]) -> Measurement:
+        if not sample.status.is_good:
+            raise ValueError(f"Cannot publish OPC UA sample with status {sample.status.name()}")
+
+        value = _publishable_scalar(sample.value)
+        timestamp = sample.source_unix_timestamp
+        if timestamp is None:
+            timestamp = sample.server_unix_timestamp
+        if timestamp is None:
+            timestamp = time_ns()
+
+        return self._package_measurement(str(node.browse_path.relative_path), value, timestamp)
 
     def read(self, node_or_path: str | RelativePath | Node) -> Measurement:
         """Read a node's Value attribute and publish one measurement.
@@ -200,18 +313,7 @@ class OpcUaDevice(Instrument):
             TypeError: The sample value cannot be published as a scalar.
         """
         node = self.client._resolve_node(node_or_path)
-        sample = node.value
-        if not sample.status.is_good:
-            raise ValueError(f"Cannot publish OPC UA sample with status {sample.status.name()}")
-
-        value = _publishable_scalar(sample.value)
-        timestamp = sample.source_unix_timestamp
-        if timestamp is None:
-            timestamp = sample.server_unix_timestamp
-        if timestamp is None:
-            timestamp = time_ns()
-
-        measurement = self._package_measurement(str(node.browse_path.relative_path), value, timestamp)
+        measurement = self._sample_measurement(node, node.value)
         self.publish(measurement)
         return measurement
 
@@ -241,10 +343,19 @@ class OpcUaDevice(Instrument):
         node.set_attribute("Value", value, dtype=dtype)
 
     def close(self) -> None:
-        """Close the instrument and disconnect its OPC UA client."""
+        """Drain subscription samples, close publishers, and disconnect the client."""
         client, self._client = self._client, None
+        sampling, self._sampling = self._sampling, None
         with client if client is not None else nullcontext():
-            super().close()
+            try:
+                if sampling is not None:
+                    subscription, worker = sampling
+                    try:
+                        subscription.close()
+                    finally:
+                        worker.join()
+            finally:
+                super().close()
 
     def __enter__(self) -> Self:
         """Open and return this device."""

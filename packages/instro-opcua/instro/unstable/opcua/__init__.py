@@ -2,7 +2,14 @@
 
 from instro.unstable._opcua import IdentityToken, Node, OpcUaClient, OpcUaError, Subscription, get_endpoints
 
-from .device import OpcUaAnonymousAuth, OpcUaConnectionConfig, OpcUaDevice, OpcUaDeviceConfig, OpcUaUsernameAuth
+from .device import (
+    OpcUaAnonymousAuth,
+    OpcUaConnectionConfig,
+    OpcUaDevice,
+    OpcUaDeviceConfig,
+    OpcUaSubscriptionConfig,
+    OpcUaUsernameAuth,
+)
 
 __all__ = [
     "IdentityToken",
@@ -13,6 +20,7 @@ __all__ = [
     "OpcUaDevice",
     "OpcUaDeviceConfig",
     "OpcUaError",
+    "OpcUaSubscriptionConfig",
     "OpcUaUsernameAuth",
     "Subscription",
     "get_endpoints",

@@ -1,11 +1,13 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock
+from threading import Event
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 from asyncua import ua
 from asyncua.server.server import Server
+from asyncua.server.subscription_service import SubscriptionService
 from asyncua.ua.attribute_ids import AttributeIds
 from asyncua.ua.status_codes import StatusCodes
 from pydantic import ValidationError
@@ -18,6 +20,7 @@ from instro.unstable.opcua import (
     OpcUaDevice,
     OpcUaDeviceConfig,
     OpcUaError,
+    OpcUaSubscriptionConfig,
     OpcUaUsernameAuth,
 )
 from instro.unstable.opcua import device as device_module
@@ -59,6 +62,53 @@ def test_device_revalidates_existing_config_before_connect():
 
     with pytest.raises(ValidationError, match="Username authentication requires SignAndEncrypt"):
         OpcUaDevice("rig", config)
+
+
+def test_subscription_config_requires_both_intervals():
+    with pytest.raises(ValidationError) as failure:
+        OpcUaSubscriptionConfig.model_validate({})
+
+    assert {error["loc"] for error in failure.value.errors()} == {
+        ("publishing_interval_ms",),
+        ("sampling_interval_ms",),
+    }
+
+
+def test_autostart_subscription_publishes_fallback_samples(
+    endpoint: str, service: SubscriptionService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    create_subscription = AsyncMock(wraps=service.create_subscription)
+    create_items = AsyncMock(wraps=service.create_monitored_items)
+    monkeypatch.setattr(service, "create_subscription", create_subscription)
+    monkeypatch.setattr(service, "create_monitored_items", create_items)
+    published = Event()
+    publisher = Mock(spec=Publisher)
+    publisher.publish.side_effect = lambda _: published.set()
+    settings = OpcUaSubscriptionConfig(publishing_interval_ms=100, sampling_interval_ms=50, publishing_enabled=False)
+    assert settings.poll_interval_ms == 1000.0
+    config = OpcUaDeviceConfig(
+        connection=OpcUaConnectionConfig(endpoint_url=endpoint, pki_dir=tmp_path),
+        nodes={"temperature": TEMPERATURE},
+        sampling=settings,
+    )
+
+    device = OpcUaDevice("rig", config, publishers=[publisher], autostart=True)
+    try:
+        assert len(service.subscriptions) == 1
+        assert published.wait(timeout=5)
+        measurement = publisher.publish.call_args.args[0]
+        assert isinstance(measurement, Measurement)
+        assert measurement.channel_data == {"rig./0:Objects/2:Rig/2:Temperature": [23.5]}
+        device.open()
+    finally:
+        device.close()
+
+    assert service.subscriptions == {}
+    assert publisher.method_calls[-1] == call.close()
+    create_subscription.assert_awaited_once()
+    assert create_subscription.call_args.args[0].RequestedPublishingInterval == 100
+    create_items.assert_awaited_once()
+    assert create_items.call_args.args[0].ItemsToCreate[0].RequestedParameters.SamplingInterval == 50
 
 
 def test_username_password_is_required_at_open(monkeypatch):

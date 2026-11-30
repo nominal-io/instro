@@ -55,3 +55,26 @@ namespace indexes. Commands add the `.cmd` suffix. A command records intent befo
 so a rejected write can still have a command record. These methods publish
 booleans, strings, floats, and integers that can be represented exactly as floats.
 Use the native Node API for structured values or access to the complete OPC UA sample.
+
+To publish background samples, add a `sampling` block alongside `connection`
+and `nodes` in the device configuration:
+
+```json
+{
+  "connection": {"endpoint_url": "opc.tcp://localhost:4840"},
+  "nodes": {"setpoint": "/Objects/2:Setpoint"},
+  "sampling": {
+    "kind": "subscription",
+    "publishing_interval_ms": 500,
+    "sampling_interval_ms": 100
+  }
+}
+```
+
+Opening the device subscribes to the Value attribute of every configured node.
+Pass `autostart=True` to open the connection and start the configured
+subscription during construction. Call `close()` when you are done.
+By default, the device reads nodes that haven't sent a notification during the
+past second. Set `poll_interval_ms` in the sampling block to change that
+period, or set it to `null` to disable fallback reads. Closing the device
+finishes publishing retained samples before closing its publishers.

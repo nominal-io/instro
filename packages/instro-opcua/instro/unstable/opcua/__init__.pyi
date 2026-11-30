@@ -18,6 +18,9 @@ from .device import (
     OpcUaDeviceConfig as OpcUaDeviceConfig,
 )
 from .device import (
+    OpcUaSubscriptionConfig as OpcUaSubscriptionConfig,
+)
+from .device import (
     OpcUaUsernameAuth as OpcUaUsernameAuth,
 )
 from .types import (
@@ -261,6 +264,7 @@ __all__ = [
     "OpcUaDevice",
     "OpcUaDeviceConfig",
     "OpcUaError",
+    "OpcUaSubscriptionConfig",
     "OpcUaUsernameAuth",
     "Subscription",
     "get_endpoints",
