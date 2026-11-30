@@ -19,8 +19,9 @@ use tokio::sync::RwLock;
 use tokio::sync::watch;
 
 use crate::config;
-use crate::config::DurationInput;
 use crate::config::IdentityToken;
+use crate::config::normalize_millis;
+use crate::config::normalize_secs;
 use crate::error;
 use crate::util;
 use crate::values::EndpointDescription;
@@ -171,41 +172,6 @@ impl OpcUaClient {
     }
 }
 
-fn validate_retry_timing(
-    initial: std::time::Duration,
-    maximum: std::time::Duration,
-    retry_limit: i32,
-) -> PyResult<()> {
-    let retries = if retry_limit == -1 {
-        u32::MAX
-    } else {
-        retry_limit as u32
-    };
-
-    let now = std::time::Instant::now();
-    let mut delay = initial;
-
-    for _ in 0..retries {
-        // Native backoff doubles before clamping and then adds the yielded delay to Instant.
-        let doubled = delay.checked_mul(2).ok_or_else(|| {
-            PyValueError::new_err("session retry durations exceed native backoff arithmetic")
-        })?;
-
-        now.checked_add(delay).ok_or_else(|| {
-            PyValueError::new_err("session retry durations exceed the native clock range")
-        })?;
-
-        let next = maximum.min(doubled);
-        if next == delay {
-            break;
-        }
-
-        delay = next;
-    }
-
-    Ok(())
-}
-
 fn disconnected() -> PyErr {
     error::status(
         ua::StatusCode::BadServerNotConnected,
@@ -217,9 +183,9 @@ fn disconnected() -> PyErr {
 impl OpcUaClient {
     /// Connect to an endpoint using native OPC UA connection and retry settings.
     ///
-    /// Duration parameters accept ``Duration``, ``datetime.timedelta``, or finite
-    /// nonnegative numeric seconds. Integer millisecond parameters retain their
-    /// native units. All settings after ``endpoint_url`` are keyword-only.
+    /// Duration parameters accept finite nonnegative numbers in the units named
+    /// by each parameter. Passing None for an optional override uses the native
+    /// default. All settings after ``endpoint_url`` are keyword-only.
     ///
     /// Waiting releases the GIL. If Python interrupts the wait, cleanup starts
     /// in the background.
@@ -252,12 +218,12 @@ impl OpcUaClient {
     ///         Defaults to ``60000``.
     ///     session_retry_limit (int): Native retry limit: ``-1`` for unlimited,
     ///         ``0`` for none, or a positive count. Defaults to ``10``.
-    ///     session_retry_initial (Duration | datetime.timedelta | int | float):
-    ///         Initial native reconnect backoff. Defaults to 1 second.
-    ///     session_retry_max (Duration | datetime.timedelta | int | float):
-    ///         Maximum native reconnect backoff. Defaults to 30 seconds.
-    ///     keep_alive_interval (Duration | datetime.timedelta | int | float):
-    ///         Positive session keep-alive interval. Defaults to 10 seconds.
+    ///     session_retry_initial_s (float | None): Initial reconnect backoff in seconds.
+    ///         The native default is 1 second.
+    ///     session_retry_max_s (float | None): Maximum reconnect backoff in seconds.
+    ///         The native default is 30 seconds.
+    ///     keep_alive_interval_s (float | None): Session keep-alive interval in seconds.
+    ///         The native default is 10 seconds.
     ///     max_array_length (int): Maximum decoded array length; zero permits no
     ///         array elements. Defaults to ``1000``.
     ///     max_byte_string_length (int): Maximum decoded byte-string bytes; zero
@@ -272,19 +238,20 @@ impl OpcUaClient {
     ///         string content. Defaults to ``65535``.
     ///     max_failed_keep_alive_count (int): Failed keep-alive limit before native
     ///         closure; zero disables this limit. Defaults to ``0``.
-    ///     request_timeout (Duration | datetime.timedelta | int | float): Ordinary
-    ///         native request timeout. Defaults to 60 seconds.
-    ///     publish_timeout (Duration | datetime.timedelta | int | float): Native
-    ///         publish request timeout. Defaults to 60 seconds.
-    ///     min_publish_interval (Duration | datetime.timedelta | int | float):
-    ///         Client minimum publish interval. Defaults to 0.1 seconds.
+    ///     request_timeout_s (float | None): Ordinary request timeout in seconds.
+    ///         The native default is 60 seconds.
+    ///     publish_timeout_s (float | None): Publish request timeout in seconds.
+    ///         The native default is 60 seconds.
+    ///     min_publish_interval_ms (float | None): Client minimum publish interval in
+    ///         milliseconds. The native default is 100 ms.
     ///     ignore_clock_skew (bool): Ignore clock skew in native transport handling.
     ///         Defaults to ``False``.
     ///     recreate_monitored_items_chunk (int): Maximum monitored items per
     ///         restoration request. Defaults to ``1000``.
     ///     recreate_subscriptions (bool): Let native recovery transfer or recreate
     ///         subscriptions. Defaults to ``True``.
-    ///     session_name (str): Requested session name. Defaults to ``Rust OPC UA Client``.
+    ///     session_name (str | None): Requested session name. Defaults to
+    ///         ``Instro OPC UA Client``. Passing None uses the native default.
     ///     session_timeout (int): Requested session timeout in milliseconds.
     ///         Defaults to ``60000``.
     ///     session_nonce_length (int): CreateSession nonce length in bytes. Defaults to ``32``.
@@ -313,34 +280,34 @@ impl OpcUaClient {
         application_uri = config::APPLICATION_URI,
         product_uri = "",
         create_sample_keypair = false,
-        certificate_path = None,
-        private_key_path = None,
+        ignore_clock_skew = false,
+        recreate_subscriptions = true,
         trust_server_certs = false,
         verify_server_certs = true,
+        certificate_path = None,
+        private_key_path = None,
         pki_dir = None,
         preferred_locales = Vec::new(),
-        channel_lifetime = 60_000,
-        session_retry_limit = 10,
-        session_retry_initial = DurationInput::from_secs(1),
-        session_retry_max = DurationInput::from_secs(30),
-        keep_alive_interval = DurationInput::from_secs(10),
-        max_array_length = 1000,
-        max_byte_string_length = 65535,
-        max_chunk_count = 5,
-        max_chunk_size = 65535,
-        max_incoming_chunk_size = 65535,
-        max_message_size = 327675,
-        max_string_length = 65535,
-        max_failed_keep_alive_count = 0,
-        request_timeout = DurationInput::from_secs(60),
-        publish_timeout = DurationInput::from_secs(60),
-        min_publish_interval = DurationInput::from_millis(100),
-        ignore_clock_skew = false,
-        recreate_monitored_items_chunk = 1000,
-        recreate_subscriptions = true,
-        session_name = "Rust OPC UA Client",
-        session_timeout = 60_000,
-        session_nonce_length = 32
+        channel_lifetime = None,
+        session_retry_limit = None,
+        session_retry_initial_s = None,
+        session_retry_max_s = None,
+        keep_alive_interval_s = None,
+        max_array_length = None,
+        max_byte_string_length = None,
+        max_chunk_count = None,
+        max_chunk_size = None,
+        max_incoming_chunk_size = None,
+        max_message_size = None,
+        max_string_length = None,
+        max_failed_keep_alive_count = None,
+        request_timeout_s = None,
+        publish_timeout_s = None,
+        min_publish_interval_ms = None,
+        recreate_monitored_items_chunk = None,
+        session_name = "Instro OPC UA Client",
+        session_timeout = None,
+        session_nonce_length = None,
     ))]
     fn connect(
         py: Python<'_>,
@@ -353,78 +320,50 @@ impl OpcUaClient {
         application_uri: &str,
         product_uri: &str,
         create_sample_keypair: bool,
-        certificate_path: Option<PathBuf>,
-        private_key_path: Option<PathBuf>,
+        ignore_clock_skew: bool,
+        recreate_subscriptions: bool,
         trust_server_certs: bool,
         verify_server_certs: bool,
+        certificate_path: Option<PathBuf>,
+        private_key_path: Option<PathBuf>,
         pki_dir: Option<PathBuf>,
-        preferred_locales: Vec<String>,
-        #[pyo3(from_py_with = config::extract_integer)] channel_lifetime: u32,
-        #[pyo3(from_py_with = config::extract_integer)] session_retry_limit: i32,
-        session_retry_initial: DurationInput,
-        session_retry_max: DurationInput,
-        keep_alive_interval: DurationInput,
-        #[pyo3(from_py_with = config::extract_integer)] max_array_length: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_byte_string_length: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_chunk_count: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_chunk_size: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_incoming_chunk_size: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_message_size: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_string_length: usize,
-        #[pyo3(from_py_with = config::extract_integer)] max_failed_keep_alive_count: u64,
-        request_timeout: DurationInput,
-        publish_timeout: DurationInput,
-        min_publish_interval: DurationInput,
-        ignore_clock_skew: bool,
-        #[pyo3(from_py_with = config::extract_integer)] recreate_monitored_items_chunk: usize,
-        recreate_subscriptions: bool,
-        session_name: &str,
-        #[pyo3(from_py_with = config::extract_integer)] session_timeout: u32,
-        #[pyo3(from_py_with = config::extract_integer)] session_nonce_length: usize,
+        preferred_locales: Option<Vec<String>>,
+        channel_lifetime: Option<u32>,
+        session_retry_limit: Option<i32>,
+        session_retry_initial_s: Option<f64>,
+        session_retry_max_s: Option<f64>,
+        keep_alive_interval_s: Option<f64>,
+        max_array_length: Option<usize>,
+        max_byte_string_length: Option<usize>,
+        max_chunk_count: Option<usize>,
+        max_chunk_size: Option<usize>,
+        max_incoming_chunk_size: Option<usize>,
+        max_message_size: Option<usize>,
+        max_string_length: Option<usize>,
+        max_failed_keep_alive_count: Option<u64>,
+        request_timeout_s: Option<f64>,
+        publish_timeout_s: Option<f64>,
+        min_publish_interval_ms: Option<f64>,
+        recreate_monitored_items_chunk: Option<usize>,
+        session_name: Option<&str>,
+        session_timeout: Option<u32>,
+        session_nonce_length: Option<usize>,
     ) -> PyResult<Self> {
+        let session_retry_limit = session_retry_limit
+            .map(config::validate_retry_limit)
+            .transpose()?;
+        let session_retry_initial = session_retry_initial_s.map(normalize_secs).transpose()?;
+        let session_retry_max = session_retry_max_s.map(normalize_secs).transpose()?;
+        let keep_alive_interval = keep_alive_interval_s.map(normalize_secs).transpose()?;
+        let min_publish_interval = min_publish_interval_ms.map(normalize_millis).transpose()?;
+        let request_timeout = request_timeout_s.map(normalize_secs).transpose()?;
+        let publish_timeout = publish_timeout_s.map(normalize_secs).transpose()?;
+        let pki_dir = pki_dir.or_else(config::pki_dir);
+
         config::validate_certificate_paths(
             certificate_path.as_deref(),
             private_key_path.as_deref(),
         )?;
-
-        let retry_limit = config::validate_retry_limit(session_retry_limit)?;
-        validate_retry_timing(
-            session_retry_initial.into_native(),
-            session_retry_max.into_native(),
-            retry_limit,
-        )?;
-
-        if keep_alive_interval.into_native().is_zero() {
-            return Err(PyValueError::new_err(
-                "keep_alive_interval must be positive",
-            ));
-        }
-
-        let now = std::time::Instant::now();
-        let timed_settings = [
-            ("keep_alive_interval", keep_alive_interval),
-            ("request_timeout", request_timeout),
-            ("publish_timeout", publish_timeout),
-            ("min_publish_interval", min_publish_interval),
-        ];
-
-        for (name, duration) in timed_settings {
-            if now.checked_add(duration.into_native()).is_none() {
-                return Err(PyValueError::new_err(format!(
-                    "{name} exceeds the native clock range"
-                )));
-            }
-        }
-
-        let publish_interval_exceeds_clock = now
-            .checked_sub(min_publish_interval.into_native())
-            .is_none();
-
-        if publish_interval_exceeds_clock {
-            return Err(PyValueError::new_err(
-                "min_publish_interval exceeds the native clock range",
-            ));
-        }
 
         let mut builder = ClientBuilder::new()
             .application_name(application_name)
@@ -433,40 +372,42 @@ impl OpcUaClient {
             .create_sample_keypair(create_sample_keypair)
             .trust_server_certs(trust_server_certs)
             .verify_server_certs(verify_server_certs)
-            .preferred_locales(preferred_locales)
-            .channel_lifetime(channel_lifetime)
-            .session_retry_limit(retry_limit)
-            .session_retry_initial(session_retry_initial.into_native())
-            .session_retry_max(session_retry_max.into_native())
-            .keep_alive_interval(keep_alive_interval.into_native())
-            .max_array_length(max_array_length)
-            .max_byte_string_length(max_byte_string_length)
-            .max_chunk_count(max_chunk_count)
-            .max_chunk_size(max_chunk_size)
-            .max_incoming_chunk_size(max_incoming_chunk_size)
-            .max_message_size(max_message_size)
-            .max_string_length(max_string_length)
-            .max_failed_keep_alive_count(max_failed_keep_alive_count)
-            .request_timeout(request_timeout.into_native())
-            .publish_timeout(publish_timeout.into_native())
-            .min_publish_interval(min_publish_interval.into_native())
-            .ignore_clock_skew(ignore_clock_skew)
-            .recreate_monitored_items_chunk(recreate_monitored_items_chunk)
             .recreate_subscriptions(recreate_subscriptions)
-            .session_name(session_name)
-            .session_timeout(session_timeout)
-            .session_nonce_length(session_nonce_length);
+            .ignore_clock_skew(ignore_clock_skew);
 
-        if let Some(path) = pki_dir.or_else(config::pki_dir) {
-            builder = builder.pki_dir(path);
+        macro_rules! apply_options {
+            ($($builder:ident . $method:ident),+ $(,)?) => {
+                $(if let Some(value) = $method {
+                    $builder = $builder.$method(value);
+                })+
+            };
         }
 
-        if let Some(path) = certificate_path {
-            builder = builder.certificate_path(path);
-        }
-
-        if let Some(path) = private_key_path {
-            builder = builder.private_key_path(path);
+        apply_options! {
+            builder.session_retry_limit,
+            builder.session_retry_initial,
+            builder.session_retry_max,
+            builder.keep_alive_interval,
+            builder.min_publish_interval,
+            builder.request_timeout,
+            builder.publish_timeout,
+            builder.preferred_locales,
+            builder.channel_lifetime,
+            builder.max_array_length,
+            builder.max_byte_string_length,
+            builder.max_chunk_count,
+            builder.max_chunk_size,
+            builder.max_incoming_chunk_size,
+            builder.max_message_size,
+            builder.max_string_length,
+            builder.max_failed_keep_alive_count,
+            builder.recreate_monitored_items_chunk,
+            builder.session_name,
+            builder.session_timeout,
+            builder.session_nonce_length,
+            builder.pki_dir,
+            builder.certificate_path,
+            builder.private_key_path,
         }
 
         let factory = builder
@@ -792,12 +733,5 @@ pub(crate) mod lifecycle_tests {
             .expect("native session supervisor ended");
 
         Ok(())
-    }
-
-    #[test]
-    fn retry_backoff_rejects_reachable_overflow_but_zero_retries_skip_it() {
-        Python::initialize();
-        assert!(validate_retry_timing(Duration::MAX, Duration::MAX, 1).is_err());
-        assert!(validate_retry_timing(Duration::MAX, Duration::MAX, 0).is_ok());
     }
 }

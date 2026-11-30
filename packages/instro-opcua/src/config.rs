@@ -3,7 +3,7 @@ use std::hash::Hasher;
 use std::mem::discriminant;
 use std::path::Path;
 use std::path::PathBuf;
-use std::time::Duration as StdDuration;
+use std::time::Duration;
 
 use opcua::client::IdentityToken as UaIdentityToken;
 use opcua::crypto::SecurityPolicy as UaSecurityPolicy;
@@ -11,13 +11,8 @@ use opcua::types as ua;
 use pyo3::exceptions::PyTypeError;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyBool;
-use pyo3::types::PyDelta;
-use pyo3::types::PyFloat;
-use pyo3::types::PyInt;
 use pyo3::types::PyString;
 
-use crate::time::Duration;
 use crate::values::MessageSecurityMode;
 
 pub(crate) const APPLICATION_NAME: &str = "Nominal OPC UA Client";
@@ -250,82 +245,20 @@ pub(crate) fn extract_security_mode(value: &Bound<'_, PyAny>) -> PyResult<ua::Me
         };
     }
 
-    let name = value
+    let norm_name = value
         .cast::<PyString>()
-        .map_err(|_| PyTypeError::new_err("security_mode must be a MessageSecurityMode or str"))?;
-    let name = name.to_str()?;
-    match name.to_ascii_lowercase().as_str() {
+        .map_err(|_| PyTypeError::new_err("security_mode must be a MessageSecurityMode or str"))?
+        .to_str()?
+        .to_ascii_lowercase();
+
+    match norm_name.as_str() {
         "none" => Ok(Mode::None),
         "sign" => Ok(Mode::Sign),
         "signandencrypt" => Ok(Mode::SignAndEncrypt),
         _ => Err(PyValueError::new_err(format!(
-            "unknown security mode: {name:?}"
+            "unknown security mode: {norm_name:?}"
         ))),
     }
-}
-
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct DurationInput(StdDuration);
-
-impl DurationInput {
-    pub(crate) const fn from_secs(seconds: u64) -> Self {
-        Self(StdDuration::from_secs(seconds))
-    }
-
-    pub(crate) const fn from_millis(milliseconds: u64) -> Self {
-        Self(StdDuration::from_millis(milliseconds))
-    }
-
-    pub(crate) fn into_native(self) -> StdDuration {
-        self.0
-    }
-}
-
-impl FromPyObject<'_, '_> for DurationInput {
-    type Error = PyErr;
-
-    fn extract(value: Borrowed<'_, '_, PyAny>) -> PyResult<Self> {
-        if let Ok(duration) = value.extract::<Duration>() {
-            return Ok(Self(*duration.as_ref()));
-        }
-
-        if value.is_instance_of::<PyDelta>() {
-            return value.extract::<StdDuration>().map(Self);
-        }
-
-        if !value.is_instance_of::<PyBool>() && value.is_instance_of::<PyInt>() {
-            return value
-                .extract::<u64>()
-                .map(StdDuration::from_secs)
-                .map(Self)
-                .map_err(|_| PyValueError::new_err("duration seconds exceed the native range"));
-        }
-
-        if value.is_instance_of::<PyFloat>() {
-            return StdDuration::try_from_secs_f64(value.extract()?)
-                .map(Self)
-                .map_err(|_| {
-                    PyValueError::new_err(
-                        "duration seconds must be finite, nonnegative, and within the native range",
-                    )
-                });
-        }
-
-        Err(PyTypeError::new_err(
-            "duration must be a Duration, datetime.timedelta, int, or float",
-        ))
-    }
-}
-
-pub(crate) fn extract_integer<'a, 'py, T>(value: &'a Bound<'py, PyAny>) -> PyResult<T>
-where
-    T: FromPyObject<'a, 'py>,
-{
-    if value.is_instance_of::<PyBool>() {
-        return Err(PyTypeError::new_err("expected an integer"));
-    }
-
-    value.extract().map_err(Into::into)
 }
 
 pub(crate) fn validate_retry_limit(limit: i32) -> PyResult<i32> {
@@ -349,6 +282,34 @@ pub(crate) fn validate_certificate_paths(
     } else {
         Ok(())
     }
+}
+
+pub fn validate_interval(maybe_interval: f64) -> PyResult<f64> {
+    if !maybe_interval.is_finite() || maybe_interval < 0.0 {
+        Err(PyValueError::new_err(format!(
+            "interval must be a finite number: found '{maybe_interval}' instead"
+        )))
+    } else {
+        Ok(maybe_interval)
+    }
+}
+
+pub fn normalize_millis(maybe_millis: f64) -> PyResult<Duration> {
+    let interval = validate_interval(maybe_millis / 1000.0)?;
+    Duration::try_from_secs_f64(interval).map_err(|_| {
+        PyValueError::new_err(format!(
+            "interval {interval}ms exceeds the native clock range"
+        ))
+    })
+}
+
+pub fn normalize_secs(maybe_secs: f64) -> PyResult<Duration> {
+    let interval = validate_interval(maybe_secs)?;
+    Duration::try_from_secs_f64(interval).map_err(|_| {
+        PyValueError::new_err(format!(
+            "interval {interval}s exceeds the native clock range"
+        ))
+    })
 }
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {

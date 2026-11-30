@@ -64,7 +64,7 @@ def endpoint(server: Server) -> str:
 
 class DefaultConnectionOptions(TypedDict):
     pki_dir: Path
-    request_timeout: float
+    request_timeout_s: float
     session_retry_limit: int
     session_name: str
     certificate_path: Path
@@ -77,7 +77,7 @@ class DefaultConnectionOptions(TypedDict):
 def connection_options(tmp_path: Path, request: FixtureRequest) -> DefaultConnectionOptions:
     return {
         "pki_dir": tmp_path,
-        "request_timeout": 2,
+        "request_timeout_s": 2,
         "session_retry_limit": 0,
         "session_name": request.node.name,
         "certificate_path": CERT_DIR / "client-cert.pem",

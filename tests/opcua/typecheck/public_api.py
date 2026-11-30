@@ -14,7 +14,7 @@ from instro.unstable.opcua.types import (
 
 def rejected_connection_options() -> None:
     OpcUaClient.connect("opc.tcp://localhost", security_mode=3)  # type: ignore[arg-type]
-    OpcUaClient.connect("opc.tcp://localhost", request_timeout="slow")  # type: ignore[arg-type]
+    OpcUaClient.connect("opc.tcp://localhost", request_timeout_s="slow")  # type: ignore[arg-type]
 
 
 def structure_fields(

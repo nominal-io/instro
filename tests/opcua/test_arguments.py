@@ -5,7 +5,7 @@ import pytest
 from typing_extensions import Any
 
 from instro.unstable.opcua import OpcUaClient
-from instro.unstable.opcua.types import Duration, SecurityPolicy
+from instro.unstable.opcua.types import SecurityPolicy
 from tests.opcua.conftest import DefaultConnectionOptions
 
 
@@ -41,20 +41,16 @@ def test_security_policy_rejects_unknown_name():
         ({"security_policy": "unknown"}, ValueError),
         ({"security_mode": 1}, TypeError),
         ({"security_mode": "unknown"}, ValueError),
-        ({"request_timeout": True}, TypeError),
-        ({"request_timeout": "2"}, TypeError),
-        ({"request_timeout": -1}, ValueError),
-        ({"request_timeout": float("nan")}, ValueError),
-        ({"request_timeout": float("inf")}, ValueError),
-        ({"request_timeout": timedelta(seconds=-1)}, ValueError),
-        ({"request_timeout": Duration(2**64 - 1, 999_999_999)}, ValueError),
+        ({"request_timeout_s": "2"}, TypeError),
+        ({"request_timeout_s": -1}, ValueError),
+        ({"request_timeout_s": float("nan")}, ValueError),
+        ({"request_timeout_s": float("inf")}, ValueError),
+        ({"request_timeout_s": timedelta(seconds=2)}, TypeError),
+        ({"request_timeout_s": 1e30}, ValueError),
         ({"session_retry_limit": -2}, ValueError),
-        ({"session_retry_limit": True}, TypeError),
         ({"session_timeout": 2**32}, OverflowError),
         ({"max_chunk_count": -1}, OverflowError),
         ({"max_chunk_size": 1.5}, TypeError),
-        ({"keep_alive_interval": 0}, ValueError),
-        ({"session_retry_initial": Duration(2**63), "session_retry_limit": 1}, ValueError),
         ({"certificate_path": None}, ValueError),
         ({"private_key_path": None}, ValueError),
         ({"unknown_option": 1}, TypeError),
