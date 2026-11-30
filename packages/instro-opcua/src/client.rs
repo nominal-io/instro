@@ -1,13 +1,13 @@
+use std::future::ready;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use futures_util::StreamExt;
+use futures_util::TryStreamExt;
 use opcua::client::ClientBuilder;
 use opcua::client::ConnectionSource;
 use opcua::client::Session;
 use opcua::client::SessionDropGuard;
 use opcua::client::SessionEventLoop;
-use opcua::client::SessionPollResult;
 use opcua::client::transport::TcpConnector;
 use opcua::types as ua;
 use pyo3::exceptions::PyBaseException;
@@ -32,21 +32,13 @@ impl<'a> ConnectionSource for DialUrl<'a> {
     }
 }
 
-#[derive(Clone)]
-pub(crate) enum ClientState {
-    Recovering,
-    Connected,
-    Finished(Option<(ua::StatusCode, String)>),
-}
+pub(crate) type ShutdownResult = Result<(), (ua::StatusCode, String)>;
 
-impl ClientState {
-    pub(crate) fn finished_result(&self) -> Option<PyResult<()>> {
-        match self {
-            Self::Finished(None) => Some(Ok(())),
-            Self::Finished(Some((code, message))) => Some(Err(error::status(*code, message))),
-            _ => None,
-        }
-    }
+pub(crate) fn shutdown_result(result: &ShutdownResult) -> PyResult<()> {
+    result
+        .as_ref()
+        .copied()
+        .map_err(|(code, message)| error::status(*code, message))
 }
 
 /// A shared synchronous OPC UA session, created with ``connect()``.
@@ -63,79 +55,58 @@ impl ClientState {
 #[derive(Clone)]
 pub(crate) struct OpcUaClient {
     session: Arc<RwLock<Option<SessionDropGuard>>>,
-    state: watch::Receiver<ClientState>,
+    shutdown: watch::Receiver<Option<ShutdownResult>>,
 }
 
 impl OpcUaClient {
     fn from_native(session: Arc<Session>, driver: SessionEventLoop<TcpConnector>) -> Self {
         let guard = session.close_on_drop();
 
-        let (state_tx, state) = watch::channel(ClientState::Recovering);
-        let progress = state_tx.clone();
+        let (shutdown_tx, shutdown) = watch::channel(None);
 
-        let event_loop_driver = tokio::spawn(async move {
-            let events = driver.enter();
-            tokio::pin!(events);
-
-            while let Some(event) = events.next().await {
-                match event {
-                    Err(code) => return Err(code),
-
-                    Ok(SessionPollResult::Reconnected(_mode)) => {
-                        progress.send_replace(ClientState::Connected);
-                    }
-
-                    Ok(
-                        SessionPollResult::BeginConnect
-                        | SessionPollResult::ConnectionLost(_)
-                        | SessionPollResult::ReconnectFailed(_),
-                    ) => {
-                        progress.send_replace(ClientState::Recovering);
-                    }
-
-                    _ => (),
-                }
-            }
-
-            Ok(())
-        });
+        let event_loop_driver = tokio::spawn(driver.enter().try_for_each(|_| ready(Ok(()))));
 
         tokio::spawn(async move {
             let result = match event_loop_driver.await {
-                Ok(result) => result.err().map(|s| {
+                Ok(result) => result.map_err(|status| {
                     (
-                        s,
+                        status,
                         "native event loop ended with a failure status".to_string(),
                     )
                 }),
-                Err(e) => Some((ua::StatusCode::BadDisconnect, e.to_string())),
+                Err(e) => Err((ua::StatusCode::BadDisconnect, e.to_string())),
             };
 
-            state_tx.send_replace(ClientState::Finished(result));
+            shutdown_tx.send_replace(Some(result));
         });
 
         Self {
             session: Arc::new(RwLock::new(Some(guard))),
-            state,
+            shutdown,
         }
     }
 
     async fn activate(self) -> PyResult<Self> {
-        let mut state = self.state.clone();
-        let state = state
-            .wait_for(|state| matches!(state, ClientState::Connected | ClientState::Finished(_)))
+        let connected = self
+            .session
+            .read()
             .await
-            .map_err(|e| {
-                PyRuntimeError::new_err(format!("native session supervisor ended: {}", e))
-            })?;
+            .as_ref()
+            .ok_or_else(disconnected)?
+            .wait_for_connection()
+            .await;
 
-        match state.clone() {
-            ClientState::Connected => Ok(self),
-            ClientState::Finished(Some((code, message))) => Err(error::status(code, message)),
-            _ => Err(PyRuntimeError::new_err(
-                "native session supervisor ended without a result",
-            )),
+        if connected && self.shutdown.borrow().is_none() {
+            return Ok(self);
         }
+
+        self.wait_for_shutdown().await.map_err(|error| {
+            PyRuntimeError::new_err(format!("native session supervisor ended: {error}"))
+        })??;
+
+        Err(PyRuntimeError::new_err(
+            "native session supervisor ended without a result",
+        ))
     }
 
     pub(crate) async fn with_session<T>(
@@ -145,8 +116,8 @@ impl OpcUaClient {
         let guard = self.session.read().await;
         let session = guard.as_ref().ok_or_else(disconnected)?;
 
-        if let Some(result) = self.state.borrow().finished_result() {
-            result?;
+        if let Some(result) = self.shutdown.borrow().as_ref() {
+            shutdown_result(result)?;
             return Err(disconnected());
         }
 
@@ -161,12 +132,14 @@ impl OpcUaClient {
         Arc::ptr_eq(&self.session, &other.session)
     }
 
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "subscription state is consumed upstack")
-    )]
-    pub(crate) fn native_state(&self) -> watch::Receiver<ClientState> {
-        self.state.clone()
+    pub(crate) fn shutdown(&self) -> watch::Receiver<Option<ShutdownResult>> {
+        self.shutdown.clone()
+    }
+
+    async fn wait_for_shutdown(&self) -> Result<PyResult<()>, watch::error::RecvError> {
+        let mut shutdown = self.shutdown();
+        let result = shutdown.wait_for(Option::is_some).await?;
+        Ok(result.as_ref().map_or(Ok(()), shutdown_result))
     }
 
     pub(crate) async fn disconnect_async(&self) -> PyResult<()> {
@@ -177,12 +150,11 @@ impl OpcUaClient {
         let close = session.disconnect().await.map_err(error::native);
         drop(session);
 
-        let mut state = self.state.clone();
-        let shutdown = state
-            .wait_for(|state| matches!(state, ClientState::Finished(_)))
+        let shutdown = self
+            .wait_for_shutdown()
             .await
             .map_err(|error| PyRuntimeError::new_err(error.to_string()))
-            .and_then(|state| state.finished_result().unwrap_or(Ok(())));
+            .and_then(|result| result);
 
         match shutdown {
             Err(shutdown) => {
@@ -235,8 +207,6 @@ impl OpcUaClient {
 
         let endpoint = ua::EndpointDescription::from(endpoint_url.as_str());
 
-        // Endpoint negotiation supplies the session and driver; only the driver's
-        // Connected state establishes that the client is ready to return.
         let (session, driver) = util::wait_cancellable(py, async {
             let endpoints = factory
                 .get_server_endpoints_from_url(endpoint_url.as_str())
@@ -384,6 +354,7 @@ pub(crate) mod lifecycle_tests {
 
     use futures_util::poll;
     use instro_opcua_test::TestServer;
+    use tokio::net::TcpListener;
     use tokio::sync::oneshot;
 
     use super::*;
@@ -442,9 +413,9 @@ pub(crate) mod lifecycle_tests {
         let server = TestServer::builder().start().expect("server starts");
         let pki = tempfile::tempdir().expect("temporary PKI");
         let mut client = native_client(&server, pki.path()).await;
-        let mut native_completion = client.native_state();
-        let (completion, controlled) = watch::channel(ClientState::Recovering);
-        client.state = controlled;
+        let mut native_completion = client.shutdown();
+        let (completion, controlled) = watch::channel(None);
+        client.shutdown = controlled;
         let (release, gate) = oneshot::channel();
         let operation = client.with_session(async |_| {
             gate.await.expect("release operation");
@@ -472,15 +443,12 @@ pub(crate) mod lifecycle_tests {
 
         client.disconnect_async().await?;
         native_completion
-            .wait_for(|state| matches!(state, ClientState::Finished(..)))
+            .wait_for(Option::is_some)
             .await
             .expect("native session supervisor ended");
         assert!(poll!(disconnect.as_mut()).is_pending());
 
-        completion.send_replace(ClientState::Finished(Some((
-            ua::StatusCode::BadTimeout,
-            "test".to_string(),
-        ))));
+        completion.send_replace(Some(Err((ua::StatusCode::BadTimeout, "test".to_string()))));
         assert_eq!(failure_status(disconnect.await), ua::StatusCode::BadTimeout);
         Ok(())
     }
@@ -489,20 +457,23 @@ pub(crate) mod lifecycle_tests {
     async fn disconnect_during_real_recovery_finishes_native_loop() -> PyResult<()> {
         let server = TestServer::builder().start().expect("server starts");
         let pki = tempfile::tempdir().expect("temporary PKI");
-        let client = native_client(&server, pki.path()).await;
-        let mut state = client.native_state();
-        tokio::time::timeout(Duration::from_secs(5), async {
-            while !matches!(*state.borrow_and_update(), ClientState::Connected) {
-                state.changed().await.expect("native connection progress");
-            }
+        let client = native_client(&server, pki.path()).await.activate().await?;
+        let shutdown = client.shutdown();
+        let address = server
+            .endpoint_url()
+            .trim_start_matches("opc.tcp://")
+            .trim_end_matches('/')
+            .to_owned();
 
-            drop(server);
-            while !matches!(*state.borrow_and_update(), ClientState::Recovering) {
-                state.changed().await.expect("native recovery progress");
-            }
+        drop(server);
+        tokio::time::timeout(Duration::from_secs(5), async {
+            let listener = TcpListener::bind(address)
+                .await
+                .expect("listen for reconnect");
+            let _reconnect = listener.accept().await.expect("client attempts reconnect");
 
             client.disconnect_async().await?;
-            assert!(matches!(*state.borrow(), ClientState::Finished(_)));
+            assert!(matches!(*shutdown.borrow(), Some(Ok(()))));
             Ok(())
         })
         .await
@@ -510,15 +481,18 @@ pub(crate) mod lifecycle_tests {
     }
 
     #[tokio::test]
-    async fn successful_activation_reports_connected() -> PyResult<()> {
+    async fn activation_prefers_a_published_terminal_failure() -> PyResult<()> {
         let server = TestServer::builder().start().expect("server starts");
         let pki = tempfile::tempdir().expect("temporary PKI");
-        let client = native_client(&server, pki.path()).await;
-        let state = client.native_state();
+        let mut client = native_client(&server, pki.path()).await.activate().await?;
+        let (_completion, shutdown) =
+            watch::channel(Some(Err((ua::StatusCode::BadTimeout, "test".to_string()))));
+        client.shutdown = shutdown;
 
-        let _client = client.activate().await?;
-        assert!(matches!(*state.borrow(), ClientState::Connected));
-
+        assert_eq!(
+            failure_status(client.activate().await),
+            ua::StatusCode::BadTimeout
+        );
         Ok(())
     }
 
@@ -526,15 +500,12 @@ pub(crate) mod lifecycle_tests {
     async fn last_owner_drop_finishes_native_loop() -> PyResult<()> {
         let server = TestServer::builder().start().expect("server starts");
         let pki = tempfile::tempdir().expect("temporary PKI");
-        let client = native_client(&server, pki.path()).await;
-        let mut state = client.native_state();
-        while !matches!(*state.borrow_and_update(), ClientState::Connected) {
-            state.changed().await.expect("native connection progress");
-        }
+        let client = native_client(&server, pki.path()).await.activate().await?;
+        let mut shutdown = client.shutdown();
 
         drop(client);
-        state
-            .wait_for(|state| matches!(state, ClientState::Finished(..)))
+        shutdown
+            .wait_for(Option::is_some)
             .await
             .expect("native session supervisor ended");
 
