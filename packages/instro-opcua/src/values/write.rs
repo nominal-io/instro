@@ -20,7 +20,6 @@ use super::QualifiedName;
 use super::StatusCode;
 use super::XmlElement;
 use super::payload::ReadValue;
-use crate::config::extract_integer;
 
 pub(crate) fn data_type(value: &Bound<'_, PyAny>) -> PyResult<ua::DataTypeId> {
     let class = value
@@ -172,6 +171,17 @@ where
     T: for<'py> FromPyObjectOwned<'py>,
 {
     scalar_or_array(value, kind, |item| Ok(variant(extract_integer(item)?)))
+}
+
+fn extract_integer<'a, 'py, T>(value: &'a Bound<'py, PyAny>) -> PyResult<T>
+where
+    T: FromPyObject<'a, 'py>,
+{
+    if value.is_instance_of::<PyBool>() {
+        return Err(PyTypeError::new_err("expected an integer"));
+    }
+
+    value.extract().map_err(Into::into)
 }
 
 fn double(value: &Bound<'_, PyAny>) -> PyResult<f64> {
