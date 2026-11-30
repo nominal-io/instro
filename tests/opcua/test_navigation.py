@@ -140,22 +140,41 @@ def test_batch_read_exceeds_decoder_limit(endpoint: str, tmp_path: Path) -> None
         assert len(client.read_nodes([node] * 6)) == 6
 
 
-def test_translate_exceeds_decoder_limit(endpoint: str, tmp_path: Path) -> None:
+def test_resolve_nodes_exceeds_decoder_limit(endpoint: str, tmp_path: Path) -> None:
     with OpcUaClient.connect(endpoint, pki_dir=tmp_path, max_array_length=5) as client:
         path = "/Objects/2:Rig/2:Temperature"
-        assert len(client._translate([path] * 6)) == 6
+        assert len(client._resolve_nodes([path] * 6)) == 6
 
 
 def test_empty_batch_read_returns_no_results(client: OpcUaClient):
     assert client.read_nodes([]) == []
 
 
-def test_translate_returns_rooted_nodes_in_input_order(client: OpcUaClient):
-    paths: list[RelativePath | str] = [RelativePath("/Objects/2:Rig/2:Float"), "/Objects/2:Rig/2:Temperature"]
-    nodes = client._translate(iter(paths))
+def test_resolve_nodes_batches_paths_and_keeps_existing_nodes_in_input_order(
+    client: OpcUaClient, server: Server, monkeypatch: pytest.MonkeyPatch
+):
+    boolean = client.get_node("/Objects/2:Rig/2:Boolean")
+    view = server.iserver.view_service
+    translate = Mock(wraps=view.translate_browsepaths_to_nodeids)
+    monkeypatch.setattr(view, "translate_browsepaths_to_nodeids", translate)
+    inputs: list[Node | RelativePath | str] = [
+        RelativePath("/Objects/2:Rig/2:Float"),
+        boolean,
+        "/Objects/2:Rig/2:Temperature",
+        boolean,
+    ]
 
-    assert [node.node_id for node in nodes] == [NodeId("ns=2;s=Float"), NodeId("ns=2;s=Temperature")]
-    assert [node.browse_path.starting_node for node in nodes] == [NodeId("i=84"), NodeId("i=84")]
+    nodes = client._resolve_nodes(iter(inputs))
+
+    translate.assert_called_once()
+    assert len(translate.call_args.args[0]) == 2
+    assert [node.node_id for node in nodes] == [
+        NodeId("ns=2;s=Float"),
+        NodeId("ns=2;s=Boolean"),
+        NodeId("ns=2;s=Temperature"),
+        NodeId("ns=2;s=Boolean"),
+    ]
+    assert [node.browse_path.starting_node for node in nodes] == [NodeId("i=84")] * 4
 
 
 def test_batch_read_rejects_missing_translation_result(

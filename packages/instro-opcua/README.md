@@ -31,3 +31,27 @@ XML reads return `XmlElement` objects. Use `str(value)` to retrieve the XML text
 Ctrl-C can stop Python waiting. A submitted write may still take effect.
 
 Subscriptions retain notifications and support optional fallback polling.
+
+## Sample and command a configured device
+
+Pass publishers to `OpcUaDevice`, then call `read()` or `write()` to publish the operation.
+Both methods accept a browse path from RootFolder or a Node from the device's client.
+Reuse a Node to skip path translation on repeated calls.
+
+```python
+from instro.lib import FilePublisher
+from instro.unstable.opcua import OpcUaDevice
+
+publisher = FilePublisher(format="jsonl", directory="telemetry")
+with OpcUaDevice("line_1", "line_1.json", publishers=[publisher]) as device:
+    setpoint = device.client.get_node("/Objects/2:Setpoint")
+    sample = device.read(setpoint)
+    print(sample.latest)
+    device.write(setpoint, 42.0)
+```
+
+The channel name uses the device name and the rooted browse path with explicit
+namespace indexes. Commands add the `.cmd` suffix. A command records intent before submission to the server,
+so a rejected write can still have a command record. These methods publish
+booleans, strings, floats, and integers that can be represented exactly as floats.
+Use the native Node API for structured values or access to the complete OPC UA sample.

@@ -1,14 +1,30 @@
 import json
+from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
+from asyncua import ua
 from asyncua.server.server import Server
+from asyncua.ua.attribute_ids import AttributeIds
 from asyncua.ua.status_codes import StatusCodes
 from pydantic import ValidationError
 
-from instro.unstable.opcua import OpcUaConnectionConfig, OpcUaDevice, OpcUaDeviceConfig, OpcUaError, OpcUaUsernameAuth
+from instro.lib.publishers import Publisher
+from instro.lib.types import Command, Measurement
+from instro.unstable.opcua import (
+    OpcUaClient,
+    OpcUaConnectionConfig,
+    OpcUaDevice,
+    OpcUaDeviceConfig,
+    OpcUaError,
+    OpcUaUsernameAuth,
+)
 from instro.unstable.opcua import device as device_module
+from instro.unstable.opcua.types import DataType, RelativePath
+from tests.opcua.conftest import AsyncRunner, ServerNode
+
+TEMPERATURE = "/Objects/2:Rig/2:Temperature"
 
 
 @pytest.mark.parametrize(
@@ -121,3 +137,87 @@ def test_failed_path_binding_disconnects_session(
     assert binding_sessions.isdisjoint(server.iserver._external_sessions)
     with pytest.raises(RuntimeError):
         _ = device.client
+
+
+@pytest.fixture
+def publishing_device(endpoint: str, tmp_path: Path):
+    publisher = Mock(spec=Publisher)
+    config = OpcUaDeviceConfig(connection=OpcUaConnectionConfig(endpoint_url=endpoint, pki_dir=tmp_path))
+    with OpcUaDevice("rig", config, publishers=[publisher]) as device:
+        yield device, publisher
+
+
+def test_device_read_publishes_the_source_timestamp(publishing_device, server_node: ServerNode):
+    device, publisher = publishing_device
+    sample = ua.DataValue(
+        ua.Variant(18.5, ua.VariantType.Double),
+        SourceTimestamp=datetime(1970, 1, 1, tzinfo=timezone.utc),
+        ServerTimestamp=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    )
+    server_node.set_attr(AttributeIds.Value, sample)
+
+    measurement = device.read(RelativePath(TEMPERATURE))
+
+    assert isinstance(measurement, Measurement)
+    assert measurement.channel_data == {"rig./0:Objects/2:Rig/2:Temperature": [18.5]}
+    assert measurement.timestamps == [0]
+    publisher.publish.assert_called_once_with(measurement)
+
+
+def test_device_write_with_a_node_changes_the_server_value(publishing_device, server: Server, run: AsyncRunner):
+    device, publisher = publishing_device
+    temperature = server.get_node("ns=2;s=Temperature")
+    node = device.client.get_node(TEMPERATURE)
+    run(temperature.set_writable())
+    try:
+        assert device.write(node, 42, dtype=DataType.DOUBLE) is None
+        assert run(temperature.read_value()) == 42.0
+    finally:
+        run(temperature.write_value(23.5))
+        run(temperature.set_read_only())
+
+    publisher.publish.assert_called_once()
+    command = publisher.publish.call_args.args[0]
+    assert isinstance(command, Command)
+    assert command.channel_data == {"rig./0:Objects/2:Rig/2:Temperature.cmd": 42.0}
+
+
+def test_device_publishes_intent_before_a_rejected_write(
+    publishing_device, server: Server, monkeypatch: pytest.MonkeyPatch
+):
+    device, publisher = publishing_device
+
+    async def reject(_params: ua.WriteParameters, **_kwargs: object) -> list[ua.StatusCode]:
+        publisher.publish.assert_called_once()
+        return [ua.StatusCode(ua.UInt32(StatusCodes.BadUserAccessDenied))]
+
+    monkeypatch.setattr(server.iserver.attribute_service, "write", reject)
+
+    with pytest.raises(OpcUaError) as failure:
+        device.write(TEMPERATURE, 42.0)
+
+    assert failure.value.status_code.code == StatusCodes.BadUserAccessDenied
+
+
+def test_device_write_rejects_a_node_from_another_client(publishing_device, client: OpcUaClient):
+    device, publisher = publishing_device
+    node = client.get_node(TEMPERATURE)
+
+    with pytest.raises(ValueError, match="must belong to this client"):
+        device.write(node, 42.0)
+
+    publisher.publish.assert_not_called()
+
+
+def test_device_write_rejects_lossy_integer_before_publication_or_submission(
+    publishing_device, server: Server, monkeypatch: pytest.MonkeyPatch
+):
+    device, publisher = publishing_device
+    write = AsyncMock()
+    monkeypatch.setattr(server.iserver.attribute_service, "write", write)
+
+    with pytest.raises(ValueError, match="represent this integer exactly"):
+        device.write(TEMPERATURE, 2**53 + 1)
+
+    publisher.publish.assert_not_called()
+    write.assert_not_awaited()

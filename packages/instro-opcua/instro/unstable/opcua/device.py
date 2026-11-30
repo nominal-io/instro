@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 from os import getenv
 from pathlib import Path
+from time import time_ns
 from typing import TYPE_CHECKING, Literal, Self
 from urllib.parse import urlsplit
 
@@ -13,13 +14,14 @@ import pydantic
 from instro.lib import Instrument
 from instro.lib.config import load_config
 from instro.lib.publishers import Publisher
+from instro.lib.types import Measurement
 
-from .types import RelativePath, SecurityPolicy
+from .types import DataType, RelativePath, SecurityPolicy
 
 if TYPE_CHECKING:
-    from . import IdentityToken, OpcUaClient
+    from . import IdentityToken, Node, OpcUaClient
 else:
-    from instro.unstable._opcua import IdentityToken, OpcUaClient
+    from instro.unstable._opcua import IdentityToken, Node, OpcUaClient
 
 
 class _ConfigModel(pydantic.BaseModel):
@@ -116,6 +118,14 @@ def _connect(config: OpcUaConnectionConfig) -> OpcUaClient:
     )
 
 
+def _publishable_scalar(value: object) -> bool | int | float | str:
+    if not isinstance(value, (int, float, str)):
+        raise TypeError("OPC UA publication requires a boolean, integer, float, or string")
+    if isinstance(value, int) and value != float(value):
+        raise ValueError("OPC UA publication cannot represent this integer exactly as a float")
+    return value
+
+
 class OpcUaDevice(Instrument):
     """Own a configured OPC UA client and validate configured paths on open."""
 
@@ -165,12 +175,70 @@ class OpcUaDevice(Instrument):
 
         client = _connect(self._config.connection)
         try:
-            client._translate(self._config.nodes.values())
+            client._resolve_nodes(self._config.nodes.values())
         except BaseException:
             # The native context preserves the binding exception if disconnect also fails.
             with client:
                 raise
         self._client = client
+
+    def read(self, node_or_path: str | RelativePath | Node) -> Measurement:
+        """Read a node's Value attribute and publish one measurement.
+
+        Use the source timestamp when available, then the server timestamp,
+        then the local receipt time.
+
+        Args:
+            node_or_path (str | RelativePath | Node): Rooted browse path or node from this client.
+
+        Returns:
+            Measurement: The published sample with a Unix timestamp in nanoseconds.
+
+        Raises:
+            ValueError: The node belongs to another client, the sample has non-Good
+                quality, or the integer value would lose precision.
+            TypeError: The sample value cannot be published as a scalar.
+        """
+        node = self.client._resolve_node(node_or_path)
+        sample = node.value
+        if not sample.status.is_good:
+            raise ValueError(f"Cannot publish OPC UA sample with status {sample.status.name()}")
+
+        value = _publishable_scalar(sample.value)
+        timestamp = sample.source_unix_timestamp
+        if timestamp is None:
+            timestamp = sample.server_unix_timestamp
+        if timestamp is None:
+            timestamp = time_ns()
+
+        measurement = self._package_measurement(str(node.browse_path.relative_path), value, timestamp)
+        self.publish(measurement)
+        return measurement
+
+    def write(
+        self, node_or_path: str | RelativePath | Node, value: bool | int | float | str, *, dtype: DataType | None = None
+    ) -> None:
+        """Publish a command and write the node's Value attribute.
+
+        Publication records intent before submission. A rejected write still
+        raises, and a publisher error prevents submission.
+
+        Args:
+            node_or_path (str | RelativePath | Node): Rooted browse path or node from this client.
+            value (bool | int | float | str): Scalar value to write and publish.
+            dtype (DataType | None): Wire type override for the write.
+
+        Raises:
+            ValueError: The node belongs to another client or the integer value would lose precision.
+            TypeError: The value cannot be published as a scalar.
+            OpcUaError: The server rejects the write or the session fails.
+        """
+        value = _publishable_scalar(value)
+        node = self.client._resolve_node(node_or_path)
+        channel = f"{node.browse_path.relative_path}.cmd"
+
+        self.publish(self._package_command(channel, value, time_ns()))
+        node.set_attribute("Value", value, dtype=dtype)
 
     def close(self) -> None:
         """Close the instrument and disconnect its OPC UA client."""

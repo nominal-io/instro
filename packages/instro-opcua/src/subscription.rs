@@ -275,36 +275,11 @@ impl OpcUaClient {
             .transpose()?
             .unwrap_or(ua::AttributeId::Value);
 
-        let paths = inputs
-            .iter()
-            .filter_map(|input| match input {
-                NodeInput::Node(_) => None,
-                NodeInput::Path(path) => Some(path.clone()),
-            })
-            .collect::<Vec<_>>();
-
-        let mut translated = if paths.is_empty() {
-            Vec::new()
-        } else {
-            util::wait_cancellable(py, self.translate(paths))?
-        }
-        .into_iter();
-
-        let mut nodes = Vec::with_capacity(inputs.len());
-        let mut requests = Vec::with_capacity(inputs.len());
+        let nodes = util::wait_cancellable(py, self.resolve_nodes(inputs))?;
+        let mut requests = Vec::with_capacity(nodes.len());
         let mut unique = HashSet::new();
 
-        for (index, input) in inputs.into_iter().enumerate() {
-            let node = match input {
-                NodeInput::Node(node) => node,
-                NodeInput::Path(_) => translated.next().ok_or_else(|| {
-                    error::status(
-                        ua::StatusCode::BadUnexpectedError,
-                        "missing translated Node",
-                    )
-                })?,
-            };
-
+        for (index, node) in nodes.iter().enumerate() {
             let node_id = node.node_id();
 
             if !unique.insert(node_id.clone()) {
@@ -329,8 +304,6 @@ impl OpcUaClient {
                 monitoring_mode: ua::MonitoringMode::Reporting,
                 requested_parameters: parameters,
             });
-
-            nodes.push(node);
         }
 
         let client = self.clone();

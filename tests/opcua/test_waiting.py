@@ -94,7 +94,7 @@ def stalled_reply(
             signal.signal(signal.SIGINT, previous_handler)
 
 
-@pytest.mark.parametrize("operation", ["read", "batch", "resolve", "translate"])
+@pytest.mark.parametrize("operation", ["read", "batch", "resolve", "resolve_nodes"])
 def test_interruption_returns_before_held_service_reply(
     endpoint: str,
     connection_options: DefaultConnectionOptions,
@@ -106,7 +106,7 @@ def test_interruption_returns_before_held_service_reply(
         "read": "read",
         "batch": "read",
         "resolve": "translate_browsepaths_to_nodeids",
-        "translate": "translate_browsepaths_to_nodeids",
+        "resolve_nodes": "translate_browsepaths_to_nodeids",
     }
 
     connection_options["request_timeout_s"] = 10
@@ -124,7 +124,7 @@ def test_interruption_returns_before_held_service_reply(
                 elif operation == "resolve":
                     client.get_node(path)
                 else:
-                    client._translate([path])
+                    client._resolve_nodes([path])
 
             assert not released.is_set()
             assert handled_on == [main_thread]

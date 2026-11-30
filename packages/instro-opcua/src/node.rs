@@ -32,28 +32,28 @@ pub(crate) enum NodeInput {
 }
 
 impl NodeInput {
+    fn extract(client: &OpcUaClient, input: Bound<'_, PyAny>) -> PyResult<Self> {
+        if let Ok(node) = input.extract::<Node>() {
+            if !client.same_client(node.client()) {
+                return Err(PyValueError::new_err(
+                    "all Nodes must belong to this client",
+                ));
+            }
+
+            return Ok(Self::Node(node));
+        }
+
+        extract_relative_path(input).map(Self::Path)
+    }
+
     pub(crate) fn materialize(
         client: &OpcUaClient,
         iterable: &Bound<'_, PyAny>,
     ) -> PyResult<Vec<Self>> {
-        let mut nodes = Vec::new();
-        for item in iterable.try_iter()? {
-            let item = item?;
-
-            if let Ok(node) = item.extract::<Node>() {
-                if !client.same_client(node.client()) {
-                    return Err(PyValueError::new_err(
-                        "all Nodes must belong to this client",
-                    ));
-                }
-
-                nodes.push(Self::Node(node));
-            } else {
-                nodes.push(Self::Path(extract_relative_path(item)?));
-            }
-        }
-
-        Ok(nodes)
+        iterable
+            .try_iter()?
+            .map(|item| Self::extract(client, item?))
+            .collect()
     }
 }
 
@@ -512,6 +512,16 @@ impl OpcUaClient {
         )
     }
 
+    #[pyo3(name = "_resolve_node")]
+    fn resolve_node(&self, py: Python<'_>, node_or_path: Bound<'_, PyAny>) -> PyResult<Node> {
+        match NodeInput::extract(self, node_or_path)? {
+            NodeInput::Node(node) => Ok(node),
+            NodeInput::Path(path) => {
+                util::wait_cancellable(py, Node::root(self.clone()).get_child(path))
+            }
+        }
+    }
+
     /// Node: The standard ObjectsFolder, without a server read.
     #[getter]
     fn objects(&self) -> Node {
@@ -562,30 +572,12 @@ impl OpcUaClient {
             return Ok(Vec::new());
         }
 
-        let n_nodes = inputs.len();
-        let paths = inputs
-            .iter()
-            .filter_map(|input| match input {
-                NodeInput::Node(_) => None,
-                NodeInput::Path(path) => Some(path.clone()),
-            })
-            .collect();
-
         let results = util::wait_cancellable(py, async {
-            let mut translated = self.translate(paths).await?.into_iter();
-            let mut requests = Vec::with_capacity(n_nodes);
-            for input in inputs {
-                let node = match input {
-                    NodeInput::Node(node) => node,
-                    NodeInput::Path(_) => translated.next().ok_or_else(|| {
-                        error::status(
-                            ua::StatusCode::BadUnexpectedError,
-                            "missing translated Node",
-                        )
-                    })?,
-                };
-                requests.push(ua::ReadValueId::new(node.node_id, ua_attr));
-            }
+            let nodes = self.resolve_nodes(inputs).await?;
+            let requests = nodes
+                .into_iter()
+                .map(|node| ua::ReadValueId::new(node.node_id, ua_attr))
+                .collect::<Vec<_>>();
 
             self.with_session(async move |session| {
                 let limit = batch_limit(session.decoding_options().max_array_length)?;
@@ -624,21 +616,48 @@ impl OpcUaClient {
         Ok(values)
     }
 
-    /// Resolve paths from RootFolder and return Nodes in input order.
+    /// Resolve same-client Nodes and RootFolder browse paths in input order.
     ///
-    /// The client splits translation requests as needed to fit its decoded array limit.
-    #[pyo3(name = "_translate")]
-    pub fn translate_py(&self, py: Python<'_>, paths: &Bound<'_, PyAny>) -> PyResult<Vec<Node>> {
-        let paths = paths
-            .try_iter()?
-            .map(|item| extract_relative_path(item?))
-            .collect::<PyResult<Vec<_>>>()?;
-        util::wait_cancellable(py, self.translate(paths))
+    /// Only path entries need translation. The client splits translation requests
+    /// as needed to fit its decoded array limit.
+    #[pyo3(name = "_resolve_nodes")]
+    fn resolve_nodes_py(
+        &self,
+        py: Python<'_>,
+        nodes_or_paths: &Bound<'_, PyAny>,
+    ) -> PyResult<Vec<Node>> {
+        let inputs = NodeInput::materialize(self, nodes_or_paths)?;
+        util::wait_cancellable(py, self.resolve_nodes(inputs))
     }
 }
 
 impl OpcUaClient {
-    pub(crate) async fn translate(&self, paths: Vec<ua::RelativePath>) -> PyResult<Vec<Node>> {
+    pub(crate) async fn resolve_nodes(&self, inputs: Vec<NodeInput>) -> PyResult<Vec<Node>> {
+        let paths = inputs
+            .iter()
+            .filter_map(|input| match input {
+                NodeInput::Node(_) => None,
+                NodeInput::Path(path) => Some(path.clone()),
+            })
+            .collect();
+
+        let mut translated = self.translate_paths(paths).await?.into_iter();
+
+        inputs
+            .into_iter()
+            .map(|input| match input {
+                NodeInput::Node(node) => Ok(node),
+                NodeInput::Path(_) => translated.next().ok_or_else(|| {
+                    error::status(
+                        ua::StatusCode::BadUnexpectedError,
+                        "missing translated Node",
+                    )
+                }),
+            })
+            .collect()
+    }
+
+    async fn translate_paths(&self, paths: Vec<ua::RelativePath>) -> PyResult<Vec<Node>> {
         if paths.is_empty() {
             return Ok(Vec::new());
         }

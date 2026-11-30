@@ -46,7 +46,8 @@ def semantic_results(node: Node, client: OpcUaClient) -> None:
     assert_type(node.value.source_picoseconds, int | None)
     assert_type(node.value.server_picoseconds, int | None)
     assert_type(client.read_nodes([node], attribute="NodeId"), list[AttributeValue[AttributePayload]])
-    assert_type(client._translate(["/Objects"]), list[Node])
+    assert_type(client._resolve_node(node), Node)
+    assert_type(client._resolve_nodes([node, "/Objects"]), list[Node])
 
 
 def rejected_connection_options() -> None:
