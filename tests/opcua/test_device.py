@@ -71,14 +71,18 @@ def test_subscription_config_requires_sampling_interval():
     assert failure.value.errors()[0]["loc"] == ("sampling_interval_ms",)
 
 
-@pytest.mark.parametrize("sampling_interval_ms", [0, -1])
-def test_sampling_sentinel_requires_explicit_publishing_interval(sampling_interval_ms: int):
-    with pytest.raises(ValidationError, match="Set publishing_interval_ms"):
-        OpcUaSubscriptionConfig(sampling_interval_ms=sampling_interval_ms)
-
-
+@pytest.mark.parametrize(
+    ("sampling_interval_ms", "publishing_interval_ms", "wire_interval_ms"),
+    [(50, None, 50), (-1, None, 0), (50, 0, 0)],
+)
 def test_autostart_subscription_publishes_fallback_samples(
-    endpoint: str, service: SubscriptionService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    endpoint: str,
+    service: SubscriptionService,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    sampling_interval_ms: float,
+    publishing_interval_ms: float | None,
+    wire_interval_ms: float,
 ):
     create_subscription = AsyncMock(wraps=service.create_subscription)
     create_items = AsyncMock(wraps=service.create_monitored_items)
@@ -87,7 +91,11 @@ def test_autostart_subscription_publishes_fallback_samples(
     published = Event()
     publisher = Mock(spec=Publisher)
     publisher.publish.side_effect = lambda _: published.set()
-    settings = OpcUaSubscriptionConfig(sampling_interval_ms=50, publishing_enabled=False)
+    settings = OpcUaSubscriptionConfig(
+        sampling_interval_ms=sampling_interval_ms,
+        publishing_interval_ms=publishing_interval_ms,
+        publishing_enabled=False,
+    )
     assert settings.poll_interval_ms == 1000.0
     config = OpcUaDeviceConfig(
         connection=OpcUaConnectionConfig(endpoint_url=endpoint, pki_dir=tmp_path),
@@ -109,10 +117,10 @@ def test_autostart_subscription_publishes_fallback_samples(
     assert service.subscriptions == {}
     assert publisher.method_calls[-1] == call.close()
     create_subscription.assert_awaited_once()
-    assert create_subscription.call_args.args[0].RequestedPublishingInterval == 50
+    assert create_subscription.call_args.args[0].RequestedPublishingInterval == wire_interval_ms
     create_items.assert_awaited_once()
     requested = create_items.call_args.args[0].ItemsToCreate[0].RequestedParameters
-    assert (requested.SamplingInterval, requested.QueueSize) == (50, 2)
+    assert (requested.SamplingInterval, requested.QueueSize) == (sampling_interval_ms, 2)
 
 
 def test_username_password_is_required_at_open(monkeypatch):

@@ -73,9 +73,9 @@ and `nodes` in the device configuration:
 Opening the device subscribes to the Value attribute of every configured node.
 Pass `autostart=True` to open the connection and start the configured
 subscription during construction. Call `close()` when you are done.
-The publishing interval uses the sampling interval by default. Set
-`publishing_interval_ms` explicitly when using a zero or negative sampling
-interval. The device requests two queue entries per monitored item by default.
+The publishing interval uses the sampling interval by default. A zero or negative
+publishing interval requests the fastest supported publishing interval. The device
+requests two queue entries per monitored item by default.
 By default, the device reads nodes that haven't sent a notification during the
 past second. Set `poll_interval_ms` in the sampling block to change that
 period, or set it to `null` to disable fallback reads. Closing the device
