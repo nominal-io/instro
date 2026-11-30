@@ -170,7 +170,7 @@ from instro.unstable.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     paths = ["/Objects/Server/ServerStatus/CurrentTime"]
-    with client.subscribe(paths, publishing_interval=0.5, poll_interval=2.0) as samples:
+    with client.subscribe(paths, publishing_interval=500, poll_interval=2000) as samples:
         node, sample = next(samples)
         print(node.node_id, sample.status.name())
 ```
@@ -179,10 +179,10 @@ Use `poll_interval` for a fallback read of nodes that sent no notification
 during the interval. Omit it to rely on notifications alone. Samples accumulate
 if your application consumes them more slowly than they arrive.
 
-Numeric `publishing_interval` and `poll_interval` values are in **seconds**.
-Both also accept `datetime.timedelta` or `Duration`. The `sampling_interval`
-setting is in **milliseconds**. Leaving the subscription context closes it.
-You can also call `samples.close()` explicitly.
+All numeric subscription intervals are in **milliseconds**. Leaving the
+subscription context closes it. You can also call `samples.close()` explicitly.
+See the [subscription reference](/ref/protocols/opcua.md#subscription-iteration)
+for the interval settings.
 
 ## Recovery and shutdown
 

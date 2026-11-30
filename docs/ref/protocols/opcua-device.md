@@ -28,7 +28,7 @@ with OpcUaDevice("line_1", "line_1.json") as device:
         print(sample.value)
 ```
 
-Construction validates the configuration without connecting. Opening the device
+By default, construction validates the configuration without connecting. Opening the device
 connects and resolves browse paths from RootFolder in configuration order.
 The client splits translation requests as needed to fit its decoded array limit.
 The names in `nodes` identify config entries. Use the browse path on `device.client`
@@ -46,6 +46,27 @@ to `device.client.get_node()` after opening the device.
 Reading a node returns a sample. To send that data to a publisher, pass
 publishers to the `OpcUaDevice` constructor, create a `Measurement` from the
 sample, and call `device.publish(measurement)`. See [publishers](/library/publishers.md).
+
+## Subscription settings
+
+Add a `sampling` object alongside `connection` and `nodes` to publish samples
+from all configured nodes. Opening the device starts the subscription. Pass
+`autostart=True` to open and subscribe during construction.
+
+```json
+{
+  "sampling": {
+    "kind": "subscription",
+    "sampling_interval_ms": 100
+  }
+}
+```
+
+`publishing_interval_ms` defaults to the sampling interval. Set it explicitly
+when `sampling_interval_ms` is zero or negative. The device requests
+`queue_size=2` per monitored item. The server can grant a smaller queue.
+`poll_interval_ms` defaults to 1000 ms for nodes with no recent notification.
+Set it to `null` to disable fallback reads.
 
 ## Connection settings
 

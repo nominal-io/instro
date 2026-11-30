@@ -85,11 +85,16 @@ Wrong types and unknown keywords raise `TypeError`. Invalid values raise
 
 `client.subscribe(nodes)` returns an iterator of `(Node, AttributeValue)` pairs.
 It monitors the same attribute on every node, defaulting to Value.
-`sampling_interval` is in milliseconds. Zero requests the fastest supported
-sampling rate. A negative value requests the subscription's publishing interval.
+Numeric `publishing_interval`, `sampling_interval`, and `poll_interval` values
+are in milliseconds. `publishing_interval` defaults to 500 ms and the server
+request uses whole milliseconds. `publishing_interval` and `poll_interval` also
+accept `Duration` or `datetime.timedelta`.
+
+For `sampling_interval`, zero requests the fastest supported sampling rate.
+A negative value requests the subscription's publishing interval.
 `poll_interval=None` disables fallback reads. A slow consumer can accumulate
-samples without a client-side buffer limit. Samples already queued when you
-call `close()` remain available for iteration.
+samples without a client-side buffer limit. Samples already queued when you call
+`close()` remain available for iteration.
 
 ### Attribute selection and named getters
 
