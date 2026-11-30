@@ -233,12 +233,7 @@ impl OpcUaClient {
             .client()
             .map_err(|errors| PyValueError::new_err(errors.join("; ")))?;
 
-        let endpoint = ua::EndpointDescription {
-            endpoint_url: endpoint_url.as_str().into(),
-            security_policy_uri: opcua::crypto::SecurityPolicy::None.to_uri().into(),
-            security_mode: ua::MessageSecurityMode::None,
-            ..Default::default()
-        };
+        let endpoint = ua::EndpointDescription::from(endpoint_url.as_str());
 
         // Endpoint negotiation supplies the session and driver; only the driver's
         // Connected state establishes that the client is ready to return.

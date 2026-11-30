@@ -154,13 +154,6 @@ where
     let result = if let Some(handle) = handle
         && handle.runtime_flavor() == RuntimeFlavor::CurrentThread
     {
-        if handle.id() == runtime.handle().id() {
-            return Err(PyRuntimeError::new_err(
-                "avoiding deadlock: cannot nest blocking operations on the same current thread \
-                 runtime",
-            ));
-        }
-
         py.detach(operation)
     } else {
         tokio::task::block_in_place(|| py.detach(operation))
