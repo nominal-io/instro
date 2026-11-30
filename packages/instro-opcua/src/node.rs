@@ -2,6 +2,7 @@ use std::borrow::Cow;
 use std::collections::HashSet;
 use std::ffi::CString;
 
+use opcua::client::browser::BrowseFilter;
 use opcua::types as ua;
 use pyo3::exceptions::PyRuntimeWarning;
 use pyo3::exceptions::PyTypeError;
@@ -135,14 +136,9 @@ impl Node {
     }
 
     async fn collect_children(&self, remote: &mut Vec<ua::ExpandedNodeId>) -> PyResult<Vec<Node>> {
-        let description = ua::BrowseDescription {
-            node_id: self.node_id.clone(),
-            reference_type_id: ua::ReferenceTypeId::HierarchicalReferences.into(),
-            include_subtypes: true,
-            browse_direction: ua::BrowseDirection::Forward,
-            node_class_mask: 0,
-            result_mask: ua::BrowseResultMaskFlags::all().bits(),
-        };
+        let description = BrowseFilter::new_hierarchical()
+            .node_class_mask(ua::NodeClassMask::empty())
+            .new_description_from_node(self.node_id.clone());
 
         let references = self
             .client
@@ -180,7 +176,7 @@ impl Node {
 
                         if let Some(ua::Variant::UInt32(limit)) = &capability.value
                             && *limit > 0
-                            && capability.status.is_none_or(|status| status.is_good())
+                            && capability.is_valid()
                         {
                             decode_limit.min(*limit)
                         } else {
