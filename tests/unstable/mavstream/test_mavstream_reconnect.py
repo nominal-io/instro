@@ -205,10 +205,12 @@ def test_blocked_connect_does_not_delay_daq(monkeypatch: pytest.MonkeyPatch):
         start = len(daq_collector.values("daq.loop_time"))
         time.sleep(0.8)
 
-        # The DAQ keeps its 20 ms loop while the MAVLink connect blocks
+        # The DAQ keeps looping while the MAVLink connect blocks. A DAQ that waited on it would
+        # have no loops here, or one loop as long as the 1 s block. Slow CI runners stretch the
+        # 20 ms loop, so the limits check for blocking, not for the exact rate.
         loop_times = daq_collector.values("daq.loop_time")[start:]
-        assert len(loop_times) >= 20
-        assert max(float(t) for t in loop_times) < 0.1
+        assert len(loop_times) >= 5
+        assert max(float(t) for t in loop_times) < 0.5
     finally:
         daq.close()
         mav.close()
