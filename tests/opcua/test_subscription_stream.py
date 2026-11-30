@@ -108,14 +108,14 @@ class Poll:
 
 class Polling(Protocol):
     def __call__(
-        self, nodes: list[str], period: float, attribute: ua.AttributeIds = ua.AttributeIds.Value
+        self, nodes: list[str], period_ms: float, attribute: ua.AttributeIds = ua.AttributeIds.Value
     ) -> ContextManager[tuple[Subscription, Callable[[], Poll], Callable[[], None]]]: ...
 
 
 @pytest.fixture
 def polling(client: OpcUaClient, server: Server, run: AsyncRunner, monkeypatch: pytest.MonkeyPatch) -> Polling:
     @contextmanager
-    def subscribe(nodes: list[str], period: float, attribute: ua.AttributeIds = ua.AttributeIds.Value):
+    def subscribe(nodes: list[str], period_ms: float, attribute: ua.AttributeIds = ua.AttributeIds.Value):
         targets = {ua.NodeId(ua.String(name), ua.Int16(2)) for name in nodes}
         requests = asyncio.Queue[Poll]()
         pending: Callable[[], None] | None = None
@@ -149,8 +149,8 @@ def polling(client: OpcUaClient, server: Server, run: AsyncRunner, monkeypatch: 
                 [f"/Objects/2:Rig/2:{name}" for name in nodes],
                 attribute=int(attribute),
                 publishing_enabled=False,
-                publishing_interval=0.01,
-                poll_interval=period,
+                publishing_interval=10,
+                poll_interval=period_ms,
             ) as samples:
                 try:
                     yield samples, lambda: run(requests.get()), lambda: run(release())
@@ -164,7 +164,7 @@ def polling(client: OpcUaClient, server: Server, run: AsyncRunner, monkeypatch: 
 def test_idle_python_retains_every_accepted_notification(
     client: OpcUaClient, client_node: Node, service: SubscriptionService, notify: Notify
 ):
-    samples = client.subscribe([client_node], publishing_interval=0.001)
+    samples = client.subscribe([client_node], publishing_interval=1)
     assert next(samples)[1].value == 23.5
 
     notify(*(float(value) for value in range(80)))
@@ -177,15 +177,14 @@ def test_idle_python_retains_every_accepted_notification(
 
 
 def test_ready_poll_tick_precedes_queued_notification(polling: Polling, notify: Notify, run: AsyncRunner):
-    period = 0.01
-    with polling(["Temperature"], period) as (samples, receive, release):
+    with polling(["Temperature"], 10) as (samples, receive, release):
         poll = receive()
         value = poll.response.Results[0]
         value.Value = ua.Variant(31.0)
         value.SourceTimestamp = datetime.fromtimestamp(10, timezone.utc)
 
         notify(42.0, timestamp=ua.DateTime.fromtimestamp(1, timezone.utc))
-        run(asyncio.sleep(2 * period))
+        run(asyncio.sleep(0.02))
         release()
         receive()
 
@@ -193,7 +192,7 @@ def test_ready_poll_tick_precedes_queued_notification(polling: Polling, notify: 
 
 
 def test_matching_notification_suppresses_incomparable_poll_but_keeps_other_node(polling: Polling, notify: Notify):
-    with polling(["Temperature", "Float"], 0.01) as (samples, receive, release):
+    with polling(["Temperature", "Float"], 10) as (samples, receive, release):
         poll = receive()
         for name, result in zip(poll.nodes, poll.response.Results, strict=True):
             result.SourceTimestamp = result.ServerTimestamp = None
@@ -222,7 +221,7 @@ def test_matching_notification_suppresses_incomparable_poll_but_keeps_other_node
 def test_unsuccessful_poll_still_polls_newly_quiet_nodes_next_interval(
     polling: Polling, notify: Notify, short_read: bool
 ):
-    with polling(["Temperature", "Float"], 0.02, ua.AttributeIds.DisplayName) as (_, receive, release):
+    with polling(["Temperature", "Float"], 20, ua.AttributeIds.DisplayName) as (_, receive, release):
         first = receive()
         assert set(first.nodes) == {"Temperature", "Float"}
         notify(ua.LocalizedText("reported-temp"))
@@ -242,7 +241,7 @@ def test_unsuccessful_poll_still_polls_newly_quiet_nodes_next_interval(
 def test_interrupt_does_not_abandon_poll_or_accepted_notification(
     polling: Polling, notify: Notify, interrupt: Interrupt
 ):
-    with polling(["Temperature"], 0.01) as (samples, receive, release):
+    with polling(["Temperature"], 10) as (samples, receive, release):
         result = receive().response.Results[0]
         result.Value = ua.Variant(41.0)
         result.SourceTimestamp = datetime.fromtimestamp(1, timezone.utc)
@@ -265,7 +264,7 @@ def test_failed_deletion_seals_notification_admission(
     monkeypatch: pytest.MonkeyPatch,
     notify: Notify,
 ):
-    samples = client.subscribe([client_node], publishing_interval=0.001)
+    samples = client.subscribe([client_node], publishing_interval=1)
 
     next(samples)
     notify(52.0)
@@ -301,7 +300,7 @@ def test_context_body_error_keeps_cleanup_error_as_context(
     )
 
     with pytest.raises(LookupError) as raised:
-        with client.subscribe([client_node], publishing_interval=0.001):
+        with client.subscribe([client_node], publishing_interval=1):
             raise failure
     assert raised.value is failure
     assert isinstance(failure.__context__, OpcUaError)
@@ -315,7 +314,7 @@ def test_terminal_subscription_error_follows_retained_samples_once(
     service: SubscriptionService,
     monkeypatch: pytest.MonkeyPatch,
 ):
-    samples = client.subscribe([client_node], publishing_interval=0.001)
+    samples = client.subscribe([client_node], publishing_interval=1)
     next(samples)
 
     notify(71.0)
@@ -359,7 +358,7 @@ def test_last_subscription_owner_does_not_wait_for_native_deletion(
         return result
 
     monkeypatch.setattr(service, "delete_subscriptions", hold)
-    samples = client.subscribe([client_node], publishing_interval=0.001)
+    samples = client.subscribe([client_node], publishing_interval=1)
 
     del samples
 
@@ -401,7 +400,7 @@ def test_transport_failure_preserves_samples_before_terminal_error(
     severed_session = None
 
     try:
-        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], publishing_interval=0.001)
+        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], publishing_interval=1)
         next(samples)
         notify(61.0)
 
@@ -443,13 +442,13 @@ def test_transport_failure_preserves_samples_before_terminal_error(
                 run(severed_session.close_session())
 
 
-@pytest.mark.parametrize("period,hold", [(0.1, None), (0.01, 0.035)], ids=["first-period", "skip-missed-periods"])
+@pytest.mark.parametrize("period_ms,hold", [(100, None), (10, 0.035)], ids=["first-period", "skip-missed-periods"])
 def test_poll_schedule(
     polling: Polling,
     service: SubscriptionService,
     monkeypatch: pytest.MonkeyPatch,
     run: AsyncRunner,
-    period: float,
+    period_ms: float,
     hold: float | None,
 ):
     created = []
@@ -462,7 +461,7 @@ def test_poll_schedule(
 
     monkeypatch.setattr(service, "create_monitored_items", ready)
 
-    with polling(["Temperature"], period) as (_, receive, release):
+    with polling(["Temperature"], period_ms) as (_, receive, release):
         first = receive()
         if hold is None:
             assert first.received_at - created[0] >= 0.09

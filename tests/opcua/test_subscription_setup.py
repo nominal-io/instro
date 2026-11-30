@@ -47,7 +47,7 @@ def test_mixed_inputs_preserve_request_order_and_node_association(
         "/Objects/2:Rig/2:Float",
     ]
 
-    with client.subscribe(inputs, attribute="DisplayName", publishing_interval=0.001) as samples:
+    with client.subscribe(inputs, attribute="DisplayName", publishing_interval=1) as samples:
         received = [next(samples) for _ in inputs]
 
     assert item_requests.call_args is not None
@@ -135,7 +135,7 @@ def test_item_rejections_are_ordered_and_rolled_back(
     monkeypatch.setattr(service, "create_monitored_items", reject)
 
     with pytest.raises(ExceptionGroup) as raised:
-        client.subscribe(["/Objects/2:Rig/2:Boolean", "/Objects/2:Rig/2:Temperature"], publishing_interval=0.001)
+        client.subscribe(["/Objects/2:Rig/2:Boolean", "/Objects/2:Rig/2:Temperature"], publishing_interval=1)
 
     rejections = cast(tuple[MonitoredItemRejection, ...], raised.value.exceptions)
 
@@ -163,7 +163,7 @@ def test_setup_error_survives_failed_rollback(
     monkeypatch.setattr(service, "delete_subscriptions", fail_cleanup)
 
     with pytest.raises(OpcUaError) as raised:
-        client.subscribe([client_node], publishing_interval=0.001, lifetime_count=60_000)
+        client.subscribe([client_node], publishing_interval=1, lifetime_count=60_000)
 
     assert raised.value.status_code.code == 0x800A0000
     assert attempted == list(service.subscriptions)
@@ -178,13 +178,13 @@ def test_wrong_item_result_count_rolls_back(
     monkeypatch.setattr(service, "create_monitored_items", AsyncMock(return_value=[]))
 
     with pytest.raises(OpcUaError) as raised:
-        client.subscribe([client_node], publishing_interval=0.001)
+        client.subscribe([client_node], publishing_interval=1)
 
     assert raised.value.status_code.code == 0x80010000
     assert service.subscriptions == {}
 
 
-@pytest.mark.parametrize("interval", [0.125, timedelta(milliseconds=125), Duration(0, 125_000_000)])
+@pytest.mark.parametrize("interval", [125, 125.25, timedelta(milliseconds=125), Duration(0, 125_000_000)])
 def test_nondefault_settings_reach_native_requests(
     client: OpcUaClient,
     client_node: Node,

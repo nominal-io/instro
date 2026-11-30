@@ -23,7 +23,7 @@ use tokio::time::interval_at;
 
 use crate::client::OpcUaClient;
 use crate::client::shutdown_result;
-use crate::config::DurationInput;
+use crate::config::MillisecondsInput;
 use crate::config::extract_integer;
 use crate::error;
 use crate::node::Node;
@@ -164,7 +164,8 @@ impl OpcUaClient {
     ///         allocation. Paths are rooted at RootFolder; duplicate or foreign
     ///         Nodes are rejected. Results retain these rooted Nodes.
     ///     attribute (AttributeId | int | str | None): Group attribute, default Value.
-    ///     publishing_interval (Duration | timedelta | int | float): Seconds, default 0.5.
+    ///     publishing_interval (Duration | timedelta | int | float): Numeric values
+    ///         are in milliseconds. Defaults to 500 ms. The server request uses whole milliseconds.
     ///     lifetime_count (int): Requested subscription lifetime count, default 60.
     ///     max_keep_alive_count (int): Requested keep-alive count, default 20.
     ///     max_notifications_per_publish (int): Zero means no requested limit.
@@ -175,7 +176,7 @@ impl OpcUaClient {
     ///     queue_size (int): Native monitored-item queue request, default zero.
     ///     discard_oldest (bool): Native monitored-item discard policy, default False.
     ///     poll_interval (Duration | timedelta | int | float | None): Strictly positive
-    ///         fallback period in seconds, or None to disable fallback reads.
+    ///         fallback period. Numeric values are in milliseconds. None disables fallback reads.
     ///
     /// Returns:
     ///     Subscription: Iterator over retained Node and AttributeValue pairs.
@@ -190,7 +191,7 @@ impl OpcUaClient {
     #[allow(clippy::too_many_arguments)]
     #[pyo3(name = "subscribe", signature = (
         nodes, *, attribute = None,
-        publishing_interval = DurationInput::from_millis(500),
+        publishing_interval = MillisecondsInput::from_millis(500),
         lifetime_count = 60, max_keep_alive_count = 20,
         max_notifications_per_publish = 0, priority = 0,
         publishing_enabled = true, sampling_interval = 0.0,
@@ -201,7 +202,7 @@ impl OpcUaClient {
         py: Python<'_>,
         nodes: &Bound<'_, PyAny>,
         attribute: Option<&Bound<'_, PyAny>>,
-        publishing_interval: DurationInput,
+        publishing_interval: MillisecondsInput,
         #[pyo3(from_py_with = extract_integer)] lifetime_count: u32,
         #[pyo3(from_py_with = extract_integer)] max_keep_alive_count: u32,
         #[pyo3(from_py_with = extract_integer)] max_notifications_per_publish: u32,
@@ -210,7 +211,7 @@ impl OpcUaClient {
         sampling_interval: f64,
         #[pyo3(from_py_with = extract_integer)] queue_size: u32,
         discard_oldest: bool,
-        poll_interval: Option<DurationInput>,
+        poll_interval: Option<MillisecondsInput>,
     ) -> PyResult<Subscription> {
         let inputs = NodeInput::materialize(self, nodes)?;
         if inputs.is_empty() {
@@ -224,7 +225,7 @@ impl OpcUaClient {
             .transpose()?
             .unwrap_or(ua::AttributeId::Value);
 
-        let poll_interval = poll_interval.map(DurationInput::into_native);
+        let poll_interval = poll_interval.map(MillisecondsInput::into_native);
 
         let invalid_poll = poll_interval.is_some_and(|period| period.is_zero());
 
