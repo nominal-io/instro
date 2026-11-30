@@ -7,9 +7,8 @@ Run:
 
 import time
 
-from instro.unstable.mavstream import InstroMavStream
-
 from instro.lib.publishers import NominalCorePublisher
+from instro.unstable.mavstream import InstroMavStream
 
 ADDRESS = "<UDP OR TCP ADDRESS>"
 DATASET_RID = "<DATASET RID>"
