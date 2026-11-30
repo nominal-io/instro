@@ -5,10 +5,8 @@ use pyo3::IntoPyObjectExt as _;
 use pyo3::exceptions::PyOverflowError;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyBytes;
 use pyo3::types::PyDict;
 use pyo3::types::PyList;
-use pyo3::types::PyNone;
 
 use super::wrappers::*;
 use crate::error;
@@ -73,10 +71,6 @@ pub(super) fn read_list<T: ReadValue>(py: Python<'_>, value: &ua::Variant) -> Py
     read_array(py, array, T::read)
 }
 
-fn py_none(py: Python<'_>) -> Py<PyAny> {
-    PyNone::get(py).as_any().clone().unbind()
-}
-
 impl ReadValue for ua::UAString {
     const KIND: ua::VariantScalarTypeId = ua::VariantScalarTypeId::String;
 
@@ -85,10 +79,7 @@ impl ReadValue for ua::UAString {
             return Err(type_mismatch());
         };
 
-        match str.value() {
-            Some(str) => str.into_py_any(py),
-            _ => Ok(py_none(py)),
-        }
+        str.value().into_py_any(py)
     }
 }
 
@@ -100,10 +91,7 @@ impl ReadValue for ua::ByteString {
             return Err(type_mismatch());
         };
 
-        match &bytes.value {
-            Some(bytes) => PyBytes::new(py, bytes.as_ref()).into_py_any(py),
-            None => Ok(py_none(py)),
-        }
+        bytes.value.as_deref().into_py_any(py)
     }
 }
 
