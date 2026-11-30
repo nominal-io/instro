@@ -66,6 +66,7 @@ def single_write(write: AsyncMock, attribute: AttributeIds) -> ua.Variant:
         ((1, 2), DataType.UINT16, ua.Variant([1, 2], ua.VariantType.UInt16)),
         ((), DataType.UINT16, ua.Variant([], ua.VariantType.UInt16)),
         ([], DataType.UINT16, ua.Variant([], ua.VariantType.UInt16)),
+        ([], DataType.ENUM_FIELD, ua.Variant([], ua.VariantType.ExtensionObject)),
         (
             -1_234_000,
             DataType.DATE_TIME,

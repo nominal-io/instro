@@ -146,6 +146,12 @@ fn wire_struct(name: &Ident, mode: &Ident) -> Result<Tokens> {
     Ok(quote! {
         #read
 
+        impl ua::VariantType for #name {
+            fn variant_type_id() -> ua::VariantScalarTypeId {
+                <ua::#name as ua::VariantType>::variant_type_id()
+            }
+        }
+
         impl ua::IntoVariant for #name {
             fn into_variant(self) -> ua::Variant {
                 self.0.into()

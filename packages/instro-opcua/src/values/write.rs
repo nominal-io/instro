@@ -19,7 +19,6 @@ use super::NodeId;
 use super::QualifiedName;
 use super::StatusCode;
 use super::XmlElement;
-use super::payload::ReadValue;
 
 pub(crate) fn data_type(value: &Bound<'_, PyAny>) -> PyResult<ua::DataTypeId> {
     let class = value
@@ -92,8 +91,6 @@ pub(crate) fn encode(
     dtype: Option<ua::DataTypeId>,
 ) -> PyResult<ua::Variant> {
     use ua::DataTypeId as D;
-    use ua::Variant as V;
-    use ua::VariantScalarTypeId as K;
 
     let dtype = match dtype {
         Some(dtype) => dtype,
@@ -101,40 +98,34 @@ pub(crate) fn encode(
     };
 
     match dtype {
-        D::Boolean => scalar_or_array(value, K::Boolean, |item| Ok(V::Boolean(item.extract()?))),
-        D::SByte => integer(value, K::SByte, V::SByte),
-        D::Byte => integer(value, K::Byte, V::Byte),
-        D::Int16 => integer(value, K::Int16, V::Int16),
-        D::UInt16 => integer(value, K::UInt16, V::UInt16),
-        D::Int32 => integer(value, K::Int32, V::Int32),
-        D::UInt32 => integer(value, K::UInt32, V::UInt32),
-        D::Int64 => integer(value, K::Int64, V::Int64),
-        D::UInt64 => integer(value, K::UInt64, V::UInt64),
-        D::XmlElement => wrapper::<XmlElement>(value),
-        D::NodeId => wrapper::<NodeId>(value),
-        D::ExpandedNodeId => wrapper::<ExpandedNodeId>(value),
-        D::StatusCode => wrapper::<StatusCode>(value),
-        D::QualifiedName => wrapper::<QualifiedName>(value),
-        D::LocalizedText => wrapper::<LocalizedText>(value),
-        D::EnumField => wrapper::<EnumField>(value),
+        D::Boolean => extract::<bool>(value),
+        D::SByte => scalar_or_array(value, extract_integer::<i8>),
+        D::Byte => scalar_or_array(value, extract_integer::<u8>),
+        D::Int16 => scalar_or_array(value, extract_integer::<i16>),
+        D::UInt16 => scalar_or_array(value, extract_integer::<u16>),
+        D::Int32 => scalar_or_array(value, extract_integer::<i32>),
+        D::UInt32 => scalar_or_array(value, extract_integer::<u32>),
+        D::Int64 => scalar_or_array(value, extract_integer::<i64>),
+        D::UInt64 => scalar_or_array(value, extract_integer::<u64>),
+        D::XmlElement => extract::<XmlElement>(value),
+        D::NodeId => extract::<NodeId>(value),
+        D::ExpandedNodeId => extract::<ExpandedNodeId>(value),
+        D::StatusCode => extract::<StatusCode>(value),
+        D::QualifiedName => extract::<QualifiedName>(value),
+        D::LocalizedText => extract::<LocalizedText>(value),
+        D::EnumField => extract::<EnumField>(value),
+        D::Double => scalar_or_array(value, double),
+        D::String => extract::<String>(value),
+        D::Guid => extract::<uuid::Uuid>(value),
 
-        D::Double => scalar_or_array(value, K::Double, |item| Ok(V::Double(double(item)?))),
-        D::String => scalar_or_array(value, K::String, |item| {
-            Ok(V::String(item.extract::<String>()?.into()))
-        }),
-        D::ByteString => scalar_or_array(value, K::ByteString, |item| {
+        D::ByteString => scalar_or_array(value, |item| {
             let bytes = item.cast::<PyBytes>()?.as_bytes().to_vec();
-            Ok(V::ByteString(bytes.into()))
+            Ok(ua::ByteString::from(bytes))
         }),
-        D::DateTime => scalar_or_array(value, K::DateTime, |item| {
-            let nanos = extract_integer(item)?;
-            let value = crate::time::datetime_from_unix_nanos(nanos)?;
-            Ok(V::DateTime(Box::new(value)))
+        D::DateTime => scalar_or_array(value, |item| {
+            crate::time::datetime_from_unix_nanos(extract_integer(item)?)
         }),
-        D::Guid => scalar_or_array(value, K::Guid, |item| {
-            Ok(V::Guid(Box::new(item.extract::<uuid::Uuid>()?.into())))
-        }),
-        D::Float => scalar_or_array(value, K::Float, |item| {
+        D::Float => scalar_or_array(value, |item| {
             let wide = double(item)?;
             let narrow = wide as f32;
             if wide.is_finite() && !narrow.is_finite() {
@@ -143,7 +134,7 @@ pub(crate) fn encode(
                 ));
             }
 
-            Ok(V::Float(narrow))
+            Ok(narrow)
         }),
         _ => Err(PyValueError::new_err(format!(
             "unsupported write data type: {dtype:?}"
@@ -151,31 +142,16 @@ pub(crate) fn encode(
     }
 }
 
-fn wrapper<T>(value: &Bound<'_, PyAny>) -> PyResult<ua::Variant>
+fn extract<T>(value: &Bound<'_, PyAny>) -> PyResult<ua::Variant>
 where
-    T: for<'py> FromPyObjectOwned<'py> + ReadValue + ua::IntoVariant,
+    T: for<'py> FromPyObjectOwned<'py> + ua::VariantType + ua::IntoVariant,
 {
-    scalar_or_array(value, T::KIND, |item| {
-        item.extract::<T>()
-            .map(ua::Variant::from)
-            .map_err(Into::into)
-    })
+    scalar_or_array(value, |item| item.extract::<T>().map_err(Into::into))
 }
 
-fn integer<T>(
-    value: &Bound<'_, PyAny>,
-    kind: ua::VariantScalarTypeId,
-    variant: impl Fn(T) -> ua::Variant,
-) -> PyResult<ua::Variant>
+fn extract_integer<T>(value: &Bound<'_, PyAny>) -> PyResult<T>
 where
     T: for<'py> FromPyObjectOwned<'py>,
-{
-    scalar_or_array(value, kind, |item| Ok(variant(extract_integer(item)?)))
-}
-
-fn extract_integer<'a, 'py, T>(value: &'a Bound<'py, PyAny>) -> PyResult<T>
-where
-    T: FromPyObject<'a, 'py>,
 {
     if value.is_instance_of::<PyBool>() {
         return Err(PyTypeError::new_err("expected an integer"));
@@ -192,22 +168,21 @@ fn double(value: &Bound<'_, PyAny>) -> PyResult<f64> {
     value.extract()
 }
 
-fn scalar_or_array(
+fn scalar_or_array<T: ua::VariantType + ua::IntoVariant>(
     value: &Bound<'_, PyAny>,
-    kind: ua::VariantScalarTypeId,
-    encode: impl Fn(&Bound<'_, PyAny>) -> PyResult<ua::Variant>,
+    extract: impl Fn(&Bound<'_, PyAny>) -> PyResult<T>,
 ) -> PyResult<ua::Variant> {
     let Some(items) = array_items(value) else {
-        return encode(value);
+        return extract(value).map(Into::into);
     };
 
     let values = items
         .try_iter()?
-        .map(|item| encode(&item?))
+        .map(|item| extract(&item?).map(Into::into))
         .collect::<PyResult<_>>()?;
 
     Ok(ua::Variant::Array(Box::new(ua::Array {
-        value_type: kind,
+        value_type: T::variant_type_id(),
         values,
         dimensions: None,
     })))
