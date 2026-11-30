@@ -94,15 +94,17 @@ class SamplingStrategy(StrEnum):
 class OpcUaSubscriptionConfig(_ConfigModel):
     """Monitor one attribute across all nodes configured on the device.
 
-    All intervals are in milliseconds. ``sampling_interval_ms`` accepts the native
-    zero and negative sentinels. ``poll_interval_ms`` defaults to 1000 milliseconds
-    for nodes with no recent notification.
-    Set it to ``None`` to disable fallback reads. The attribute defaults to Value.
+    All intervals are in milliseconds. If ``publishing_interval_ms`` is unset,
+    it uses ``sampling_interval_ms``. Set an explicit publishing interval when
+    using a zero or negative sampling sentinel. ``poll_interval_ms`` defaults to
+    1000 milliseconds for nodes with no recent notification. Set it to ``None``
+    to disable fallback reads. The attribute defaults to Value. The device
+    requests a queue of two notifications per monitored item by default.
     """
 
     kind: Literal[SamplingStrategy.SUBSCRIPTION] = SamplingStrategy.SUBSCRIPTION
     sampling_interval_ms: float = pydantic.Field(strict=True, serialization_alias="sampling_interval")
-    publishing_interval_ms: float | None = pydantic.Field(gt=0, strict=True, serialization_alias="publishing_interval")
+    publishing_interval_ms: float | None = pydantic.Field(default=None, gt=0, strict=True)
     poll_interval_ms: float | None = pydantic.Field(
         default=1000.0, gt=0, strict=True, serialization_alias="poll_interval"
     )
@@ -112,8 +114,14 @@ class OpcUaSubscriptionConfig(_ConfigModel):
     max_notifications_per_publish: int = pydantic.Field(default=0, strict=True, ge=0, le=2**32 - 1)
     priority: int = pydantic.Field(default=0, strict=True, ge=0, le=255)
     publishing_enabled: bool = True
-    queue_size: int = pydantic.Field(default=0, strict=True, ge=0, le=2**32 - 1)
+    queue_size: int = pydantic.Field(default=2, strict=True, ge=0, le=2**32 - 1)
     discard_oldest: bool = False
+
+    @pydantic.model_validator(mode="after")
+    def _validate_publishing_interval(self) -> Self:
+        if self.publishing_interval_ms is None and self.sampling_interval_ms <= 0:
+            raise ValueError("Set publishing_interval_ms when sampling_interval_ms is zero or negative")
+        return self
 
 
 class OpcUaPollConfig(_ConfigModel):
@@ -253,7 +261,11 @@ class OpcUaDevice(Instrument):
                 raise
 
     def _start_subscription(self, client: OpcUaClient, nodes: list[Node], options: OpcUaSubscriptionConfig) -> None:
-        subscription = client.subscribe(nodes, **options.model_dump(by_alias=True, exclude={"kind"}))
+        subscription = client.subscribe(
+            nodes,
+            publishing_interval=options.publishing_interval_ms or options.sampling_interval_ms,
+            **options.model_dump(by_alias=True, exclude={"kind", "publishing_interval_ms"}),
+        )
         worker = None
 
         try:

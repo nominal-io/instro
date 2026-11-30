@@ -64,14 +64,17 @@ def test_device_revalidates_existing_config_before_connect():
         OpcUaDevice("rig", config)
 
 
-def test_subscription_config_requires_both_intervals():
+def test_subscription_config_requires_sampling_interval():
     with pytest.raises(ValidationError) as failure:
         OpcUaSubscriptionConfig.model_validate({})
 
-    assert {error["loc"] for error in failure.value.errors()} == {
-        ("publishing_interval_ms",),
-        ("sampling_interval_ms",),
-    }
+    assert failure.value.errors()[0]["loc"] == ("sampling_interval_ms",)
+
+
+@pytest.mark.parametrize("sampling_interval_ms", [0, -1])
+def test_sampling_sentinel_requires_explicit_publishing_interval(sampling_interval_ms: int):
+    with pytest.raises(ValidationError, match="Set publishing_interval_ms"):
+        OpcUaSubscriptionConfig(sampling_interval_ms=sampling_interval_ms)
 
 
 def test_autostart_subscription_publishes_fallback_samples(
@@ -84,7 +87,7 @@ def test_autostart_subscription_publishes_fallback_samples(
     published = Event()
     publisher = Mock(spec=Publisher)
     publisher.publish.side_effect = lambda _: published.set()
-    settings = OpcUaSubscriptionConfig(publishing_interval_ms=100, sampling_interval_ms=50, publishing_enabled=False)
+    settings = OpcUaSubscriptionConfig(sampling_interval_ms=50, publishing_enabled=False)
     assert settings.poll_interval_ms == 1000.0
     config = OpcUaDeviceConfig(
         connection=OpcUaConnectionConfig(endpoint_url=endpoint, pki_dir=tmp_path),
@@ -106,9 +109,10 @@ def test_autostart_subscription_publishes_fallback_samples(
     assert service.subscriptions == {}
     assert publisher.method_calls[-1] == call.close()
     create_subscription.assert_awaited_once()
-    assert create_subscription.call_args.args[0].RequestedPublishingInterval == 100
+    assert create_subscription.call_args.args[0].RequestedPublishingInterval == 50
     create_items.assert_awaited_once()
-    assert create_items.call_args.args[0].ItemsToCreate[0].RequestedParameters.SamplingInterval == 50
+    requested = create_items.call_args.args[0].ItemsToCreate[0].RequestedParameters
+    assert (requested.SamplingInterval, requested.QueueSize) == (50, 2)
 
 
 def test_username_password_is_required_at_open(monkeypatch):
