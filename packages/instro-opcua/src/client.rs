@@ -26,13 +26,54 @@ use crate::error;
 use crate::util;
 use crate::values::EndpointDescription;
 
-struct DialUrl<'a>(&'a str);
+struct DialUrl<'a> {
+    url: &'a str,
+    require_encrypted_password: bool,
+}
 
 impl<'a> ConnectionSource for DialUrl<'a> {
     type Builder = &'a str;
 
-    fn get_connector(&self, _: &ua::EndpointDescription) -> Result<Self::Builder, ua::Error> {
-        Ok(self.0)
+    fn get_connector(
+        &self,
+        endpoint: &ua::EndpointDescription,
+    ) -> Result<Self::Builder, ua::Error> {
+        if !self.require_encrypted_password {
+            return Ok(self.url);
+        }
+
+        let channel_policy = SecurityPolicy::from_uri(endpoint.security_policy_uri.as_ref());
+        let channel_policy_encrypts = !matches!(
+            channel_policy,
+            SecurityPolicy::None | SecurityPolicy::Unknown
+        );
+
+        if endpoint.security_mode == ua::MessageSecurityMode::SignAndEncrypt
+            && channel_policy_encrypts
+        {
+            return Ok(self.url);
+        }
+
+        let token_encrypts = endpoint
+            .find_policy(ua::UserTokenType::UserName)
+            .is_some_and(|token| {
+                if token.security_policy_uri.is_empty() {
+                    return endpoint.security_mode == ua::MessageSecurityMode::Sign
+                        && channel_policy_encrypts;
+                }
+
+                let policy = SecurityPolicy::from_uri(token.security_policy_uri.as_ref());
+                !matches!(policy, SecurityPolicy::None | SecurityPolicy::Unknown)
+            });
+
+        if token_encrypts {
+            return Ok(self.url);
+        }
+
+        Err(ua::Error::new(
+            ua::StatusCode::BadSecurityPolicyRejected,
+            "Refusing to send a plaintext OPC UA password without allow_plaintext_creds=True",
+        ))
     }
 }
 
@@ -255,6 +296,8 @@ impl OpcUaClient {
     ///     session_timeout (int): Requested session timeout in milliseconds.
     ///         Defaults to ``60000``.
     ///     session_nonce_length (int): CreateSession nonce length in bytes. Defaults to ``32``.
+    ///     allow_plaintext_creds (bool): Allow sending a plaintext password for
+    ///         username authentication. Defaults to ``False``.
     ///
     /// Returns:
     ///     OpcUaClient: An activated shared client.
@@ -308,6 +351,7 @@ impl OpcUaClient {
         session_name = "Instro OPC UA Client",
         session_timeout = None,
         session_nonce_length = None,
+        allow_plaintext_creds = false,
     ))]
     fn connect(
         py: Python<'_>,
@@ -348,10 +392,12 @@ impl OpcUaClient {
         session_name: Option<&str>,
         session_timeout: Option<u32>,
         session_nonce_length: Option<usize>,
+        allow_plaintext_creds: bool,
     ) -> PyResult<Self> {
         let session_retry_limit = session_retry_limit
             .map(config::validate_retry_limit)
             .transpose()?;
+
         let session_retry_initial = session_retry_initial_s.map(normalize_secs).transpose()?;
         let session_retry_max = session_retry_max_s.map(normalize_secs).transpose()?;
         let keep_alive_interval = keep_alive_interval_s.map(normalize_secs).transpose()?;
@@ -432,6 +478,12 @@ impl OpcUaClient {
             .map(Into::into)
             .unwrap_or(opcua::client::IdentityToken::Anonymous);
 
+        let connector = DialUrl {
+            url: &endpoint_url,
+            require_encrypted_password: !allow_plaintext_creds
+                && matches!(&identity, opcua::client::IdentityToken::UserName(..)),
+        };
+
         let (session, driver) = util::wait_cancellable(py, async {
             let endpoints = factory
                 .get_server_endpoints_from_url(endpoint_url.as_str())
@@ -443,7 +495,7 @@ impl OpcUaClient {
                 .with_endpoints(endpoints)
                 .connect_to_matching_endpoint(endpoint)
                 .map_err(error::native)?
-                .with_connector(DialUrl(&endpoint_url))
+                .with_connector(connector)
                 .user_identity_token(identity)
                 .build(factory.certificate_store().clone())
                 .map_err(error::native)
