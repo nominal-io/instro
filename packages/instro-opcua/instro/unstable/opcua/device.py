@@ -241,9 +241,13 @@ class OpcUaDevice(Instrument):
             if self._sampling is None or self._sampling[1].is_alive():
                 return
             subscription, _ = self._sampling
-            with self._client:
-                self._client = self._sampling = None
-                subscription.close()
+            client = self._client
+            self._client = self._sampling = None
+            try:
+                with client:
+                    subscription.close()
+            except Exception:
+                logger.warning("Failed to clean up the stopped OPC UA session for %s", self.name, exc_info=True)
 
         options = self._config.sampling
         if isinstance(options, OpcUaPollConfig):

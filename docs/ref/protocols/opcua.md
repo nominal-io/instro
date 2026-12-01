@@ -27,7 +27,8 @@ reading, writing, and monitoring nodes.
 `OpcUaClient.read_nodes(nodes, attr=None)` resolves path inputs together from
 RootFolder, then reads one attribute for all inputs and returns the results in
 input order. It defaults to the `Value` attribute and returns an empty list
-for empty input.
+for empty input. The client splits requests by its decoded array limit. A server
+can impose a lower per-request operation limit.
 
 ### Attribute writes
 
@@ -63,13 +64,13 @@ Connection durations take finite nonnegative numbers. Use seconds for
 days, and `keep_alive_interval_s` must be positive. Use milliseconds for
 `min_publish_interval_ms`, which must fit the native clock range.
 `channel_lifetime` and `session_timeout` take integer milliseconds. The generated
-client page lists all options and their defaults.
+client page lists all options and identifies those that use the native defaults.
 
 `session_retry_limit=-1` permits unlimited retries. Set it to `0` to disable retries.
 `max_failed_keep_alive_count=0` disables termination due to that failure count.
 `max_chunk_count=0` permits unlimited chunks per message. `max_message_size=0`
 means no outgoing message-size limit. Zero string, byte-string, and array lengths
-permit no elements. If your server recreates a subscription during recovery, see
+permit no elements. If the client recreates a subscription during recovery, see
 the [known cleanup defect](/library/protocols/opcua.md#recovery-and-shutdown).
 
 Security mode strings are case-insensitive `None`, `Sign`, and `SignAndEncrypt`.

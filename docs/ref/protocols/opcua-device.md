@@ -28,7 +28,8 @@ with OpcUaDevice("line_1", "line_1.json") as device:
 
 By default, construction validates the configuration without connecting. Opening the device
 connects and resolves browse paths from RootFolder in configuration order.
-The client splits translation requests as needed to fit its decoded array limit.
+The client splits translation requests to fit its decoded array limit. If the
+server returns `BadTooManyOperations`, configure fewer nodes on the device.
 The names in `nodes` identify config entries. Use the browse path on `device.client`
 to get a node handle. The `client` property is available while the device is open.
 Use it to browse, read raw samples, or manage subscriptions directly. If path
@@ -46,10 +47,17 @@ publishes a command before it writes Value. Pass your configured
 [publishers](/library/publishers.md) to the device constructor.
 
 ```python
-with OpcUaDevice("line_1", "line_1.json", publishers=publishers) as device:
+from instro.lib import FilePublisher
+from instro.unstable.opcua import OpcUaDevice
+
+publisher = FilePublisher(directory="telemetry", format="jsonl")
+with OpcUaDevice("line_1", "line_1.json", publishers=[publisher]) as device:
     measurement = device.read("/Objects/2:Setpoint")
     device.write("/Objects/2:Setpoint", 42.0)
 ```
+
+Nodes with the same rooted browse path share a publication channel even if
+their NodeIds differ.
 
 ## Subscription settings
 
@@ -85,8 +93,11 @@ when it opens. Username authentication requires `security_mode` set to
 
 Use `pki_dir` for the application's PKI directory. When specifying an application
 certificate, provide both `certificate_path` and `private_key_path`. Relative
-certificate and key paths resolve under `pki_dir`. Server certificate verification
-uses the native client's defaults. Set `request_timeout_s` to a positive number of
+certificate and key paths resolve under `pki_dir`. For a secure connection,
+[trust the server certificate](/library/protocols/opcua.md#trust-the-server-certificate)
+and configure the server to trust the application certificate.
+Use `urn:nominal:opcua-client` as the URI in
+the application certificate. Set `request_timeout_s` to a positive number of
 seconds to override the native request timeout.
 
 ## API reference

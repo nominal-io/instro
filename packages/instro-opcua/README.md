@@ -16,9 +16,8 @@ On macOS it is `~/Library/Application Support`, and on Windows it is `%LOCALAPPD
 If the operating system provides no local data directory, the client uses `./pki`.
 Pass `pki_dir` to `get_endpoints()` to use a different certificate store for discovery.
 
-```bash
-pip install instro-opcua
-```
+Build the client from an [instro checkout](https://github.com/nominal-io/instro).
+Run `uv sync` from the repository root and open a Python session with `uv run python`.
 
 ```python
 from instro.unstable.opcua import OpcUaClient
@@ -35,7 +34,7 @@ with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
 The [client guide](https://instro.nominal.io/library/protocols/opcua/) covers
 authentication, navigation, reads, writes, and subscriptions. See the
 [API reference](https://instro.nominal.io/ref/protocols/opcua/) for supported
-types and connection settings. If your server recreates subscriptions during
+types and connection settings. If the client recreates subscriptions during
 reconnect, see the [known cleanup defect](https://instro.nominal.io/library/protocols/opcua/#recovery-and-shutdown).
 
 ## Sample and command a configured device
@@ -57,7 +56,8 @@ with OpcUaDevice("line_1", "line_1.json", publishers=[publisher]) as device:
 ```
 
 The channel name uses the device name and the rooted browse path with explicit
-namespace indexes. Commands add the `.cmd` suffix. A command records intent before submission to the server,
+namespace indexes. Nodes with the same rooted path share a channel. Commands add
+the `.cmd` suffix. A command records intent before submission to the server,
 so a rejected write can still have a command record. These methods publish
 booleans, strings, floats, and integers that can be represented exactly as floats.
 Use the native Node API for structured values or access to the complete OPC UA sample.

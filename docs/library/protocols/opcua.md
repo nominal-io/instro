@@ -10,10 +10,13 @@ myst:
 {.lead}
 Use the synchronous OPC UA client to browse nodes, read and write attributes, and subscribe to changes.
 
-Install the package with pip.
+Install the [build prerequisites](https://github.com/nominal-io/instro/blob/main/CONTRIBUTING.md#prerequisites).
+Run these commands from the root of your [instro checkout](https://github.com/nominal-io/instro),
+then use the examples in the Python session.
 
 ```bash
-pip install instro-opcua
+uv sync
+uv run python
 ```
 
 ## Connect and read
@@ -38,7 +41,9 @@ an identity and security settings. Endpoint descriptions include policy, mode,
 server certificate, supported user tokens, and application metadata.
 
 For this username example, set `OPCUA_PASSWORD` and put your application's
-certificate and private key in the `pki` directory.
+certificate and private key in the `pki` directory. Configure the server to trust
+the application certificate and [trust the server certificate](#trust-the-server-certificate)
+in the client PKI. Set `application_uri` to the URI in the application certificate.
 
 ```python
 import os
@@ -47,7 +52,8 @@ from instro.unstable.opcua import IdentityToken, OpcUaClient, get_endpoints
 from instro.unstable.opcua.types import MessageSecurityMode, SecurityPolicy
 
 endpoint = "opc.tcp://localhost:4840"
-for description in get_endpoints(endpoint):
+pki_dir = "pki"
+for description in get_endpoints(endpoint, pki_dir=pki_dir):
     print(description.endpoint_url, description.security_policy, description.security_mode)
 
 with OpcUaClient.connect(
@@ -55,7 +61,8 @@ with OpcUaClient.connect(
     identity=IdentityToken.user_name("operator", os.environ["OPCUA_PASSWORD"]),
     security_policy=SecurityPolicy.BASIC256_SHA256,
     security_mode=MessageSecurityMode.SIGN_AND_ENCRYPT,
-    pki_dir="pki",
+    application_uri="urn:line-1:opcua-client",
+    pki_dir=pki_dir,
     certificate_path="client.der",
     private_key_path="client.pem",
 ) as client:
@@ -72,6 +79,13 @@ The [API reference](/ref/protocols/opcua.md) lists the connection settings.
 The client disconnects when you leave the `with` block. If you open it without a
 context manager, call `client.disconnect()` when you finish.
 
+### Trust the server certificate
+
+When the client rejects an untrusted server certificate, it saves the certificate
+under `<pki_dir>/rejected/`. Verify its fingerprint with the server administrator.
+Move the verified file to `<pki_dir>/trusted/` using its original filename, then
+connect again.
+
 ## Navigate from RootFolder
 
 `client.get_node(path)` interprets a string or `RelativePath` from RootFolder.
@@ -87,8 +101,9 @@ returns references to other servers, the client skips them and issues a
 
 `client.read_nodes(nodes)` accepts a mix of Nodes, strings, and `RelativePath`
 objects. It resolves paths from RootFolder, then reads the selected attribute
-for every Node. The client splits translation and read requests as needed to fit
-its decoded array limit. Existing Nodes must belong to the client. Results
+for every Node. The client splits translation and read requests to fit its
+decoded array limit. If the server returns `BadTooManyOperations`, submit fewer
+inputs per call. Existing Nodes must belong to the client. Results
 follow input order. An empty input returns `[]` without contacting the server.
 
 ```python
