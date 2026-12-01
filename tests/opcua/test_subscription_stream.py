@@ -455,6 +455,8 @@ def test_poll_schedule(
     create = service.create_monitored_items
 
     async def ready(parameters):
+        if hold is None:
+            await asyncio.sleep(0.11)
         result = await create(parameters)
         created.append(monotonic())
         return result

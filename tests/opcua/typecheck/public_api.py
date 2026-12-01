@@ -36,7 +36,7 @@ def semantic_results(node: Node, client: OpcUaClient) -> None:
     assert_type(node.value.server_unix_timestamp, int | None)
     assert_type(node.value.source_picoseconds, int | None)
     assert_type(node.value.server_picoseconds, int | None)
-    assert_type(client.read_nodes([node]), list[AttributeValue[AttributePayload]])
+    assert_type(client.read_nodes([node], attribute="NodeId"), list[AttributeValue[AttributePayload]])
     assert_type(client._translate(["/Objects"]), list[Node])
 
 

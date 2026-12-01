@@ -100,7 +100,7 @@ class OpcUaClient:
     def read_nodes(
         self,
         nodes: Iterable[Node | RelativePath | str],
-        attr: AttributeId | int | str | None = None,
+        attribute: AttributeId | int | str | None = None,
     ) -> list[AttributeValue[AttributePayload]]: ...
     def subscribe(
         self,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from typing import Protocol, cast
 from unittest.mock import AsyncMock
@@ -242,6 +243,11 @@ def test_nondefault_settings_reach_native_requests(
         ({"poll_interval_ms": 0}, ValueError),
         ({"poll_interval_ms": 1e-12}, ValueError),
         ({"poll_interval_ms": float("inf")}, ValueError),
+        pytest.param(
+            {"poll_interval_ms": 1e22},
+            ValueError,
+            marks=pytest.mark.skipif(sys.platform != "linux", reason="requires Linux's monotonic clock range"),
+        ),
         ({"sampling_interval_ms": float("nan")}, ValueError),
         ({"sampling_interval_ms": float("-inf")}, ValueError),
         ({"priority": 256}, OverflowError),

@@ -17,9 +17,8 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
-use tokio::time::Interval;
 use tokio::time::MissedTickBehavior;
-use tokio::time::interval_at;
+use tokio::time::interval;
 
 use crate::client::OpcUaClient;
 use crate::client::shutdown_result;
@@ -38,6 +37,11 @@ pyo3::import_exception!(builtins, ExceptionGroup);
 const NOTIFICATION_BATCH_SIZE: usize = 64;
 
 type Sample = (usize, ua::DataValue);
+
+enum SetupOutcome {
+    Ready(Subscription),
+    Rejected(Vec<(Node, ua::StatusCode)>),
+}
 
 /// Iterate over ``(Node, AttributeValue)`` pairs from a subscription.
 ///
@@ -245,12 +249,18 @@ impl OpcUaClient {
 
         let poll_interval = poll_interval_ms.map(normalize_millis).transpose()?;
 
-        if let Some(poll) = poll_interval
-            && poll.is_zero()
-        {
-            return Err(PyValueError::new_err(
-                "background poll interval must be positive",
-            ));
+        if let Some(period) = poll_interval {
+            if period.is_zero() {
+                return Err(PyValueError::new_err(
+                    "background poll interval must be positive",
+                ));
+            }
+
+            if Instant::now().checked_add(period).is_none() {
+                return Err(PyValueError::new_err(
+                    "poll interval exceeds the native clock range",
+                ));
+            }
         }
 
         let inputs = NodeInput::materialize(self, nodes)?;
@@ -342,8 +352,10 @@ impl OpcUaClient {
         })?;
 
         match outcome {
-            Ok(subscription) => Ok(subscription),
-            Err(rejections) => Err(monitored_item_exception_group(py, rejections)?),
+            SetupOutcome::Ready(subscription) => Ok(subscription),
+            SetupOutcome::Rejected(rejections) => {
+                Err(monitored_item_exception_group(py, rejections)?)
+            }
         }
     }
 }
@@ -361,7 +373,7 @@ impl OpcUaClient {
         priority: u8,
         publishing_enabled: bool,
         poll_interval: Option<Duration>,
-    ) -> PyResult<Result<Subscription, Vec<(Node, ua::StatusCode)>>> {
+    ) -> PyResult<SetupOutcome> {
         let (ingress, notifications) = async_channel::unbounded();
         let callback_ingress = ingress.clone();
         let status_ingress = ingress.clone();
@@ -396,10 +408,9 @@ impl OpcUaClient {
 
             let monitored_items = session
                 .create_monitored_items(id, ua::TimestampsToReturn::Both, requests)
-                .await
-                .map_err(error::native);
+                .await;
 
-            let setup = monitored_items.and_then(|results| {
+            let rejections = monitored_items.map_err(error::native).and_then(|results| {
                 if results.len() != nodes.len() {
                     return Err(error::status(
                         ua::StatusCode::BadUnexpectedError,
@@ -416,32 +427,18 @@ impl OpcUaClient {
                     })
                     .collect::<Vec<_>>();
 
-                if !rejections.is_empty() {
-                    return Ok(Err(rejections));
-                }
-
-                let timer = match poll_interval {
-                    None => None,
-
-                    Some(period) => {
-                        let mut timer = interval_at(poll_deadline(period)?, period);
-                        timer.set_missed_tick_behavior(MissedTickBehavior::Skip);
-                        Some(timer)
-                    }
-                };
-
-                Ok(Ok(timer))
+                Ok(rejections)
             });
 
-            if !matches!(&setup, Ok(Ok(_))) {
-                ingress.close();
-                let _ = session.delete_subscription(id).await;
-            }
+            match rejections {
+                Ok(rejections) if rejections.is_empty() => {}
 
-            let timer = match setup? {
-                Ok(timer) => timer,
-                Err(rejections) => return Ok(Err(rejections)),
-            };
+                outcome => {
+                    ingress.close();
+                    let _ = session.delete_subscription(id).await;
+                    return outcome.map(SetupOutcome::Rejected);
+                }
+            }
 
             let nodes = Arc::new(nodes);
             let (output, samples) = async_channel::unbounded();
@@ -453,10 +450,10 @@ impl OpcUaClient {
                 id,
                 notifications,
                 output,
-                timer,
+                poll_interval,
             ));
 
-            Ok(Ok(Subscription {
+            Ok(SetupOutcome::Ready(Subscription {
                 nodes,
                 attribute,
                 ingress,
@@ -466,12 +463,6 @@ impl OpcUaClient {
         })
         .await
     }
-}
-
-fn poll_deadline(period: Duration) -> PyResult<Instant> {
-    Instant::now()
-        .checked_add(period)
-        .ok_or_else(|| PyValueError::new_err("poll interval exceeds the native clock range"))
 }
 
 fn monitored_item_exception_group(
@@ -509,8 +500,21 @@ async fn subscription_loop(
     id: u32,
     notifications: Receiver<Result<Sample, ua::StatusCode>>,
     output: Sender<PyResult<Sample>>,
-    mut timer: Option<Interval>,
+    poll_interval: Option<Duration>,
 ) -> PyResult<()> {
+    let mut timer = match poll_interval {
+        None => None,
+
+        Some(period) => {
+            let mut timer = interval(period);
+            timer.set_missed_tick_behavior(MissedTickBehavior::Skip);
+
+            // Consume Tokio's immediate tick so polling starts after a full period.
+            timer.tick().await;
+            Some(timer)
+        }
+    };
+
     let mut quiet = (0..nodes.len()).collect::<HashSet<_>>();
     let mut pending = HashMap::<usize, ua::DataValue>::new();
     let mut terminal = None;
@@ -539,9 +543,7 @@ async fn subscription_loop(
             }
 
             _ = tick, if !notifications.is_closed() => {
-                for sample in pending.drain() {
-                    let _ = output.try_send(Ok(sample));
-                }
+                flush_pending(&output, &mut pending);
 
                 // Give queued notifications a turn before starting another read.
                 (true, chunks.next().now_or_never().flatten().unwrap_or_default())
@@ -573,10 +575,10 @@ async fn subscription_loop(
             if let Some(polled) = pending.remove(&index)
                 && polled_is_older(&polled, &value)
             {
-                let _ = output.try_send(Ok((index, polled)));
+                emit(&output, Ok((index, polled)));
             }
 
-            let _ = output.try_send(Ok((index, value)));
+            emit(&output, Ok((index, value)));
         }
 
         if !poll_due || notifications.is_closed() {
@@ -629,9 +631,7 @@ async fn subscription_loop(
         quiet = (0..nodes.len()).collect();
     }
 
-    for sample in pending {
-        let _ = output.try_send(Ok(sample));
-    }
+    flush_pending(&output, &mut pending);
 
     let terminal = terminal.or_else(|| {
         shutdown
@@ -640,7 +640,7 @@ async fn subscription_loop(
             .and_then(|result| shutdown_result(result).err())
     });
     if let Some(error) = terminal {
-        let _ = output.try_send(Err(error));
+        emit(&output, Err(error));
     }
 
     drop(output);
@@ -658,6 +658,16 @@ async fn subscription_loop(
         Ok(Err(error)) => Err(error),
         Ok(Ok(status)) if !status.is_good() => Err(error::status(status, "deleting subscription")),
         Ok(Ok(_)) => Ok(()),
+    }
+}
+
+fn emit(output: &Sender<PyResult<Sample>>, result: PyResult<Sample>) {
+    let _ = output.try_send(result);
+}
+
+fn flush_pending(output: &Sender<PyResult<Sample>>, pending: &mut HashMap<usize, ua::DataValue>) {
+    for sample in pending.drain() {
+        emit(output, Ok(sample));
     }
 }
 

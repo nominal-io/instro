@@ -439,21 +439,21 @@ impl OpcUaClient {
     /// Args:
     ///     nodes (Iterable[Node | RelativePath | str]): Nodes belonging to this client
     ///         or browse paths starting at RootFolder.
-    ///     attr (AttributeId | int | str | None): Attribute to read. Defaults to Value.
+    ///     attribute (AttributeId | int | str | None): Attribute to read. Defaults to Value.
     ///
     /// Returns:
     ///     list[AttributeValue]: One sample per node in input order.
     #[pyo3(signature = (
         nodes: "Iterable[Node | RelativePath | str]",
-        attr: "AttributeId | int | str | None" = None,
+        attribute: "AttributeId | int | str | None" = None,
     ) -> "list[AttributeValue[AttributePayload]]")]
     pub fn read_nodes<'py>(
         &self,
         py: Python<'py>,
         nodes: &Bound<'py, PyAny>,
-        attr: Option<&Bound<'py, PyAny>>,
+        attribute: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<Vec<PyAttributeValue>> {
-        let ua_attr = attr
+        let ua_attr = attribute
             .map(attribute_id)
             .transpose()?
             .unwrap_or(ua::AttributeId::Value);
