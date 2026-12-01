@@ -23,5 +23,5 @@ Looking for a specific instrument? Search the [supported instruments](/instrumen
 
 ## OPC UA
 
-Publish measurements and commands with [`OpcUaDevice`](/library/protocols/opcua.md#opcuadevice).
-Use [`OpcUaClient`](/library/protocols/opcua.md#opcuaclient) to browse nodes, read attributes, and subscribe to changes.
+[Publish measurements and commands](/library/protocols/opcua.md#opcuadevice) with `OpcUaDevice`.
+[Browse nodes, read attributes, and subscribe to changes](/library/protocols/opcua.md#opcuaclient) with `OpcUaClient`.

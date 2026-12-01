@@ -25,4 +25,4 @@ Use protocol clients for industrial devices that do not use SCPI or VISA transpo
 
 - **[Modbus](/library/protocols/modbus.md)**: Modbus TCP and RTU client with config-driven register access, automatic polling, and publisher support.
 - **[EtherNet/IP](/library/protocols/ethernetip.md)**: Allen-Bradley PLC tag access with config-driven scalar reads, writes, and batched background collection.
-- **[OPC UA](/library/protocols/opcua.md)**: Publish measurements and commands with [`OpcUaDevice`](/library/protocols/opcua.md#opcuadevice), or browse nodes and inspect raw samples with [`OpcUaClient`](/library/protocols/opcua.md#opcuaclient).
+- **[OPC UA](/library/protocols/opcua.md)**: [Publish measurements and commands](/library/protocols/opcua.md#opcuadevice) with `OpcUaDevice`, or [browse nodes and inspect raw samples](/library/protocols/opcua.md#opcuaclient) with `OpcUaClient`.

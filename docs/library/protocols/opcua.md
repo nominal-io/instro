@@ -8,8 +8,8 @@ myst:
 # OPC UA
 
 {.lead}
-Use [`OpcUaDevice`](/library/protocols/opcua.md#opcuadevice) to publish measurements and commands.
-Use [`OpcUaClient`](/library/protocols/opcua.md#opcuaclient) to browse a server and work with individual OPC UA samples.
+Use `OpcUaDevice` to [publish measurements and commands](/library/protocols/opcua.md#opcuadevice).
+Use `OpcUaClient` to [browse a server and read individual samples](/library/protocols/opcua.md#opcuaclient).
 
 Install `instro[opcua]` with `uv add "instro[opcua]"` or `pip install "instro[opcua]"`.
 The examples assume a running server that accepts anonymous connections.
@@ -37,7 +37,9 @@ with OpcUaDevice("rig", config, publishers=[publisher]) as device:
 ```
 
 This reads the temperature once, prints its channel and value, and writes the
-measurement to a JSONL file in `telemetry/`.
+measurement to a JSONL file in `telemetry/`. If the sample status is Bad or
+Uncertain, `device.read()` raises `ValueError` before publishing. To inspect its
+status directly, read `device.client.get_node(temperature).value.status` while the device is open.
 
 ### Configuration
 
