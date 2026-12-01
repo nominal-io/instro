@@ -15,9 +15,10 @@ Install `instro[opcua]` with `uv add "instro[opcua]"` or `pip install "instro[op
 The examples assume a running server that accepts anonymous connections.
 Replace the endpoint and rig paths with those from your server.
 See [installation](/installation.md#additional-packages) for the standalone package.
-For username authentication, pass `IdentityToken.user_name(username, password)` as
-the client's `identity`. See [Connect with a username](/ref/protocols/opcua.md#connect-with-a-username)
-for the endpoint security and certificate settings.
+For `OpcUaDevice`, configure `username` and `password_env` under `connection.authentication`.
+See [device connection settings](/ref/protocols/opcua-device.md#connection-settings) for username mode and channel security.
+With `OpcUaClient`, pass `IdentityToken.user_name(username, password)` as `identity`.
+See [Connect with a username](/ref/protocols/opcua.md#connect-with-a-username) for the client example.
 
 ## OpcUaDevice
 
