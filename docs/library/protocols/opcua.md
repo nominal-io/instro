@@ -8,8 +8,8 @@ myst:
 # OPC UA
 
 {.lead}
-Use [`OpcUaDevice`](#opcuadevice) to publish measurements and commands.
-Use [`OpcUaClient`](#opcuaclient) to browse a server and work with individual OPC UA samples.
+Use [`OpcUaDevice`](/library/protocols/opcua.md#opcuadevice) to publish measurements and commands.
+Use [`OpcUaClient`](/library/protocols/opcua.md#opcuaclient) to browse a server and work with individual OPC UA samples.
 
 Install `instro[opcua]` with `uv add "instro[opcua]"` or `pip install "instro[opcua]"`.
 The examples assume a running server that accepts anonymous connections.
@@ -69,7 +69,7 @@ config = OpcUaDeviceConfig(
 | --- | --- |
 | `connection` | The server endpoint, authentication, security settings, and request timeout. |
 | `nodes` | The browse paths the device resolves when it opens. The keys label config entries. Pass a browse path or a node from the open device to `read()` or `write()`. |
-| `sampling` | Background collection for all configured nodes. Omit it for on-demand reads and writes. See [Subscriptions](#subscriptions) for timing. |
+| `sampling` | Background collection for all configured nodes. Omit it for on-demand reads and writes. See [Subscriptions](/library/protocols/opcua.md#subscriptions) for timing. |
 
 ### Publishing
 
@@ -84,7 +84,7 @@ Choose a destination in the [publisher guide](/library/publishers.md).
 
 Publishers accept booleans, strings, floats, and integers exactly representable
 as floats. For arrays, structured values, or a sample's quality and timestamps,
-use the [client](#opcuaclient). The open device exposes its session as `device.client`.
+use the [client](/library/protocols/opcua.md#opcuaclient). The open device exposes its session as `device.client`.
 
 ## OpcUaClient
 
