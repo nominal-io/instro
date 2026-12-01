@@ -522,6 +522,12 @@ impl OpcUaClient {
         }
     }
 
+    /// Node: The standard RootFolder, without a server read.
+    #[getter]
+    fn root(&self) -> Node {
+        Node::root(self.clone())
+    }
+
     /// Node: The standard ObjectsFolder, without a server read.
     #[getter]
     fn objects(&self) -> Node {
