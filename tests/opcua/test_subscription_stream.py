@@ -6,7 +6,9 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import partial
+from pathlib import Path
 from time import monotonic
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -17,9 +19,10 @@ from asyncua.server.subscription_service import SubscriptionService
 from asyncua.server.uaprocessor import UaProcessor
 from asyncua.ua.status_codes import StatusCodes
 from asyncua.ua.ua_binary import struct_from_binary
-from typing_extensions import Any, Callable, ContextManager, Iterable, Protocol, TypeAlias
+from typing_extensions import Any, Callable, ContextManager, Iterable, Iterator, Protocol, TypeAlias
 
-from instro.unstable.opcua import Node, OpcUaClient, OpcUaError, Subscription
+from instro.unstable.opcua import Node, OpcUaClient, OpcUaDevice, OpcUaError, Subscription
+from instro.unstable.opcua import device as device_module
 from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
 
 
@@ -372,15 +375,13 @@ def test_last_subscription_owner_does_not_wait_for_native_deletion(
     assert service.subscriptions == {}
 
 
-def test_transport_failure_preserves_samples_before_terminal_error(
-    endpoint: str,
-    connection_options: DefaultConnectionOptions,
+@contextmanager
+def fail_subscription_transport(
     server: Server,
     service: SubscriptionService,
-    notify: Notify,
     run: AsyncRunner,
     monkeypatch: pytest.MonkeyPatch,
-):
+) -> Iterator[None]:
     process = UaProcessor._process_message
     session_requests = {
         ua.NodeId(ua.Int32(ua.ObjectIds.ActivateSessionRequest_Encoding_DefaultBinary)),
@@ -392,54 +393,98 @@ def test_transport_failure_preserves_samples_before_terminal_error(
             raise ServiceError(ua.UInt32(StatusCodes.BadConnectionRejected))
         return await process(processor, typeid, header, sequence, body)
 
+    async def sever():
+        session_id = next(iter(service.subscriptions.values())).session_id
+        assert server.bserver is not None
+
+        peer, session = next(
+            (peer, session)
+            for peer in server.bserver.clients
+            if (processor := peer.processor) is not None
+            and (session := processor.session) is not None
+            and session.session_id == session_id
+        )
+
+        assert isinstance(peer.transport, asyncio.Transport)
+        peer.transport.abort()
+        return session
+
+    with monkeypatch.context() as patch:
+        patch.setattr(UaProcessor, "_process_message", reject_reconnect)
+        session = run(sever())
+        try:
+            yield
+        finally:
+            run(session.close_session())
+
+
+def test_transport_failure_preserves_samples_before_terminal_error(
+    endpoint: str,
+    connection_options: DefaultConnectionOptions,
+    server: Server,
+    service: SubscriptionService,
+    notify: Notify,
+    run: AsyncRunner,
+    monkeypatch: pytest.MonkeyPatch,
+):
     client = OpcUaClient.connect(
         endpoint, session_retry_initial_s=0.001, session_retry_max_s=0.001, **connection_options
     )
-    severed_session = None
 
     try:
         samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], 1, poll_interval_ms=None)
         next(samples)
         notify(61.0)
 
-        async def sever():
-            session_id = next(iter(service.subscriptions.values())).session_id
-            assert server.bserver is not None
+        with fail_subscription_transport(server, service, run, monkeypatch):
+            assert next(samples)[1].value == 61.0
 
-            peer, session = next(
-                (peer, session)
-                for peer in server.bserver.clients
-                if (processor := peer.processor) is not None
-                and (session := processor.session) is not None
-                and session.session_id == session_id
-            )
+            with pytest.raises(OpcUaError) as raised:
+                next(samples)
 
-            assert isinstance(peer.transport, asyncio.Transport)
-            peer.transport.abort()
-            return session
+            assert raised.value.status_code.is_bad
+            assert list(samples) == []
 
-        monkeypatch.setattr(UaProcessor, "_process_message", reject_reconnect)
-        severed_session = run(sever())
-
-        assert next(samples)[1].value == 61.0
-
-        with pytest.raises(OpcUaError) as raised:
-            next(samples)
-
-        assert raised.value.status_code.is_bad
-        assert list(samples) == []
-
-        samples.close()
-
+            samples.close()
     finally:
         try:
             client.disconnect()
         except OpcUaError as error:
             if error.status_code.code != StatusCodes.BadConnectionRejected:
                 raise
-        finally:
-            if severed_session is not None:
-                run(severed_session.close_session())
+
+
+def test_device_reconnects_after_terminal_sampling_failure(
+    endpoint: str,
+    tmp_path: Path,
+    server: Server,
+    service: SubscriptionService,
+    run: AsyncRunner,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def connect(endpoint_url: str, **options: Any) -> OpcUaClient:
+        return OpcUaClient.connect(
+            endpoint_url, session_retry_limit=0, session_retry_initial_s=0.001, session_retry_max_s=0.001, **options
+        )
+
+    monkeypatch.setattr(device_module, "OpcUaClient", SimpleNamespace(connect=connect))
+    path = "/Objects/2:Rig/2:Temperature"
+    config = {
+        "connection": {"endpoint_url": endpoint, "pki_dir": tmp_path, "request_timeout_s": 2},
+        "nodes": {"temperature": path},
+        "sampling": {"kind": "subscription", "sampling_interval_ms": 100, "poll_interval_ms": None},
+    }
+
+    with OpcUaDevice("rig", config) as device:
+        assert device._sampling is not None
+        _, worker = device._sampling
+
+        with fail_subscription_transport(server, service, run, monkeypatch):
+            worker.join(timeout=5)
+            assert not worker.is_alive()
+
+        device.open()
+        assert device.read(path).latest == 23.5
 
 
 @pytest.mark.parametrize("period_ms,hold", [(100, None), (10, 0.035)], ids=["first-period", "skip-missed-periods"])
