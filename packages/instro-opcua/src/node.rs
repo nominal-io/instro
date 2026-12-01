@@ -17,9 +17,12 @@ use crate::values::BrowsePath;
 use crate::values::NodeId;
 use crate::values::PyAttributeValue;
 use crate::values::RelativePath;
-use crate::values::attributes::{self};
+use crate::values::attributes;
 
 pyo3::import_exception!(builtins, ExceptionGroup);
+
+pub(crate) const MAX_AGE_FRESH_MS: f64 = 0.0;
+const FULLY_RESOLVED_PATH_INDEX: u32 = u32::MAX;
 
 pub(crate) enum NodeInput {
     Node(Node),
@@ -106,7 +109,7 @@ impl Node {
                 let request = ua::ReadValueId::new(node_id, attribute);
 
                 let values = session
-                    .read(&[request], ua::TimestampsToReturn::Both, 0.0)
+                    .read(&[request], ua::TimestampsToReturn::Both, MAX_AGE_FRESH_MS)
                     .await
                     .map_err(error::native)?;
 
@@ -136,9 +139,8 @@ impl Node {
     }
 
     async fn collect_children(&self, remote: &mut Vec<ua::ExpandedNodeId>) -> PyResult<Vec<Node>> {
-        let description = BrowseFilter::new_hierarchical()
-            .node_class_mask(ua::NodeClassMask::empty())
-            .new_description_from_node(self.node_id.clone());
+        let description =
+            BrowseFilter::new_hierarchical().new_description_from_node(self.node_id.clone());
 
         let references = self
             .client
@@ -160,7 +162,11 @@ impl Node {
                 );
 
                 let read = session
-                    .read(&[request], ua::TimestampsToReturn::Neither, 0.0)
+                    .read(
+                        &[request],
+                        ua::TimestampsToReturn::Neither,
+                        MAX_AGE_FRESH_MS,
+                    )
                     .await;
 
                 let max_references = match read {
@@ -372,23 +378,12 @@ impl Node {
             .map_err(|results| translation_count_error(results.len(), 1))?;
         let node_id = translated_node_id(result)?;
 
-        let elements = self
-            .browse_path
+        let mut browse_path = self.browse_path.clone();
+        browse_path
             .relative_path
             .elements
-            .as_deref()
-            .unwrap_or(&[])
-            .iter()
-            .cloned()
-            .chain(relative_path.elements.unwrap_or_default())
-            .collect::<Vec<_>>();
-
-        let browse_path = ua::BrowsePath {
-            starting_node: ua::ObjectId::RootFolder.into(),
-            relative_path: ua::RelativePath {
-                elements: Some(elements),
-            },
-        };
+            .get_or_insert_default()
+            .extend(relative_path.elements.unwrap_or_default());
 
         Ok(Node {
             client: self.client.clone(),
@@ -499,7 +494,7 @@ impl OpcUaClient {
 
                 for chunk in requests.chunks(limit) {
                     let batch = session
-                        .read(chunk, ua::TimestampsToReturn::Both, 0.)
+                        .read(chunk, ua::TimestampsToReturn::Both, MAX_AGE_FRESH_MS)
                         .await
                         .map_err(error::native)?;
 
@@ -723,7 +718,8 @@ fn translated_node_id(result: ua::BrowsePathResult) -> PyResult<ua::NodeId> {
 
     let mut targets = result.targets.unwrap_or_default();
     let incomplete_or_remote = targets.iter().any(|target| {
-        target.remaining_path_index != u32::MAX || target.target_id.server_index != 0
+        target.remaining_path_index != FULLY_RESOLVED_PATH_INDEX
+            || target.target_id.server_index != 0
     });
 
     if incomplete_or_remote {
@@ -870,7 +866,7 @@ mod browsing_tests {
         .map(|(id, name)| {
             (
                 ua::NodeId::new(namespace, id),
-                ua::NodeId::new(0, 84_u32),
+                ua::NodeId::from(ua::ObjectId::RootFolder),
                 format!("/0:Objects/{namespace}:Panel/{namespace}:{name}"),
             )
         });
