@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.25.0](https://github.com/nominal-io/instro/compare/instro-v1.24.0...instro-v1.25.0) (2026-12-01)
+
+
+### Features
+
+* **dmm:** add Fluke 8808A RS-232 DMM driver (unstable) ([#629](https://github.com/nominal-io/instro/issues/629)) ([4aaaf15](https://github.com/nominal-io/instro/commit/4aaaf15118c52b53fc1eb0f4d3010422d4821909))
+* **docs:** add a searchable instrument database tab ([#763](https://github.com/nominal-io/instro/issues/763)) ([58d4013](https://github.com/nominal-io/instro/commit/58d401345533b3cf91cad101ae5218b9ac64e780))
+* **opcua:** add a config-driven OPC UA device ([#789](https://github.com/nominal-io/instro/issues/789)) ([20435fd](https://github.com/nominal-io/instro/commit/20435fde791f4a7b4f5e43a3d0d512783ffec468))
+* **opcua:** add connection lifecycle and discovery ([#756](https://github.com/nominal-io/instro/issues/756)) ([a30febe](https://github.com/nominal-io/instro/commit/a30febeeb2f64770c39c08588e668daf03987023))
+* **opcua:** add native Python value types ([#754](https://github.com/nominal-io/instro/issues/754)) ([17c2a9f](https://github.com/nominal-io/instro/commit/17c2a9f82ae6b297847771362a41f229a42efce3))
+* **opcua:** add navigation and ordered reads ([#758](https://github.com/nominal-io/instro/issues/758)) ([e9315ac](https://github.com/nominal-io/instro/commit/e9315ac43c4c3af27224c3b403250dbecf8d0e4c))
+* **opcua:** add subscriptions and fallback polling ([#759](https://github.com/nominal-io/instro/issues/759)) ([9197d02](https://github.com/nominal-io/instro/commit/9197d022d2484c7a62bc4d47c3f1cf879ae09c62))
+* **opcua:** automate releases and add the install extra ([#792](https://github.com/nominal-io/instro/issues/792)) ([183b1e1](https://github.com/nominal-io/instro/commit/183b1e194b125e5396f8a5d6c51ffa4b1201060e))
+* **opcua:** expose authentication and connection settings ([#757](https://github.com/nominal-io/instro/issues/757)) ([fed2eae](https://github.com/nominal-io/instro/commit/fed2eae9ab5aff4eba3d1e9aeecb5ab06d86e904))
+* **opcua:** promote the Python client to instro.opcua ([#791](https://github.com/nominal-io/instro/issues/791)) ([907e42f](https://github.com/nominal-io/instro/commit/907e42fdd5d4db276855e9df0426ed0cc32c3335))
+
 ## [1.24.0](https://github.com/nominal-io/instro/compare/instro-v1.23.0...instro-v1.24.0) (2026-11-17)
 
 
