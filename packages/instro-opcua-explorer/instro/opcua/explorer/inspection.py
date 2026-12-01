@@ -107,7 +107,7 @@ class NodeLocation:
 
         try:
             if RelativePath(path) == canonical:
-                return cls(names[-1].name, path, json.dumps(path, ensure_ascii=True), False)
+                return cls(names[-1].name, path, repr(path), False)
         except ValueError:
             pass
 
