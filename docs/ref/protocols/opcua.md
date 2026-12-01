@@ -1,7 +1,7 @@
 # OPC UA
 
 The `instro-opcua` package exposes the synchronous client in
-`instro.unstable.opcua` and protocol primitives in `instro.unstable.opcua.types`.
+`instro.opcua` and protocol primitives in `instro.opcua.types`.
 See the [client guide](/library/protocols/opcua.md) for examples of browsing,
 reading, writing, and monitoring nodes.
 
@@ -12,14 +12,14 @@ reading, writing, and monitoring nodes.
    :toctree: .
    :nosignatures:
 
-   ~instro.unstable.opcua.OpcUaClient
-   ~instro.unstable.opcua.Node
-   ~instro.unstable.opcua.Subscription
-   ~instro.unstable.opcua.IdentityToken
+   ~instro.opcua.OpcUaClient
+   ~instro.opcua.Node
+   ~instro.opcua.Subscription
+   ~instro.opcua.IdentityToken
 
-.. autofunction:: instro.unstable.opcua.get_endpoints
+.. autofunction:: instro.opcua.get_endpoints
 
-.. autoexception:: instro.unstable.opcua.OpcUaError
+.. autoexception:: instro.opcua.OpcUaError
 ```
 
 ### Batch reads
@@ -48,7 +48,7 @@ The server determines which writes it accepts.
 
 A list or tuple uses the wire type of its first element. Every element must be
 encodable as that type. To specify the type, including for an empty list or tuple, pass `dtype`
-from `instro.unstable.opcua.types.DataType`. For example,
+from `instro.opcua.types.DataType`. For example,
 `node.set_attribute("Value", 42, dtype=DataType.INT16)` sends an Int16.
 For DateTime, pass `dtype=DataType.DATE_TIME` and integer Unix nanoseconds in
 multiples of 100.
@@ -169,10 +169,10 @@ source timestamp is not replaced with the server timestamp or vice versa.
    :toctree: .
    :nosignatures:
 
-   ~instro.unstable.opcua.types.AttributeValue
-   ~instro.unstable.opcua.types.DateTime
-   ~instro.unstable.opcua.types.Duration
-   ~instro.unstable.opcua.types.XmlElement
+   ~instro.opcua.types.AttributeValue
+   ~instro.opcua.types.DateTime
+   ~instro.opcua.types.Duration
+   ~instro.opcua.types.XmlElement
 ```
 
 ## Identifiers and paths
@@ -192,13 +192,13 @@ RootFolder and retains the accumulated `relative_path`.
    :toctree: .
    :nosignatures:
 
-   ~instro.unstable.opcua.types.NodeId
-   ~instro.unstable.opcua.types.ExpandedNodeId
-   ~instro.unstable.opcua.types.QualifiedName
-   ~instro.unstable.opcua.types.LocalizedText
-   ~instro.unstable.opcua.types.RelativePath
-   ~instro.unstable.opcua.types.RelativePathElement
-   ~instro.unstable.opcua.types.BrowsePath
+   ~instro.opcua.types.NodeId
+   ~instro.opcua.types.ExpandedNodeId
+   ~instro.opcua.types.QualifiedName
+   ~instro.opcua.types.LocalizedText
+   ~instro.opcua.types.RelativePath
+   ~instro.opcua.types.RelativePathElement
+   ~instro.opcua.types.BrowsePath
 ```
 
 ## Semantic and discovery types
@@ -216,26 +216,26 @@ and `is_bad` are properties.
    :toctree: .
    :nosignatures:
 
-   ~instro.unstable.opcua.types.AttributeId
-   ~instro.unstable.opcua.types.NodeClass
-   ~instro.unstable.opcua.types.AttributeWriteMask
-   ~instro.unstable.opcua.types.AccessLevelType
-   ~instro.unstable.opcua.types.AccessLevelExType
-   ~instro.unstable.opcua.types.AccessRestrictionType
-   ~instro.unstable.opcua.types.EventNotifierType
-   ~instro.unstable.opcua.types.PermissionType
-   ~instro.unstable.opcua.types.StatusCode
-   ~instro.unstable.opcua.types.StructureType
-   ~instro.unstable.opcua.types.RolePermissionType
-   ~instro.unstable.opcua.types.StructureField
-   ~instro.unstable.opcua.types.StructureDefinition
-   ~instro.unstable.opcua.types.EnumField
-   ~instro.unstable.opcua.types.EnumDefinition
-   ~instro.unstable.opcua.types.MessageSecurityMode
-   ~instro.unstable.opcua.types.SecurityPolicy
-   ~instro.unstable.opcua.types.ApplicationType
-   ~instro.unstable.opcua.types.UserTokenType
-   ~instro.unstable.opcua.types.ApplicationDescription
-   ~instro.unstable.opcua.types.UserTokenPolicy
-   ~instro.unstable.opcua.types.EndpointDescription
+   ~instro.opcua.types.AttributeId
+   ~instro.opcua.types.NodeClass
+   ~instro.opcua.types.AttributeWriteMask
+   ~instro.opcua.types.AccessLevelType
+   ~instro.opcua.types.AccessLevelExType
+   ~instro.opcua.types.AccessRestrictionType
+   ~instro.opcua.types.EventNotifierType
+   ~instro.opcua.types.PermissionType
+   ~instro.opcua.types.StatusCode
+   ~instro.opcua.types.StructureType
+   ~instro.opcua.types.RolePermissionType
+   ~instro.opcua.types.StructureField
+   ~instro.opcua.types.StructureDefinition
+   ~instro.opcua.types.EnumField
+   ~instro.opcua.types.EnumDefinition
+   ~instro.opcua.types.MessageSecurityMode
+   ~instro.opcua.types.SecurityPolicy
+   ~instro.opcua.types.ApplicationType
+   ~instro.opcua.types.UserTokenType
+   ~instro.opcua.types.ApplicationDescription
+   ~instro.opcua.types.UserTokenPolicy
+   ~instro.opcua.types.EndpointDescription
 ```

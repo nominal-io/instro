@@ -1,13 +1,13 @@
 ---
 myst:
   html_meta:
-    description: "Protocol drivers supported by instro: Modbus and EtherNet/IP devices."
+    description: "Protocol clients for Modbus, EtherNet/IP, and OPC UA devices."
 ---
 
 # Protocols
 
 {.lead}
-Modbus and EtherNet/IP devices
+Connect to Modbus, EtherNet/IP, and OPC UA devices.
 
 Looking for a specific instrument? Search the [supported instruments](/instruments/index.md).
 
@@ -20,3 +20,7 @@ Looking for a specific instrument? Search the [supported instruments](/instrumen
 
 :::{driver-cards} library/protocols/ethernetip
 :::
+
+## OPC UA
+
+Use [`instro.opcua`](/library/protocols/opcua.md) to browse nodes, read and write attributes, and subscribe to changes.

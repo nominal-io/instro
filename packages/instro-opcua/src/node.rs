@@ -62,7 +62,7 @@ impl NodeInput {
 /// Obtain Nodes through ``client.get_node()``, the standard folder properties,
 /// ``get_child()``, or ``children``. Named attribute getters perform server reads
 /// and return ``AttributeValue[T]``; ``node_id`` and ``browse_path`` are local.
-#[pyclass(frozen, from_py_object, module = "instro.unstable._opcua")]
+#[pyclass(frozen, from_py_object, module = "instro.opcua")]
 #[derive(Clone)]
 pub(crate) struct Node {
     client: OpcUaClient,

@@ -12,8 +12,8 @@ from asyncua.server.subscription_service import SubscriptionService
 from asyncua.ua import CreateMonitoredItemsParameters, MonitoredItemCreateResult, UInt32
 from asyncua.ua.status_codes import StatusCodes
 
-from instro.unstable.opcua import Node, OpcUaClient, OpcUaError
-from instro.unstable.opcua.types import LocalizedText, NodeId, RelativePath, StatusCode
+from instro.opcua import Node, OpcUaClient, OpcUaError
+from instro.opcua.types import LocalizedText, NodeId, RelativePath, StatusCode
 from tests.opcua.conftest import DefaultConnectionOptions
 
 

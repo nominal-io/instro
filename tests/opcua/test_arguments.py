@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from typing_extensions import Any
 
-from instro.unstable.opcua import OpcUaClient
-from instro.unstable.opcua.types import SecurityPolicy
+from instro.opcua import OpcUaClient
+from instro.opcua.types import SecurityPolicy
 from tests.opcua.conftest import DefaultConnectionOptions
 
 UNREACHABLE_ENDPOINT = "opc.tcp://127.0.0.1:1"

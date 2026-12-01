@@ -5,7 +5,7 @@ from enum import IntEnum
 from typing import TypeAlias
 from uuid import UUID
 
-from instro.unstable._opcua import (
+from ._opcua import (
     AccessLevelExType,
     AccessLevelType,
     AccessRestrictionType,

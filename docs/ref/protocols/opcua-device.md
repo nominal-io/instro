@@ -19,7 +19,7 @@ JSON, pass a dict, or construct an `OpcUaDeviceConfig` in Python.
 Save the configuration as `line_1.json`, then open the device to read the setpoint.
 
 ```python
-from instro.unstable.opcua import OpcUaDevice
+from instro.opcua import OpcUaDevice
 
 with OpcUaDevice("line_1", "line_1.json") as device:
     measurement = device.read("/Objects/2:Setpoint")
@@ -48,7 +48,7 @@ publishes a command before it writes Value. Pass your configured
 
 ```python
 from instro.lib import FilePublisher
-from instro.unstable.opcua import OpcUaDevice
+from instro.opcua import OpcUaDevice
 
 publisher = FilePublisher(directory="telemetry", format="jsonl")
 with OpcUaDevice("line_1", "line_1.json", publishers=[publisher]) as device:
@@ -107,9 +107,9 @@ seconds to override the native request timeout.
    :toctree: .
    :nosignatures:
 
-   ~instro.unstable.opcua.OpcUaDevice
-   ~instro.unstable.opcua.OpcUaDeviceConfig
-   ~instro.unstable.opcua.OpcUaConnectionConfig
-   ~instro.unstable.opcua.OpcUaAnonymousAuth
-   ~instro.unstable.opcua.OpcUaUsernameAuth
+   ~instro.opcua.OpcUaDevice
+   ~instro.opcua.OpcUaDeviceConfig
+   ~instro.opcua.OpcUaConnectionConfig
+   ~instro.opcua.OpcUaAnonymousAuth
+   ~instro.opcua.OpcUaUsernameAuth
 ```

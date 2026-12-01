@@ -11,8 +11,8 @@ from asyncua.ua.object_ids import ObjectIds
 from asyncua.ua.status_codes import StatusCodes
 from typing_extensions import Callable
 
-from instro.unstable.opcua import Node, OpcUaClient, OpcUaError
-from instro.unstable.opcua.types import NodeId, RelativePath
+from instro.opcua import Node, OpcUaClient, OpcUaError
+from instro.opcua.types import NodeId, RelativePath
 from tests.opcua.conftest import AsyncRunner
 
 

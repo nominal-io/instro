@@ -95,10 +95,10 @@ pub(crate) fn shutdown_result(result: &ShutdownResult) -> PyResult<()> {
 /// Use a context manager to disconnect when leaving a scope.
 ///
 /// Examples:
-///     >>> from instro.unstable.opcua import OpcUaClient
+///     >>> from instro.opcua import OpcUaClient
 ///     >>> with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
 ///     ...     print(client.objects.node_id)
-#[pyclass(frozen, from_py_object, module = "instro.unstable._opcua")]
+#[pyclass(frozen, from_py_object, module = "instro.opcua")]
 #[derive(Clone)]
 pub(crate) struct OpcUaClient {
     session: Arc<RwLock<Option<SessionDropGuard>>>,

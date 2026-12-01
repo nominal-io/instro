@@ -26,7 +26,7 @@ from .types import AttributeId, AttributePayload, AttributeValue, DataType, Rela
 if TYPE_CHECKING:
     from . import IdentityToken, Node, OpcUaClient, Subscription
 else:
-    from instro.unstable._opcua import IdentityToken, Node, OpcUaClient, Subscription
+    from ._opcua import IdentityToken, Node, OpcUaClient, Subscription
 
 logger = logging.getLogger(__name__)
 

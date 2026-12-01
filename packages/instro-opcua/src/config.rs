@@ -36,7 +36,7 @@ pub(crate) fn pki_dir() -> Option<PathBuf> {
 /// Examples:
 ///     >>> identity = IdentityToken.user_name("operator", "password")
 ///     >>> client = OpcUaClient.connect("opc.tcp://localhost:4840", identity=identity)
-#[pyclass(frozen, from_py_object, module = "instro.unstable.opcua")]
+#[pyclass(frozen, from_py_object, module = "instro.opcua")]
 #[derive(Clone)]
 pub(crate) struct IdentityToken(UaIdentityToken);
 
@@ -100,13 +100,7 @@ impl IdentityToken {
 /// Examples:
 ///     >>> SecurityPolicy("Basic256Sha256").name
 ///     'Basic256Sha256'
-#[pyclass(
-    frozen,
-    from_py_object,
-    eq,
-    hash,
-    module = "instro.unstable.opcua.types"
-)]
+#[pyclass(frozen, from_py_object, eq, hash, module = "instro.opcua.types")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct SecurityPolicy(UaSecurityPolicy);
 

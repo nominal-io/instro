@@ -7,8 +7,8 @@ from asyncua.ua.attribute_ids import AttributeIds
 from asyncua.ua.status_codes import StatusCodes
 from typing_extensions import Any, cast
 
-from instro.unstable.opcua import Node, OpcUaError
-from instro.unstable.opcua.types import (
+from instro.opcua import Node, OpcUaError
+from instro.opcua.types import (
     AccessLevelExType,
     AttributeId,
     EnumDefinition,

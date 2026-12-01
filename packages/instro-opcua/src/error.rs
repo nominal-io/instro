@@ -4,7 +4,7 @@ use pyo3::prelude::*;
 
 use crate::values::StatusCode;
 
-pyo3::create_exception!(instro.unstable._opcua, OpcUaError, PyException);
+pyo3::create_exception!(instro.opcua, OpcUaError, PyException);
 
 pub(crate) fn status(code: ua::StatusCode, message: impl Into<String>) -> PyErr {
     Python::attach(|py| {

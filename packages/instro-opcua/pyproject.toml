@@ -5,7 +5,7 @@ description = "Synchronous OPC UA client primitives with typed attribute values"
 readme = "README.md"
 keywords = ["opcua", "opc-ua", "industrial-automation", "instrument-control"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3 :: Only",
@@ -37,7 +37,7 @@ instro = { workspace = true }
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "instro.unstable._opcua"
+module-name = "instro.opcua._opcua"
 python-source = "."
 # See instro/__init__.pyi. Including in the built wheel would replace the real instro package's types whenever both wheels in one directory.
 exclude = ["instro/__init__.pyi"]
