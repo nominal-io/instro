@@ -6,8 +6,8 @@ Context for AI coding tools (Claude Code, Cursor, OpenAI Codex CLI, GitHub Copil
 
 ```bash
 uv sync                          # default dev/test environment, including native EtherNet/IP and OPC UA
-uv sync --extra all              # additionally select all extras defined in pyproject.toml
-uv sync --extra <name>           # install one optional package (daq, labjack, nidaq, mccdaq, i2c, aardvark, plot)
+uv sync --extra all              # select the combined driver and plotting extras
+uv sync --extra <name>           # install one optional package (daq, labjack, nidaq, mccdaq, i2c, aardvark, plot, opcua, opcua-explorer)
 just check                       # all lints: python (ruff format, mypy, ruff lint) + Rust (rustfmt, clippy, lockfiles)
 just test                        # all tests: python + Rust; no hardware required
 just check-python / check-rust   # single-language lints (check-rust uses nightly fmt + locked clippy)
@@ -97,7 +97,7 @@ All new code should have docstrings using Google format. They should have:
 * For classes, the `__init__` should provide a full usage example.
 * Docstrings are reStructuredText, rendered by Sphinx: ``` ``code`` ``` for literals, and a single-backtick name (`` `Measurement` ``) or `` :class:`~instro.lib.types.Measurement` `` to link to other parts of the code, where relevant. Markdown links and mkdocstrings `[Name][path]` references don't render. In `Returns:` sections, continuation lines keep the first line's indent.
 
-### Changes 
+### Changes
  When a change is user-visible or alters how contributors work, update the relevant files on the same branch:
 
 | Change type | Files to update |

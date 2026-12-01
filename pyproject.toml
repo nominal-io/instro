@@ -55,6 +55,7 @@ i2c = ["instro-i2c-aardvark"]
 aardvark = ["instro-i2c-aardvark"]
 ethernetip = ["instro-ethernetip"]
 opcua = ["instro-opcua"]
+opcua-explorer = ["instro-opcua-explorer"]
 contrib = ["instro-contrib"]
 unstable = ["instro-unstable"]
 pymeasure = ["instro-pymeasure"]
@@ -100,6 +101,7 @@ dev = [
     "types-pyserial>=3.0",
     "instro-ethernetip",
     "instro-opcua",
+    "instro-opcua-explorer",
     "instro-unstable",
     "instro-contrib",
     "instro-pymeasure",
@@ -142,6 +144,7 @@ instro-daq-mcc = { workspace = true }
 instro-i2c-aardvark = { workspace = true }
 instro-ethernetip = { workspace = true }
 instro-opcua = { workspace = true }
+instro-opcua-explorer = { workspace = true }
 instro-unstable = { workspace = true }
 instro-contrib = { workspace = true }
 instro-pymeasure = { workspace = true }
@@ -154,6 +157,7 @@ members = [
     "packages/instro-i2c-aardvark",
     "packages/instro-ethernetip",
     "packages/instro-opcua",
+    "packages/instro-opcua-explorer",
     "packages/instro-unstable",
     "packages/instro-contrib",
     "packages/instro-pymeasure",
@@ -207,11 +211,12 @@ mypy_path = [
     "packages/instro-i2c-aardvark",
     "packages/instro-ethernetip",
     "packages/instro-opcua",
+    "packages/instro-opcua-explorer",
     "packages/instro-unstable",
     "packages/instro-contrib",
     "packages/instro-pymeasure",
 ]
-packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.pymeasure"]
+packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explorer", "instro.pymeasure"]
 
 [[tool.mypy.overrides]]
 # pymeasure ships no type information

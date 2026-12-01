@@ -10,6 +10,8 @@ myst:
 {.lead}
 Use the synchronous OPC UA client to browse nodes, read and write attributes, and subscribe to changes.
 
+To browse a server interactively, see the [OPC UA terminal explorer guide](/library/protocols/opcua/explorer.md).
+
 ## Install
 
 Install the OPC UA extra with `uv` or `pip`. The extra is also included in `instro[all]`.

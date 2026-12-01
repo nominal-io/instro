@@ -68,6 +68,7 @@ Here is a table of available packages:
 |  | `aardvark` | TotalPhase Aardvark package |
 | **EtherNet** | `ethernetip` | EtherNet/IP support |
 | **OPC UA** | `opcua` | OPC UA client and configured devices |
+|  | `opcua-explorer` | Opt-in terminal explorer for OPC UA nodes |
 | **Plotting** | `plot` | Plotly publisher, with `anywidget` for live notebook plots |
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
