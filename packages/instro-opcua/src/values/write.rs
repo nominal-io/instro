@@ -92,10 +92,7 @@ pub(crate) fn encode(
 ) -> PyResult<ua::Variant> {
     use ua::DataTypeId as D;
 
-    let dtype = match dtype {
-        Some(dtype) => dtype,
-        None => default_type(value)?,
-    };
+    let dtype = dtype.map_or_else(|| default_type(value), Ok)?;
 
     match dtype {
         D::Boolean => extract::<bool>(value),
@@ -170,20 +167,19 @@ fn double(value: &Bound<'_, PyAny>) -> PyResult<f64> {
 
 fn scalar_or_array<T: ua::VariantType + ua::IntoVariant>(
     value: &Bound<'_, PyAny>,
-    extract: impl Fn(&Bound<'_, PyAny>) -> PyResult<T>,
+    convert: impl Fn(&Bound<'_, PyAny>) -> PyResult<T>,
 ) -> PyResult<ua::Variant> {
     let Some(items) = array_items(value) else {
-        return extract(value).map(Into::into);
+        return convert(value).map(Into::into);
     };
 
     let values = items
         .try_iter()?
-        .map(|item| extract(&item?).map(Into::into))
-        .collect::<PyResult<_>>()?;
+        .map(|item| convert(&item?).map(Into::into))
+        .collect::<PyResult<Vec<ua::Variant>>>()?;
 
-    Ok(ua::Variant::Array(Box::new(ua::Array {
-        value_type: T::variant_type_id(),
-        values,
-        dimensions: None,
-    })))
+    let array = ua::Array::new(T::variant_type_id(), values)
+        .map_err(|error| PyValueError::new_err(error.to_string()))?;
+
+    Ok(ua::Variant::Array(Box::new(array)))
 }
