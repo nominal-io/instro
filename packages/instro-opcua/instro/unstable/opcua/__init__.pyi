@@ -100,8 +100,24 @@ class OpcUaClient:
     def read_nodes(
         self,
         nodes: Iterable[Node | RelativePath | str],
-        attr: AttributeId | int | str | None = None,
+        attribute: AttributeId | int | str | None = None,
     ) -> list[AttributeValue[AttributePayload]]: ...
+    def subscribe(
+        self,
+        nodes: Iterable[Node | RelativePath | str],
+        publishing_interval_ms: float,
+        *,
+        attribute: AttributeId | int | str | None = None,
+        lifetime_count: int = 60,
+        max_keep_alive_count: int = 20,
+        max_notifications_per_publish: int = 0,
+        priority: int = 0,
+        publishing_enabled: bool = True,
+        sampling_interval_ms: float = ...,  # Defaults to -1.0 (inherit the publishing interval).
+        queue_size: int = 0,
+        discard_oldest: bool = False,
+        poll_interval_ms: float | None = 2000.0,
+    ) -> Subscription: ...
     def __enter__(self) -> OpcUaClient: ...
     def __exit__(
         self,
@@ -174,6 +190,20 @@ class Node:
     @property
     def access_level_ex(self) -> AttributeValue[AccessLevelExType]: ...
 
+@final
+class Subscription:
+    def __new__(cls, _unavailable: Never) -> Self: ...
+    def __iter__(self) -> Subscription: ...
+    def __next__(self) -> tuple[Node, AttributeValue[AttributePayload]]: ...
+    def close(self) -> None: ...
+    def __enter__(self) -> Subscription: ...
+    def __exit__(
+        self,
+        _kind: type[BaseException] | None,
+        value: BaseException | None,
+        _traceback: TracebackType | None,
+    ) -> None: ...
+
 def get_endpoints(endpoint_url: str, *, pki_dir: str | PathLike[str] | None = None) -> list[EndpointDescription]: ...
 
-__all__ = ["OpcUaError", "OpcUaClient", "get_endpoints", "IdentityToken", "Node"]
+__all__ = ["IdentityToken", "Node", "OpcUaClient", "OpcUaError", "Subscription", "get_endpoints"]

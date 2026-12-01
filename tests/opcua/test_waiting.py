@@ -236,7 +236,10 @@ def closing_client(
         yield client, on_request
 
 
-def test_disconnect_waits_through_a_signal(closing_client: tuple[OpcUaClient, RequestHook]):
+@pytest.mark.parametrize("operation", ["disconnect", "disconnect-with-subscription", "close-subscription"])
+def test_explicit_cleanup_waits_through_a_signal(
+    closing_client: tuple[OpcUaClient, RequestHook], server: Server, operation: str
+):
     client, on_request = closing_client
     released = asyncio.Event()
     observed = []
@@ -246,14 +249,29 @@ def test_disconnect_waits_through_a_signal(closing_client: tuple[OpcUaClient, Re
         await asyncio.sleep(0.2)
         released.set()
 
-    on_request(ObjectIds.CloseSessionRequest_Encoding_DefaultBinary, stall)
+    close = client.disconnect
+    request = ObjectIds.CloseSessionRequest_Encoding_DefaultBinary
+    subscriptions = server.iserver.subscription_service.subscriptions
+    target = None
+    if operation != "disconnect":
+        existing = set(subscriptions)
+        samples = client.subscribe(["/Objects/2:Rig/2:Temperature"], 500, poll_interval_ms=None)
+        next(samples)
+        (target,) = subscriptions.keys() - existing
+        if operation == "close-subscription":
+            close = samples.close
+            request = ObjectIds.DeleteSubscriptionsRequest_Encoding_DefaultBinary
+
+    on_request(request, stall)
     previous = signal.signal(signal.SIGINT, lambda *_: observed.append((get_ident(), released.is_set())))
     try:
-        client.disconnect()
+        close()
     finally:
         signal.signal(signal.SIGINT, previous)
 
     assert observed == [(get_ident(), True)]
+    if target is not None:
+        assert target not in subscriptions
 
 
 def test_disconnect_reports_a_rejected_close_session_after_shutdown(closing_client: tuple[OpcUaClient, RequestHook]):
@@ -268,3 +286,44 @@ def test_disconnect_reports_a_rejected_close_session_after_shutdown(closing_clie
 
     assert rejected.value.status_code.code == StatusCodes.BadUserAccessDenied
     client.disconnect()
+
+
+def test_interrupted_subscription_setup_finishes_and_rolls_back(
+    endpoint: str,
+    connection_options: DefaultConnectionOptions,
+    server: Server,
+    run: AsyncRunner,
+    monkeypatch: pytest.MonkeyPatch,
+    stalled_reply: StalledReply,
+):
+    arm, released, handled_on, main_thread, finish = stalled_reply
+    deleted = asyncio.Event()
+    service = server.iserver.subscription_service
+    delete = service.delete_subscriptions
+    existing = set(service.subscriptions)
+    target = None
+
+    async def observe_deletion(ids):
+        result = await delete(ids)
+        if target in ids:
+            deleted.set()
+        return result
+
+    monkeypatch.setattr(service, "delete_subscriptions", observe_deletion)
+    connection_options["request_timeout_s"] = 10
+    with OpcUaClient.connect(endpoint, **connection_options) as client:
+        node = client.get_node("/Objects/2:Rig/2:Temperature")
+        arm("create_monitored_items", 5)
+
+        try:
+            with pytest.raises(SignalObserved):
+                client.subscribe([node], 500)
+
+            assert not released.is_set()
+            assert handled_on == [main_thread]
+            (target,) = service.subscriptions.keys() - existing
+        finally:
+            finish()
+
+        run(asyncio.wait_for(deleted.wait(), 2))
+        assert target not in service.subscriptions

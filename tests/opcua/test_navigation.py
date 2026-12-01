@@ -129,6 +129,11 @@ def test_batch_read_translates_paths_together_and_preserves_order(
     assert [result.value for result in results] == [1.25, True, 23.5]
 
 
+def test_batch_read_accepts_attribute_keyword(client: OpcUaClient):
+    samples = client.read_nodes(["/Objects/2:Rig/2:Temperature"], attribute="NodeId")
+    assert [sample.value for sample in samples] == [NodeId("ns=2;s=Temperature")]
+
+
 def test_batch_read_exceeds_decoder_limit(endpoint: str, tmp_path: Path) -> None:
     with OpcUaClient.connect(endpoint, pki_dir=tmp_path, max_array_length=5) as client:
         node = client.get_node("/Objects/2:Rig/2:Temperature")

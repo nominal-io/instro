@@ -1,7 +1,7 @@
 from datetime import timedelta
 from typing import assert_type
 
-from instro.unstable.opcua import Node, OpcUaClient
+from instro.unstable.opcua import Node, OpcUaClient, Subscription
 from instro.unstable.opcua.types import (
     AccessLevelExType,
     AttributePayload,
@@ -36,7 +36,7 @@ def semantic_results(node: Node, client: OpcUaClient) -> None:
     assert_type(node.value.server_unix_timestamp, int | None)
     assert_type(node.value.source_picoseconds, int | None)
     assert_type(node.value.server_picoseconds, int | None)
-    assert_type(client.read_nodes([node]), list[AttributeValue[AttributePayload]])
+    assert_type(client.read_nodes([node], attribute="NodeId"), list[AttributeValue[AttributePayload]])
     assert_type(client._translate(["/Objects"]), list[Node])
 
 
@@ -68,3 +68,9 @@ def rejected_calls(node: Node, client: OpcUaClient) -> None:
     node.get_attribute(1.5)  # type: ignore[arg-type]
     client.get_node(84)  # type: ignore[arg-type]
     client.read_nodes([object()])  # type: ignore[list-item]
+    client.subscribe([node], publishing_interval_ms="fast")  # type: ignore[arg-type]
+    client.subscribe([node])  # type: ignore[call-arg]
+
+
+def subscription_results(subscription: Subscription) -> None:
+    assert_type(next(subscription), tuple[Node, AttributeValue[AttributePayload]])
