@@ -2,8 +2,8 @@
 
 The `instro-opcua` package exposes the synchronous client in
 `instro.opcua` and protocol primitives in `instro.opcua.types`.
-See the [client guide](/library/protocols/opcua.md) for installation options and
-examples of browsing, reading, writing, and monitoring nodes.
+For examples of browsing, reading, writing, and monitoring nodes, see the
+[client guide](/library/protocols/opcua.md#opcuaclient).
 
 ## Client and subscriptions
 
@@ -84,6 +84,43 @@ Wrong types and unknown keywords raise `TypeError`. Invalid values raise
 `ValueError`. Protocol failures raise `OpcUaError`, whose `status_code` is a
 `StatusCode`. Item-level subscription setup failures are grouped in an
 `ExceptionGroup`, with each exception retaining `node` and `status_code`.
+
+#### Connect with a username
+
+Set `OPCUA_PASSWORD` and put your application's
+certificate and private key in the `pki` directory. Configure the server to trust
+the application certificate and [trust the server certificate](/library/protocols/opcua.md#trust-the-server-certificate)
+in the client PKI. Set `application_uri` to the URI in the application certificate.
+
+```python
+import os
+
+from instro.opcua import IdentityToken, OpcUaClient, get_endpoints
+from instro.opcua.types import MessageSecurityMode, SecurityPolicy
+
+endpoint = "opc.tcp://localhost:4840"
+pki_dir = "pki"
+for description in get_endpoints(endpoint, pki_dir=pki_dir):
+    print(description.security_policy, description.security_mode)
+
+with OpcUaClient.connect(
+    endpoint,
+    identity=IdentityToken.user_name("operator", os.environ["OPCUA_PASSWORD"]),
+    security_policy=SecurityPolicy.BASIC256_SHA256,
+    security_mode=MessageSecurityMode.SIGN_AND_ENCRYPT,
+    application_uri="urn:line-1:opcua-client",
+    pki_dir=pki_dir,
+    certificate_path="client.der",
+    private_key_path="client.pem",
+) as client:
+    print(client.objects.children)
+```
+
+`IdentityToken.x509()` supplies a **user** certificate and key. The connection's
+`certificate_path` and `private_key_path` supply the **application** certificate
+and key. Provide both together. Relative certificate and key paths resolve under
+`pki_dir`. Use `trust_server_certs` to trust new server certificates automatically.
+`verify_server_certs` controls hostname, application URI, and validity-date checks.
 
 ### Subscription iteration
 
@@ -185,7 +222,18 @@ Node lookup input.
 `RelativePath.parse()` uses the native path parser, including its known
 multi-digit namespace string limitation. `RelativePath.from_qualified_names()`
 provides structured hierarchical paths. A Node's `BrowsePath` always starts at
-RootFolder and retains the accumulated `relative_path`.
+RootFolder and retains the accumulated `relative_path`. For example, construct
+a path through namespace 12 and pass it to `client.get_node(path)`.
+
+```python
+from instro.opcua.types import QualifiedName, RelativePath
+
+path = RelativePath.from_qualified_names([
+    QualifiedName(0, "Objects"),
+    QualifiedName(12, "Machine"),
+    QualifiedName(12, "Temperature"),
+])
+```
 
 ```{eval-rst}
 .. autosummary::
@@ -217,6 +265,7 @@ and `is_bad` are properties.
    :nosignatures:
 
    ~instro.opcua.types.AttributeId
+   ~instro.opcua.types.DataType
    ~instro.opcua.types.NodeClass
    ~instro.opcua.types.AttributeWriteMask
    ~instro.opcua.types.AccessLevelType

@@ -1,30 +1,8 @@
 # OPC UA device
 
-Use `OpcUaDevice` to manage a configured OPC UA connection and check that the server
-can resolve the browse paths your application expects. Save the configuration as
-JSON, pass a dict, or construct an `OpcUaDeviceConfig` in Python.
-
-```json
-{
-  "connection": {
-    "endpoint_url": "opc.tcp://localhost:4840",
-    "request_timeout_s": 5
-  },
-  "nodes": {
-    "setpoint": "/Objects/2:Setpoint"
-  }
-}
-```
-
-Save the configuration as `line_1.json`, then open the device to read the setpoint.
-
-```python
-from instro.opcua import OpcUaDevice
-
-with OpcUaDevice("line_1", "line_1.json") as device:
-    measurement = device.read("/Objects/2:Setpoint")
-    print(measurement.channel_data)
-```
+`OpcUaDevice` manages an OPC UA session and publishes measurements and commands.
+See the [device guide](/library/protocols/opcua.md#opcuadevice) for a first read,
+JSON and Python configuration, and publisher setup.
 
 By default, construction validates the configuration without connecting. Opening the device
 connects and resolves browse paths from RootFolder in configuration order.
@@ -41,21 +19,6 @@ For namespace indexes of 10 or higher, omit that entry from `nodes` and
 pass a [structured path](/library/protocols/opcua.md#construct-paths-with-multi-digit-namespace-indexes)
 to `device.client.get_node()` after opening the device.
 
-`device.read(path)` reads Value, publishes a measurement, and returns it. It
-raises `ValueError` if the sample status is non-Good. `device.write(path, value)`
-publishes a command before it writes Value. Pass your configured
-[publishers](/library/publishers.md) to the device constructor.
-
-```python
-from instro.lib import FilePublisher
-from instro.opcua import OpcUaDevice
-
-publisher = FilePublisher(directory="telemetry", format="jsonl")
-with OpcUaDevice("line_1", "line_1.json", publishers=[publisher]) as device:
-    measurement = device.read("/Objects/2:Setpoint")
-    device.write("/Objects/2:Setpoint", 42.0)
-```
-
 Nodes with the same rooted browse path share a publication channel even if
 their NodeIds differ.
 
@@ -67,15 +30,6 @@ subscription. Pass `autostart=True` to open and subscribe during construction.
 
 If background publication stops unexpectedly, call `open()` again to reconnect
 and resume sampling with the same publishers.
-
-```json
-{
-  "sampling": {
-    "kind": "subscription",
-    "sampling_interval_ms": 100
-  }
-}
-```
 
 `publishing_interval_ms` defaults to the sampling interval. Zero or negative
 values request the fastest supported publishing interval. The device requests
@@ -109,6 +63,7 @@ seconds to override the native request timeout.
 
    ~instro.opcua.OpcUaDevice
    ~instro.opcua.OpcUaDeviceConfig
+   ~instro.opcua.OpcUaSubscriptionConfig
    ~instro.opcua.OpcUaConnectionConfig
    ~instro.opcua.OpcUaAnonymousAuth
    ~instro.opcua.OpcUaUsernameAuth
