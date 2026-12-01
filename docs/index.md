@@ -105,6 +105,7 @@ sdr
 :caption: Supported instruments
 
 Search <instruments/index>
+By library <instruments/library/index>
 By type <instruments/type/index>
 By manufacturer <instruments/manufacturer/index>
 ```

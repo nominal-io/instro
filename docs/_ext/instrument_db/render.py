@@ -14,6 +14,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
+from .mock import QUANTITIES, workbook_svg
 from .records import InstrumentRecord, category_title, slug
 
 ROOT = "instruments"  # docs folder of the whole section
@@ -23,6 +24,13 @@ IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".svg")
 DRIVER_TYPES: dict[str, tuple[str, str]] = {
     "instro": ("instro", ""),
     "pymeasure": ("pymeasure", "https://pymeasure.readthedocs.io"),
+}
+
+# driver_type -> what to say about the library on its landing page. A library with no entry still gets a page.
+LIBRARY_BLURBS: dict[str, str] = {
+    "instro": "instro is Nominal's open-source Python library for test and measurement: typed instrument classes "
+    "that publish their readings to Nominal, a file, or a destination of your own.",
+    "pymeasure": "PyMeasure is an open-source Python package of instrument drivers and measurement tools.",
 }
 
 CATEGORY_NOUN = {
@@ -293,7 +301,7 @@ def _body(r: InstrumentRecord, srcdir: Path) -> str:
                 "## Publishing through instro\n",
                 f"instro publishes the commands you send to a {r.name} and the values you read from it, through "
                 "any [publisher](/library/publishers.md). It takes two forms, both described in the "
-                "[pymeasure guide](/library/pymeasure.md). Install with `uv add \"instro[pymeasure]\"`.\n",
+                '[pymeasure guide](/library/pymeasure.md). Install with `uv add "instro[pymeasure]"`.\n',
                 "### With a PymeasureInstrument\n",
                 "[`PymeasureInstrument`](/library/pymeasure.md#write-new-instro-code) wraps the driver in an "
                 "instro instrument, with tags and background polling. The instrument is created inside the "
@@ -322,6 +330,152 @@ def _image(r: InstrumentRecord, srcdir: Path) -> str | None:
     return next((c for c in candidates if (srcdir / c).is_file()), None)
 
 
+def _registration() -> list[str]:
+    """The code that creates a bench's asset, dataset and run."""
+    return [
+        "import pandas as pd",
+        "from nominal.core import NominalClient",
+        "",
+        'client = NominalClient.from_profile("default")',
+        "bench = client.get_or_create_asset_by_properties(",
+        '    {"bench_id": "bench-1"}, name="Bench 1"',
+        ")",
+        'dataset = bench.get_or_create_dataset("bench", name="Bench 1 instruments")',
+        "run = bench.create_run(",
+        '    "Bench 1 session", start=pd.Timestamp.now(tz="UTC").floor("s"), end=None',
+        ")",
+    ]
+
+
+def _workbook(title: str) -> list[str]:
+    """The last two lines of each example: the workbook for the run, and its link."""
+    return [
+        f'workbook = run.create_workbook(title="{title} readings")',
+        "print(workbook.nominal_url)  # open it to plot the channels",
+    ]
+
+
+def _measurable(prop: str) -> bool:
+    return any(t in prop.lower() for tokens, *_ in QUANTITIES for t in tokens)
+
+
+def _nominal_code(r: InstrumentRecord) -> tuple[str, str] | None:
+    """The code that sends the instrument's data to a dataset, and the name its channels carry.
+
+    None for a driver type with no publisher recipe.
+    """
+    if r.driver_type == "instro":
+        code = _instro_example(r)[0][1].rstrip("\n").splitlines()
+        name = next((ln.split('"')[1] for ln in code if ln.strip().startswith("name=")), r.name)
+        if "name=" in "".join(code):
+            code = [*code[:-1], "    publishers=[NominalCorePublisher(dataset=dataset)],", code[-1]]
+            var = next(ln.split(" = ")[0] for ln in code if " = " in ln and ln.endswith("("))
+            tail = [f"{var}.open()", f"{var}.start()  # read in the background, and send each reading to the dataset"]
+        else:
+            tail = []
+        split = code.index("")
+        imports = [*code[:split], "from instro.lib import NominalCorePublisher"]
+        lines = [*imports, "", *_registration(), "", *code[split + 1 :], *tail, "", *_workbook(r.display_name)]
+        return "\n".join(lines) + "\n", name
+    if r.driver_type == "pymeasure":
+        x = r.extra
+        var = slug(r.name).replace("-", "_")
+        args = ", ".join(
+            ['"<visa_resource>"', *[_placeholder(p) for p in (x.get("required_params") or ["adapter"])[1:]]]
+        )
+        prop = str(x.get("read_example") or "")
+        poll = [f'    poll=["{prop}"],'] if _measurable(prop) else []
+        lines = [
+            f"from {x['package_import']} import {r.name}",
+            "from instro.lib import NominalCorePublisher",
+            "from instro.pymeasure import PymeasureInstrument",
+            "",
+            *_registration(),
+            "",
+            f"{var} = PymeasureInstrument(",
+            f'    name="{var}",',
+            f"    instrument={r.name}({args}),",
+            "    publishers=[NominalCorePublisher(dataset=dataset)],",
+            *poll,
+            ")",
+            *([f"{var}.start()  # poll in the background, and send each reading to the dataset"] if poll else []),
+            "",
+            *_workbook(r.display_name),
+        ]
+        return "\n".join(lines) + "\n", var
+    return None
+
+
+def _nominal_section(r: InstrumentRecord) -> str:
+    """The page's last section: the code that sends the data to Nominal, then a mock of the workbook it fills."""
+    built = _nominal_code(r)
+    if built is None:
+        return ""
+    code, name = built
+    badge = DRIVER_TYPES.get(r.driver_type, (r.driver_type,))[0]
+    figure = (
+        '<figure class="nbm-figure">'
+        f"{workbook_svg(r, name, r.display_name)}"
+        "<figcaption>An illustrative mock of the workbook. The channels are named for the instrument, and the "
+        "traces are made up.</figcaption></figure>\n"
+        '<p class="nbm-link">A workbook link looks like this: <code>https://app.gov.nominal.io/w/[workbook_id]...</code></p>'
+        f'<p class="nbm-cta"><a class="nbm-cta-button" href="{NOMINAL_CTA_URL}">Find if your company is using Nominal</a></p>'
+    )
+    return "\n".join(
+        [
+            "## Send the data to Nominal\n",
+            f"With {badge}, the {r.display_name} sends each reading to a Nominal dataset, where your team can plot "
+            "it, compare runs, and analyze it together. This code creates an asset for the bench, a dataset and a "
+            "run, and a workbook scoped to the run, then publishes the readings to the dataset. See [Bench bring-up](https://dev.nominal.io/learning/guides/test-and-measurement/bench-bringup/) "
+            "for the same steps on a whole bench.\n",
+            f"```python\n{code}```\n",
+            "Open the Workbook link and plot the instrument's channels, as in the mock below.\n",
+            f"```{{raw}} html\n{figure}\n```\n",
+        ]
+    )
+
+
+# nominal.io's own call to action, as its site header builds it on the platform overview page: ``from`` is the
+# page it was clicked on and ``cta`` is where on that page.
+NOMINAL_CTA_URL = "https://nominal.io/demo?from=%2Fplatform%2Foverview&amp;cta=site-header"
+
+VIDEOS_FILE = "_data/instrument_videos.json"
+
+
+def _video_for(r: InstrumentRecord, srcdir: Path) -> dict[str, str] | None:
+    """The short for ``r``'s vendor and instrument type, if there is one: matched on both, not on the model.
+
+    ``_data/instrument_videos.json`` is a list of ``{manufacturer, category, youtube_id, title, caption}``.
+    """
+    path = srcdir / VIDEOS_FILE
+    if not path.is_file():
+        return None
+    for video in json.loads(path.read_text(encoding="utf-8")):
+        if video["category"] == r.category and video["manufacturer"].lower() == r.manufacturer.lower():
+            return video
+    return None
+
+
+def _video_section(r: InstrumentRecord, srcdir: Path) -> str:
+    """A click-to-play short at the end of the page. The player loads only when it is clicked."""
+    video = _video_for(r, srcdir)
+    if video is None:
+        return ""
+    e = html.escape
+    vid, title = video["youtube_id"], video["title"]
+    embed = (
+        '<figure class="yt-short">'
+        f'<div class="yt-short-frame" data-yt="{e(vid)}" data-title="{e(title)}">'
+        f'<button type="button" class="yt-short-play" aria-label="Play: {e(title)}">'
+        f'<img src="https://i.ytimg.com/vi/{e(vid)}/hqdefault.jpg" alt="" loading="lazy" decoding="async">'
+        '<svg class="yt-short-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/>'
+        '<path d="M26 20l20 12-20 12z"/></svg></button>'
+        f'<noscript><a href="https://www.youtube.com/shorts/{e(vid)}">Watch on YouTube</a></noscript></div>'
+        f"<figcaption>{e(video['caption'])}</figcaption></figure>"
+    )
+    return "\n".join([f"## {title}\n", f"```{{raw}} html\n{embed}\n```\n"])
+
+
 def _yaml_str(text: str) -> str:
     return json.dumps(text)
 
@@ -335,7 +489,8 @@ def stub_page(r: InstrumentRecord, srcdir: Path) -> str:
     )
     image = _image(r, srcdir)
     meta = [
-        f"**Driver:** [{badge}]({library_url})" if library_url else f"**Driver:** {badge}",
+        f"**Library:** [{badge}](/{ROOT}/library/{r.driver_type}.md)"
+        + (f" ([docs]({library_url}))" if library_url else ""),
         f"**Type:** [{category_title(r.category)}](/{ROOT}/type/{slug(r.category)}.md)",
         f"**Manufacturer:** [{r.manufacturer}](/{ROOT}/manufacturer/{slug(r.manufacturer)}.md)",
     ]
@@ -360,13 +515,17 @@ def stub_page(r: InstrumentRecord, srcdir: Path) -> str:
         parts.append("This driver simulates the instrument: no hardware is needed.\n")
     parts.append(f"{summary_of(r).rstrip('…')}{'' if summary_of(r).endswith('…') else '.'}\n")
     parts.append(_body(r, srcdir))
+    parts.append(_nominal_section(r))
+    parts.append(_video_section(r, srcdir))
     return "\n".join(parts)
 
 
 # -- index pages -----------------------------------------------------------------------------------------
 
 
-def _group(records: list[InstrumentRecord], key: Callable[[InstrumentRecord], str]) -> dict[str, list[InstrumentRecord]]:
+def _group(
+    records: list[InstrumentRecord], key: Callable[[InstrumentRecord], str]
+) -> dict[str, list[InstrumentRecord]]:
     groups: dict[str, list[InstrumentRecord]] = defaultdict(list)
     for r in records:
         groups[key(r)].append(r)
@@ -433,7 +592,119 @@ def manufacturer_pages(records: list[InstrumentRecord]) -> dict[str, str]:
     return pages
 
 
-def _search_entry(i: int, r: InstrumentRecord, home: str) -> dict[str, object]:
+THUMB_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg")
+TYPE_ICON_DIR = "_static/instrument-types"  # one line drawing per category, for instruments with no photo
+# The picture on each type tile: the instrument (by id) that shows its category best. A category not listed here,
+# or whose instrument has no picture, uses its first instrument that has one.
+TILE_PHOTOS = {
+    "psu": "rigoldp800",
+    "dmm": "keysight34461a",
+    "scope": "keysight1200x",
+    "awg": "keysight33521b",
+    "eload": "rigoldl30xx",
+    "daq": "dewesoftx",
+    "flowcontroller": "alicatmc",
+    "spectrum": "agilent-agilente4408b",
+    "vna": "hp-hp8753e",
+    "rf": "agilent-agilent8257d",
+    "temperature": "lakeshore-lakeshore224",
+    "lockin": "srs-sr830",
+    "laser": "toptica-ibeamsmart",
+    "pressure": "mksinst-mks937b",
+    "motion": "newport-esp300",
+}
+
+
+def _thumb(r: InstrumentRecord, srcdir: Path, home: str) -> str:
+    """URL of the gallery picture, relative to the home page: the device's photo, else its type's line drawing.
+
+    The photo is ``instruments/images/<driver_type>/<id>.webp`` (or png/jpg), found by name like the stub page's
+    picture. instro drivers also reuse the ``docs/<category>/<ClassName>.png`` of their driver page.
+    """
+    names = [f"{ROOT}/images/{r.driver_type}/{r.id}{s}" for s in THUMB_SUFFIXES]
+    if r.driver_type == "instro":
+        names += [f"{r.category}/{r.name}{s}" for s in IMAGE_SUFFIXES]
+    photo = next((n for n in names if (srcdir / n).is_file()), None)
+    if photo and photo.startswith(f"{ROOT}/"):
+        return posixpath.relpath(photo, ROOT)
+    if photo:  # a driver-page picture outside instruments/: copied next to the gallery's own (see __init__)
+        return f"images/{r.driver_type}/{r.id}{Path(photo).suffix}"
+    return ""
+
+
+def _icon(category: str, srcdir: Path) -> str:
+    """The type's line drawing, relative to the home page (``other`` when the category has none)."""
+    name = category if (srcdir / TYPE_ICON_DIR / f"{category}.svg").is_file() else "other"
+    return f"../{TYPE_ICON_DIR}/{name}.svg"
+
+
+def _count(n: int) -> str:
+    return f"{n} instrument{'' if n == 1 else 's'}"
+
+
+def _library_gallery(rs: list[InstrumentRecord], page: str, srcdir: Path) -> str:
+    """Cards for ``rs``, for a page two folders below the Instruments home (``library/<type>/``)."""
+    out = []
+    for i, r in enumerate(rs):
+        thumb = _thumb(r, srcdir, f"{ROOT}/index")
+        icon = _icon(r.category, srcdir)
+        out.append(_card(i, r, page, f"../../{thumb}" if thumb else "", f"../../{icon}"))
+    return f'<div class="idb"><div class="idb-grid">{"".join(out)}</div></div>'
+
+
+def library_pages(records: list[InstrumentRecord], srcdir: Path) -> dict[str, str]:
+    """A landing page for each Python library, and ``library/index`` that lists them with their counts.
+
+    Each page has its own title, description and heading, and links to the library's instruments, so a search for
+    "<library> instruments" has a page to land on. A library with no records has no page.
+    """
+    groups = _group(_sorted(records), lambda r: r.driver_type)
+    order = sorted(groups, key=lambda t: (t != "instro", t))
+    pages = {}
+    for dt in order:
+        rs = groups[dt]
+        label, url = DRIVER_TYPES.get(dt, (dt, ""))
+        page = f"{ROOT}/library/{dt}"
+        makers = len({slug(r.manufacturer) for r in rs})
+        by_type = _group(rs, lambda r: r.category)
+        type_links = " · ".join(
+            f'<a href="../../?driver={dt}&amp;type={c}">{html.escape(category_title(c))} ({len(by_type[c])})</a>'
+            for c in sorted(by_type, key=lambda c: (c == "other", category_title(c)))
+        )
+        blurb = LIBRARY_BLURBS.get(dt, "")
+        install = f'uv add "instro[{dt}]"' if dt != "instro" else "uv add instro"
+        pages[page] = (
+            "---\n"
+            f"seo_title: {_yaml_str(f'{label} instruments: {len(rs)} supported devices - instro')}\n"
+            f"myst:\n  html_meta:\n    description: {_yaml_str(f'{len(rs)} instruments with a {label} Python driver, from {makers} manufacturers. Each has a code example, and the data can go to Nominal.')}\n"
+            "---\n\n"
+            f"# {label} instruments\n\n"
+            f"{{.lead}}\n{_count(len(rs))} {'has' if len(rs) == 1 else 'have'} a {label} driver, from {makers} "
+            f"{'manufacturer' if makers == 1 else 'manufacturers'}.\n\n"
+            f"{blurb}{' ' if blurb else ''}Each instrument's page has a code example, and shows how to send its readings to "
+            "Nominal for your team to plot and analyze.\n\n"
+            f"```{{raw}} html\n<p><strong>Browse by type:</strong> {type_links}</p>\n```\n\n"
+            f"```{{raw}} html\n{_library_gallery(rs, page, srcdir)}\n```\n\n"
+            f"## Use {label} with Nominal\n\n"
+            f"Install with `{install}`."
+            + (f" The {label} documentation is at <{url}>." if url else "")
+            + " For how instro sends data to Nominal, see the [pymeasure guide](/library/pymeasure.md)."
+            * (dt == "pymeasure")
+            + "\n"
+        )
+    items = "\n".join(
+        f"- [{DRIVER_TYPES.get(t, (t,))[0]}](/{ROOT}/library/{t}.md): {_count(len(groups[t]))}" for t in order
+    )
+    toc = "\n".join(f"{DRIVER_TYPES.get(t, (t,))[0]} <{t}>" for t in order)
+    pages[f"{ROOT}/library/index"] = (
+        _front("The Python instrument libraries instro works with, and how many instruments each supports.")
+        + "# By library\n\n{.lead}\nThe Python libraries with instrument drivers that instro can publish to Nominal.\n\n"
+        + f"{items}\n\n```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
+    )
+    return pages
+
+
+def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str) -> dict[str, object]:
     return {
         "n": r.display_name,
         "m": r.manufacturer,
@@ -443,83 +714,137 @@ def _search_entry(i: int, r: InstrumentRecord, home: str) -> dict[str, object]:
         "ct": category_title(r.category),
         "t": r.driver_type,
         "u": rel_url(home, doc_for(r)),
+        "lu": rel_url(home, f"{ROOT}/library/{r.driver_type}"),
         "s": summary_of(r),
         "k": r.tier,
         "v": r.simulated,
+        "i": thumb,
+        "ic": icon,
     }
 
 
-def _item(i: int, r: InstrumentRecord, home: str) -> str:
-    return f'<li class="idb-item" data-i="{i}"><a href="{html.escape(rel_url(home, doc_for(r)))}">{html.escape(r.display_name)}</a></li>'
+def _card(i: int, r: InstrumentRecord, home: str, thumb: str, icon: str) -> str:
+    """One gallery card: the picture, the manufacturer and model (a link that covers the card), and below them the type
+    and a tag for the Python library, which is its own link: to the library's page, or, with JavaScript, a filter."""
+    e = html.escape
+    badge = DRIVER_TYPES.get(r.driver_type, (r.driver_type,))[0]
+    if thumb:
+        img = f'<img src="{e(thumb)}" alt="" loading="lazy" decoding="async">'
+        frame = f'<span class="idb-card-img">{img}</span>'
+    else:
+        img = f'<img src="{e(icon)}" alt="" loading="lazy" decoding="async">'
+        frame = f'<span class="idb-card-img idb-noimg">{img}</span>'
+    tag = (
+        f'<a class="idb-card-lib" href="{e(rel_url(home, f"{ROOT}/library/{r.driver_type}"))}" '
+        f'data-driver="{e(r.driver_type)}" title="Show the instruments with a {e(badge)} driver">{e(badge)}</a>'
+    )
+    simulated = '<span class="idb-card-sim">simulated</span>' if r.simulated else ""
+    return (
+        f'<div class="idb-card" data-i="{i}">{frame}'
+        '<div class="idb-card-body">'
+        f'<a class="idb-card-link" href="{e(rel_url(home, doc_for(r)))}">'
+        f'<span class="idb-card-maker">{e(r.manufacturer)}</span><span class="idb-card-model">{e(r.model)}</span></a>'
+        f'<span class="idb-card-meta"><span class="idb-card-type">{e(category_title(r.category))}</span>{tag}{simulated}'
+        "</span></div></div>"
+    )
 
 
-def home_page(records: list[InstrumentRecord]) -> str:
-    """The Instruments tab's home: search box, filters, and the full list in both groupings.
+def _type_tile(category: str, count: int, href: str, thumb: str) -> str:
+    e = html.escape
+    return (
+        f'<a class="idb-type" href="{e(href)}" data-category="{e(category)}" aria-pressed="false">'
+        f'<span class="idb-type-img"><img src="{e(thumb)}" alt="" loading="lazy" decoding="async"></span>'
+        f'<span class="idb-type-name">{e(category_title(category))}</span>'
+        f'<span class="idb-type-count">{count}</span></a>'
+    )
 
-    The lists are plain HTML so the page works without JavaScript; ``instrument-db.js`` adds ranked search,
-    filtering, and the type/manufacturer toggle, over the JSON embedded at the end.
+
+def home_page(records: list[InstrumentRecord], srcdir: Path) -> str:
+    """The Instruments tab's home: a gallery with search, type tiles, filters, and both groupings.
+
+    The cards are plain HTML so the page works without JavaScript (the type tiles then link to their pages);
+    ``instrument-db.js`` adds ranked search, filtering, and the type/manufacturer toggle, over the JSON embedded
+    at the end.
     """
     home = f"{ROOT}/index"
     ordered = _sorted(records)
     index = {id(r): i for i, r in enumerate(ordered)}
     by_type = _group(ordered, lambda r: r.category)
     by_maker = _group(ordered, lambda r: slug(r.manufacturer))
+    thumbs = {id(r): _thumb(r, srcdir, home) for r in ordered}
+    icons = {c: _icon(c, srcdir) for c in by_type}
     e = html.escape
 
+    def card(r: InstrumentRecord) -> str:
+        return _card(index[id(r)], r, home, thumbs[id(r)], icons[r.category])
+
     def section(title: str, href: str, rs: list[InstrumentRecord]) -> str:
-        items = "".join(_item(index[id(r)], r, home) for r in rs)
+        cards = "".join(card(r) for r in rs)
         return (
             f'<section class="idb-group"><h2 class="idb-group-title"><a href="{e(href)}">{e(title)}</a>'
-            f'<span class="idb-count-chip">{len(rs)}</span></h2><ul class="idb-list">{items}</ul></section>'
+            f'<span class="idb-count-chip">{len(rs)}</span></h2><div class="idb-grid">{cards}</div></section>'
         )
 
-    types_html = "".join(
-        section(category_title(c), rel_url(home, f"{ROOT}/type/{slug(c)}"), by_type[c])
-        for c in sorted(by_type, key=lambda c: (c == "other", category_title(c)))
-    )
+    cats = sorted(by_type, key=lambda c: (c == "other", category_title(c)))
+    types_html = "".join(section(category_title(c), rel_url(home, f"{ROOT}/type/{slug(c)}"), by_type[c]) for c in cats)
     makers_html = "".join(
         section(by_maker[s][0].manufacturer, rel_url(home, f"{ROOT}/manufacturer/{s}"), by_maker[s])
         for s in sorted(by_maker, key=lambda s: by_maker[s][0].manufacturer.lower())
     )
-    driver_types = sorted({r.driver_type for r in ordered}, key=lambda t: (t != "instro", t))
-    chips = "".join(
-        f'<button type="button" class="idb-chip" data-driver="{e(t)}" aria-pressed="false">'
-        f"{e(DRIVER_TYPES.get(t, (t,))[0])}</button>"
-        for t in driver_types
+
+    def tile_picture(category: str) -> str:
+        """The category's chosen photo (``TILE_PHOTOS``), else its first real photo, else its line drawing."""
+        wanted = TILE_PHOTOS.get(category)
+        records = sorted(by_type[category], key=lambda r: r.id != wanted)  # the chosen one first, order kept
+        return next((thumbs[id(r)] for r in records if thumbs[id(r)] and not r.simulated), icons[category])
+
+    tiles = "".join(
+        _type_tile(c, len(by_type[c]), rel_url(home, f"{ROOT}/type/{slug(c)}"), tile_picture(c)) for c in cats
     )
-    cats = sorted({r.category for r in ordered}, key=lambda c: (c == "other", category_title(c)))
-    options = "".join(f'<option value="{e(c)}">{e(category_title(c))}</option>' for c in cats)
-    data = json.dumps([_search_entry(i, r, home) for i, r in enumerate(ordered)], separators=(",", ":"))
-    data = data.replace("</", "<\\/")
+    driver_types = sorted({r.driver_type for r in ordered}, key=lambda t: (t != "instro", t))
+    counts = {t: sum(1 for r in ordered if r.driver_type == t) for t in driver_types}
+
+    def chip(t: str) -> str:
+        label = DRIVER_TYPES.get(t, (t,))[0]
+        return (
+            f'<button type="button" class="idb-chip" data-driver="{e(t)}" aria-pressed="false" '
+            f'title="Show the {counts[t]} instruments with a {e(label)} driver">{e(label)}'
+            f'<span class="idb-chip-count">{counts[t]}</span></button>'
+        )
+
+    chips = "".join(chip(t) for t in driver_types)
+    data = json.dumps(
+        [_search_entry(r, home, thumbs[id(r)], icons[r.category]) for r in ordered], separators=(",", ":")
+    ).replace("</", "<\\/")
     widget = f"""
 <div class="idb" data-idb>
   <div class="idb-bar">
-    <input class="idb-search" type="search" placeholder="Search instruments, manufacturers, models" aria-label="Search instruments" autocomplete="off" spellcheck="false">
-    <select class="idb-category" aria-label="Filter by type"><option value="">All types</option>{options}</select>
+    <input class="idb-search" type="search" placeholder="Search a model, manufacturer, or type, e.g. 34461A" aria-label="Search instruments" autocomplete="off" spellcheck="false">
   </div>
+  <div class="idb-libs"><span class="idb-libs-label">Python library</span>
+    <div class="idb-chips" role="group" aria-label="Python library">{chips}</div>
+    <a class="idb-libs-all" href="{rel_url(home, f"{ROOT}/library/index")}">About each library</a></div>
+  <div class="idb-types" role="group" aria-label="Instrument type">{tiles}</div>
   <div class="idb-controls">
-    <div class="idb-chips" role="group" aria-label="Driver">{chips}</div>
     <div class="idb-view" role="group" aria-label="Group by">
       <button type="button" class="idb-chip" data-view="type" aria-pressed="true">By type</button>
       <button type="button" class="idb-chip" data-view="manufacturer" aria-pressed="false">By manufacturer</button>
     </div>
   </div>
   <p class="idb-status" aria-live="polite">{len(ordered)} instruments</p>
-  <table class="idb-results" hidden><thead><tr><th>Instrument</th><th>Type</th><th>Driver</th></tr></thead><tbody></tbody></table>
+  <div class="idb-grid idb-results" hidden></div>
   <div class="idb-browse" data-group="type">{types_html}</div>
   <div class="idb-browse" data-group="manufacturer" hidden>{makers_html}</div>
   <script type="application/json" id="idb-data">{data}</script>
 </div>
 """
-    counts = {t: sum(1 for r in ordered if r.driver_type == t) for t in driver_types}
-    summary = ", ".join(f"{n} from {DRIVER_TYPES.get(t, (t,))[0]}" for t, n in counts.items())
     return (
         _front(
             f"Search and browse the {len(ordered)} instruments supported through instro, by type or manufacturer, "
             "with a Python example for each."
         )
         + "# Supported instruments\n\n"
-        + "{.lead}\nSearchable database of instro instruments\n\n"
+        + f"{{.lead}}\nWorks with the instruments on your bench: {len(ordered)} drivers, each with a Python example.\n\n"
         + f"```{{raw}} html\n{widget}```\n\n"
         + "If your instrument is not listed, see [Custom Driver Development](/library/custom-instruments.md), "
         + "or open a [Driver Request](https://github.com/nominal-io/instro/issues) issue on GitHub.\n"

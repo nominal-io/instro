@@ -16,12 +16,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .records import InstrumentRecord
-from .render import ROOT, category_pages, home_page, manufacturer_pages, stub_page
+from .render import IMAGE_SUFFIXES, ROOT, category_pages, home_page, library_pages, manufacturer_pages, stub_page
 from .sources import SOURCES, make_source
 
 if TYPE_CHECKING:  # Sphinx is only in the docs group; tests import this package without it
@@ -32,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 REFRESH_MODES = ("build", "release")
 ENV_VAR = "INSTRO_DOCS_INSTRUMENT_DB"
-RESERVED_IDS = {"type", "manufacturer", "index", "images"}
+RESERVED_IDS = {"type", "manufacturer", "library", "index", "images"}
 
 
 def refresh_mode(setting: str | dict[str, str], source: str) -> str:
@@ -121,8 +122,8 @@ def build_pages(records: list[InstrumentRecord], srcdir: Path) -> dict[str, str]
     if not records:
         return {}
     pages = {f"{ROOT}/{r.driver_type}/{r.id}": stub_page(r, srcdir) for r in records}
-    pages |= category_pages(records) | manufacturer_pages(records)
-    pages[f"{ROOT}/index"] = home_page(records)
+    pages |= category_pages(records) | manufacturer_pages(records) | library_pages(records, srcdir)
+    pages[f"{ROOT}/index"] = home_page(records, srcdir)
     return pages
 
 
@@ -153,7 +154,34 @@ def _generate(app: Sphinx, config: Config) -> None:
         len(records),
         ", ".join(f"{n}: {len(r)}{'' if n in live else ' from snapshot'}" for n, r in sources.items()),
     )
+    app.instrument_db_records = records  # type: ignore[attr-defined]
     write_pages(srcdir, build_pages(records, srcdir))
+
+
+def _copy_pictures(app: Sphinx, exception: Exception | None) -> None:
+    """Put the gallery's pictures in the built site: the home page names them in raw HTML, which Sphinx does not scan.
+
+    They land at ``<outdir>/instruments/images/<driver_type>/<id>.<ext>``, where the page links them. An instro
+    driver's own page picture (``docs/<category>/<ClassName>.png``) is copied there too, under the instrument's id.
+    """
+    if exception or app.builder.name not in {"html", "dirhtml"}:
+        return
+    srcdir, outdir = Path(app.srcdir), Path(app.outdir)
+    images = srcdir / ROOT / "images"
+    if images.is_dir():
+        shutil.copytree(images, outdir / ROOT / "images", dirs_exist_ok=True)
+    for record in getattr(app, "instrument_db_records", []):
+        if record.driver_type != "instro":
+            continue
+        target = outdir / ROOT / "images" / "instro"
+        if any((target / f"{record.id}{s}").is_file() for s in IMAGE_SUFFIXES):
+            continue
+        for suffix in IMAGE_SUFFIXES:
+            picture = srcdir / record.category / f"{record.name}{suffix}"
+            if picture.is_file():
+                target.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(picture, target / f"{record.id}{suffix}")
+                break
 
 
 def setup(app: Sphinx) -> dict[str, bool]:
@@ -162,5 +190,6 @@ def setup(app: Sphinx) -> dict[str, bool]:
     app.add_config_value("instrument_db_sources", {"instro": {}}, "env")
     app.add_config_value("instrument_db_write_snapshot", False, "env")
     app.connect("config-inited", _generate)
+    app.connect("build-finished", _copy_pictures)
     app.add_js_file("instrument-db.js", loading_method="defer")
     return {"parallel_read_safe": True}

@@ -27,38 +27,103 @@ html.dark .driver-card .sd-card-img-bottom {
   height: 20px;
 }
 
-/* Instrument database (instrument_db extension): the search box, filters, and lists on /instruments/. */
+/* Instrument database (instrument_db extension): the gallery on /instruments/: search, type tiles, filters, and cards. */
 .idb-bar {
   display: flex;
   gap: 0.5rem;
-  margin: 1.25rem 0 0.75rem;
-}
-.idb-search,
-.idb-category {
-  padding: 0.5rem 0.8rem;
-  font: inherit;
-  color: var(--sy-c-text);
-  background: var(--sy-c-background);
-  border: 1px solid var(--sy-c-border);
-  border-radius: 0.5rem;
+  margin: 1.25rem 0 1rem;
 }
 .idb-search {
   flex: 1;
   min-width: 0;
-}
-.idb-category {
-  max-width: 13rem;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  color: var(--sy-c-text);
+  background: var(--sy-c-background);
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.6rem;
 }
 .idb-search:focus-visible,
-.idb-category:focus-visible,
-.idb-chip:focus-visible {
+.idb-chip:focus-visible,
+.idb-type:focus-visible,
+.idb-card-lib:focus-visible {
   outline: 2px solid var(--sy-c-bold);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
+.yue .idb a,
+.yue .idb a:hover {
+  text-decoration: none;
+  background-image: none;
+}
+
+/* Type tiles: one per category, a photo above its name and count. They filter the gallery. */
+.idb-types {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.idb-type {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.4rem 1.6rem; /* room under the name for the count in the corner */
+  color: var(--sy-c-text);
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.6rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.idb-type:hover {
+  border-color: var(--sy-c-light);
+}
+.idb-type[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sy-c-bold) 8%, transparent);
+  border-color: var(--sy-c-bold);
+}
+.idb-type.is-empty {
+  opacity: 0.45;
+}
+.idb-type-img {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 3.1rem;
+  overflow: hidden;
+}
+.idb-type-img img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 2.9rem;
+  margin: 0;
+  object-fit: contain;
+}
+.idb-type-name {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.idb-type-count {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--sy-c-text);
+  background: color-mix(in srgb, var(--sy-c-bold) 10%, var(--sy-c-background));
+}
+
 .idb-controls {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.5rem;
 }
 .idb-chips,
@@ -88,100 +153,365 @@ html.dark .driver-card .sd-card-img-bottom {
   border-color: var(--sy-c-bold);
 }
 .idb-status {
-  margin: 0.6rem 0 0;
+  margin: 0.9rem 0 0.5rem;
   font-size: 0.85rem;
   color: var(--sy-c-light);
 }
 
-/* Browse: groups flow in two columns, one dense row per instrument. */
-.idb-browse {
-  column-count: 2;
-  column-gap: 2.5rem;
-}
-.idb-browse[hidden] {
+/* Groups, and the cards in them: as many columns as fit. */
+.idb-browse[hidden],
+.idb-group[hidden],
+.idb-results[hidden],
+.idb-card[hidden] {
   display: none;
 }
 .idb-group {
-  break-inside: avoid;
-  margin-bottom: 1.25rem;
-}
-.idb-group[hidden] {
-  display: none;
+  margin-bottom: 2rem;
 }
 .idb-group-title {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin: 0;
+  margin: 0 0 0.75rem;
   padding: 0.35rem 0;
-  font-size: 0.95rem;
-  border-bottom: 1px solid var(--sy-c-bold);
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--sy-c-border);
 }
 .idb-count-chip {
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--sy-c-light);
 }
-ul.idb-list {
-  padding: 0;
+.idb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.9rem;
+}
+.idb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--sy-c-text);
+  background: transparent;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.idb-card:hover {
+  border-color: var(--sy-c-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+/* The photo has no background of its own (a cut-out), so the card gives it a faint one. */
+.idb-card-img {
+  display: grid;
+  place-items: center;
+  height: 8.75rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--sy-c-bold) 4%, transparent);
+}
+.idb-card-img img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 7.25rem;
   margin: 0;
-  list-style: none;
+  object-fit: contain;
 }
-.idb-item {
-  margin: 0;
-  padding: 0;
-  font-size: 0.875rem;
+.idb-noimg img {
+  width: 70%;
+  max-height: 6rem;
+  opacity: 0.8;
 }
-.idb-item[hidden] {
-  display: none;
+.idb-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.65rem 0.8rem 0.8rem;
 }
-.yue .idb a,
-.yue .idb a:hover {
-  text-decoration: none;
-  background-image: none;
-}
-.idb-item > a {
-  display: block;
-  padding: 0.2rem 0.4rem;
-}
-.idb-item > a:hover {
-  background: var(--sy-c-border);
-}
-
-/* Search results: one table, ranked. */
-table.idb-results {
-  width: 100%;
-  margin: 0.5rem 0;
-  font-size: 0.875rem;
-  border-collapse: collapse;
-}
-table.idb-results[hidden] {
-  display: none;
-}
-.idb-results th,
-.idb-results td {
-  padding: 0.25rem 0.5rem;
-  text-align: left;
-  border: 0;
-}
-.idb-results th {
-  font-weight: 600;
-  border-bottom: 1px solid var(--sy-c-bold);
-}
-.idb-results td:not(:first-child) {
+.idb-card-maker {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--sy-c-light);
 }
-.idb-results tbody tr:hover {
-  background: var(--sy-c-border);
+.idb-card-model {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sy-c-bold);
+  overflow-wrap: anywhere;
+}
+.idb-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  color: inherit;
+}
+/* The whole card opens the instrument: the link's box is stretched over it. The library tag sits above that. */
+.idb-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.idb-card-link:focus-visible {
+  outline: none;
+}
+.idb-card-link:focus-visible::after {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+.idb-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--sy-c-light);
+}
+.idb-card-lib,
+.idb-chip[data-driver] {
+  /* a library is a Python package: monospace, as in `pip install` */
+  font-family: var(--sy-f-mono, ui-monospace, monospace);
+}
+.idb-card-lib {
+  position: relative;
+  z-index: 2;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--sy-c-text);
+  cursor: pointer;
+  background: color-mix(in srgb, var(--sy-c-bold) 6%, transparent);
+  border: 1px solid var(--sy-c-border);
+  border-radius: 999px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.idb-card-lib:hover {
+  color: var(--sy-c-bold);
+  border-color: var(--sy-c-light);
+}
+.idb-card-sim {
+  font-style: italic;
+}
+@media (prefers-reduced-motion: reduce) {
+  .idb-card,
+  .idb-type {
+    transition: none;
+  }
+  .idb-card:hover {
+    transform: none;
+  }
+}
+@media (max-width: 62rem) {
+  .idb-types {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 @media (max-width: 48rem) {
-  .idb-bar {
-    flex-direction: column;
+  .idb-types {
+    grid-template-columns: repeat(3, 1fr);
   }
-  .idb-category {
-    max-width: none;
+  .idb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   }
-  .idb-browse {
-    column-count: 1;
+  .idb-card-img {
+    height: 7.25rem;
   }
+  .idb-card-img img {
+    max-height: 5.75rem;
+  }
+}
+
+/* The gallery wants the width: the page's right column holds only "Edit this page" here, so drop it and give
+   its space to the content. */
+html:has(.idb) .sy-rside {
+  display: none;
+}
+@media (min-width: 768px) {
+  html:has(.idb) .sy-main {
+    width: calc(100% - 18rem);
+  }
+}
+
+/* The Python library filter on /instruments/: a chip for each library, with how many instruments it has. */
+.idb-libs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.idb-libs-label {
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
+}
+.idb-chip-count {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.idb-libs-all {
+  font-size: 0.85rem;
+}
+
+/* A library's landing page (instruments/library/<name>/): the same cards, without the filters. */
+.idb > .idb-grid {
+  margin: 1rem 0 2rem;
+}
+
+/* The mock of a Nominal workbook at the end of an instrument's page. It takes the page's colors, so it follows
+   light and dark mode; the traces keep their own. */
+.nbm-figure {
+  margin: 1rem 0 0.5rem;
+}
+.nbm-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
+}
+svg.nbm {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+.nbm .win {
+  fill: var(--sy-c-background);
+  stroke: var(--sy-c-border);
+}
+.nbm .bar {
+  fill: color-mix(in srgb, var(--sy-c-bold) 6%, var(--sy-c-background));
+}
+.nbm .dots circle {
+  fill: color-mix(in srgb, var(--sy-c-bold) 18%, var(--sy-c-background));
+}
+.nbm .pill {
+  fill: color-mix(in srgb, var(--sy-c-bold) 9%, var(--sy-c-background));
+}
+.nbm .tab.on {
+  fill: color-mix(in srgb, var(--sy-c-bold) 8%, var(--sy-c-background));
+}
+.nbm .mark {
+  fill: none;
+  stroke: var(--sy-c-bold);
+  stroke-width: 2;
+}
+.nbm .rule {
+  stroke: var(--sy-c-border);
+}
+.nbm .grid {
+  stroke: color-mix(in srgb, var(--sy-c-border) 70%, transparent);
+  stroke-dasharray: 2 4;
+}
+.nbm .grid.v {
+  stroke-dasharray: none;
+  stroke: color-mix(in srgb, var(--sy-c-border) 45%, transparent);
+}
+.nbm .txt {
+  fill: var(--sy-c-text);
+  font-family: var(--sy-f-text, system-ui, sans-serif);
+}
+.nbm .txt.strong {
+  fill: var(--sy-c-bold);
+}
+.nbm .txt.dim {
+  fill: var(--sy-c-light);
+}
+.nbm .txt.mono {
+  font-family: var(--sy-f-mono, ui-monospace, monospace);
+}
+.nbm-link {
+  font-size: 0.85rem;
+}
+.nbm-cta {
+  margin: 1rem 0 0;
+}
+.yue a.nbm-cta-button,
+.yue a.nbm-cta-button:hover {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  background-image: none;
+  color: var(--sy-c-background);
+  background-color: var(--sy-c-bold);
+  border: 1px solid var(--sy-c-bold);
+  border-radius: 0.5rem;
+}
+.yue a.nbm-cta-button:hover {
+  opacity: 0.88;
+}
+.nbm-link code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* A YouTube short on an instrument's page: a thumbnail that loads the player when it is clicked. */
+.yt-short {
+  max-width: 17rem;
+  margin: 1rem 0;
+}
+.yt-short-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #000;
+  border-radius: 12px;
+}
+.yt-short-play {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.yt-short-play img,
+.yt-short-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  object-fit: cover;
+}
+.yt-short-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4rem;
+  height: 4rem;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+.yt-short-icon circle {
+  fill: rgba(0, 0, 0, 0.62);
+}
+.yt-short-icon path {
+  fill: #fff;
+}
+.yt-short-play:hover .yt-short-icon,
+.yt-short-play:focus-visible .yt-short-icon {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.yt-short-play:focus-visible {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: -4px;
+}
+.yt-short figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
 }

@@ -7,8 +7,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[2] / "docs" / "_ext"))
 
 import instrument_db  # noqa: E402
+from instrument_db.mock import traces_for, workbook_svg  # noqa: E402
 from instrument_db.records import InstrumentRecord  # noqa: E402
-from instrument_db.render import home_page, rel_url, stub_page  # noqa: E402
+from instrument_db.render import home_page, library_pages, rel_url, stub_page  # noqa: E402
 from instrument_db.sources import InstroSource, _base_category, _first_line, pymeasure_category  # noqa: E402
 
 
@@ -69,12 +70,30 @@ def test_stub_shows_the_picture_found_by_convention(tmp_path):
     assert "![" not in stub_page(_scope(), tmp_path)
 
 
-def test_home_lists_every_instrument_with_relative_links():
-    page = home_page([_scope(), _smu()])
+def test_home_lists_every_instrument_with_relative_links(tmp_path):
+    page = home_page([_scope(), _smu()], tmp_path)
 
     assert 'href="instro/keysight1200x/"' in page
     assert 'href="pymeasure/keithley-keithley2400/"' in page
     assert rel_url("instruments/type/scope", "instruments/instro/keysight1200x") == "../../instro/keysight1200x/"
+
+
+def test_home_cards_show_the_photo_found_by_convention_else_the_type_drawing(tmp_path):
+    (tmp_path / "instruments/images/pymeasure").mkdir(parents=True)
+    (tmp_path / "instruments/images/pymeasure/keithley-keithley2400.webp").write_bytes(b"")
+    (tmp_path / "_static/instrument-types").mkdir(parents=True)
+    (tmp_path / "_static/instrument-types/scope.svg").write_text("<svg/>")
+
+    page = home_page([_scope(), _smu()], tmp_path)
+
+    assert 'src="images/pymeasure/keithley-keithley2400.webp"' in page
+    assert 'src="../_static/instrument-types/scope.svg"' in page  # the scope has no photo
+    assert 'data-category="dmm"' in page  # a tile for each type
+    # a card's library is its own link, to the library's page, that the page's script turns into a filter
+    assert '<a class="idb-card-lib" href="library/pymeasure/" data-driver="pymeasure"' in page
+    assert (
+        '<span class="idb-type-count">1</span></a>' in page
+    )  # the count is the tile's last child, pinned to its corner
 
 
 @pytest.mark.parametrize(
@@ -241,3 +260,83 @@ def test_vendor_sdk_driver_packages_are_found_without_being_installed():
     # a driver the importable walk also finds is listed once
     paths = [r.import_path for r in InstroSource().discover()]
     assert len(paths) == len(set(paths))
+
+
+def test_stub_ends_with_the_code_that_sends_the_data_to_nominal_and_a_mock_of_the_workbook(tmp_path):
+    scope = stub_page(_scope(), tmp_path)
+    assert scope.index("## Send the data to Nominal") > scope.index("## Creating the instrument")
+    assert "workbook = run.create_workbook(" in scope
+    assert "Open the Workbook link and plot the instrument's channels, as in the mock below." in scope
+    assert "The new workbook has no panels" not in scope
+    # the workbook and its link are the last two lines of the code
+    code = scope.split("```python\n")[-1].split("```")[0].rstrip("\n").splitlines()
+    assert code[-2].startswith("workbook = run.create_workbook(") and code[-1].startswith("print(workbook.nominal_url)")
+    assert "publishers=[NominalCorePublisher(dataset=dataset)]" in scope
+    assert 'class="nbm"' in scope
+    assert "myScope.ch1.waveform" in scope  # the channel the scope's mock plots, named for the instrument
+    assert "https://app.gov.nominal.io/w/[workbook_id]..." in scope
+    assert "https://nominal.io/demo?from=%2Fplatform%2Foverview&amp;cta=site-header" in scope
+    assert "Find if your company is using Nominal" in scope
+
+    pymeasure = stub_page(_smu(), tmp_path)
+    assert "PymeasureInstrument(" in pymeasure
+    assert 'poll=["current"]' in pymeasure
+    pm_code = pymeasure.split("```python\n")[-1].split("```")[0].rstrip("\n").splitlines()
+    assert pm_code[-2].startswith("workbook = run.create_workbook(") and pm_code[-1].startswith(
+        "print(workbook.nominal_url)"
+    )
+    assert "keithley2400.current" in pymeasure
+
+
+def test_the_workbook_mock_is_reproducible_and_plots_the_category_s_channels():
+    assert workbook_svg(_scope(), "myScope", "Keysight 1200X") == workbook_svg(_scope(), "myScope", "Keysight 1200X")
+    # a pymeasure property that names a quantity leads, in that quantity's unit
+    assert traces_for(_smu())[0].unit == "A"
+
+
+def test_library_pages_count_each_library_and_the_home_filters_by_it(tmp_path):
+    pages = library_pages([_scope(), _smu()], tmp_path)
+
+    assert "# pymeasure instruments" in pages["instruments/library/pymeasure"]
+    assert "1 instrument has a pymeasure driver" in pages["instruments/library/pymeasure"]
+    assert "[pymeasure](/instruments/library/pymeasure.md): 1 instrument" in pages["instruments/library/index"]
+    home = home_page([_scope(), _smu()], tmp_path)
+    assert 'data-driver="pymeasure"' in home
+    assert '<span class="idb-chip-count">1</span>' in home
+
+
+def _tek(category: str) -> InstrumentRecord:
+    return InstrumentRecord(
+        driver_type="pymeasure",
+        category=category,
+        manufacturer="Tektronix",
+        model="X1",
+        name="TekX1",
+        import_path="pymeasure.instruments.tektronix.tekx1.TekX1",
+        extra={"vendor_package": "tektronix", "package_import": "pymeasure.instruments.tektronix"},
+    )
+
+
+def test_a_short_is_embedded_by_vendor_and_type_not_model(tmp_path):
+    (tmp_path / "_data").mkdir()
+    (tmp_path / "_data/instrument_videos.json").write_text(
+        json.dumps(
+            [
+                {
+                    "manufacturer": "Tektronix",
+                    "category": "scope",
+                    "youtube_id": "abc123",
+                    "title": "Nominal x Tektronix 4 Series MSO",
+                    "caption": "Streams a scope into Nominal.",
+                }
+            ]
+        )
+    )
+
+    page = stub_page(_tek("scope"), tmp_path)
+
+    assert 'data-yt="abc123"' in page
+    assert "## Nominal x Tektronix 4 Series MSO" in page
+    assert "youtube-nocookie" not in page  # the player loads on a click, so the page carries only the thumbnail
+    assert "abc123" not in stub_page(_tek("awg"), tmp_path)  # another type of instrument
+    assert "abc123" not in stub_page(_scope(), tmp_path)  # another vendor

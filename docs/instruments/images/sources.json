@@ -1,0 +1,1332 @@
+{
+ "instro/alicatliquidflowcontroller": {
+  "status": "found",
+  "page": "https://alicat.com/products/liquid-flow/liquid-flow-controller/laminar-dp-liquid-controllers",
+  "image_url": "https://www.alicat.com/wp-content/uploads/2024/10/LC-prod-600px.webp",
+  "credit": "Alicat Scientific (manufacturer)",
+  "note": "LC-series liquid flow controller, 600px"
+ },
+ "instro/alicatpressurecontroller": {
+  "status": "found",
+  "page": "https://www.instrumart.com/products/48590/alicat-scientific-pc-pcr-series-pressure-controllers",
+  "image_url": "https://www.instrumart.com/assets/Alicat-PC-558.jpg",
+  "credit": "Alicat Scientific via Instrumart",
+  "note": "PC-series pressure controller, 477x586 (a bit under 500 on short side)"
+ },
+ "instro/eapsb10000visasink": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Re-masked original PSB 10000 series photo, preserving the pale top. Shared with the Source entry.",
+  "page": "https://eleshop.eu/ea-psb-10060-120-bi-directional-power-supply.html",
+  "image_url": "https://static.eleshop.nl/mage/media/catalog/product/p/s/psb-10500-10-2u_front_ok_800x600px_6.jpg"
+ },
+ "instro/eapsb10000visasource": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Same hardware photo as the Sink entry.",
+  "page": "https://eleshop.eu/ea-psb-10060-120-bi-directional-power-supply.html",
+  "image_url": "https://static.eleshop.nl/mage/media/catalog/product/p/s/psb-10500-10-2u_front_ok_800x600px_6.jpg"
+ },
+ "instro/keithley2750": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2750-digital-multimeter-data-acquisition",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2750-1000x1000.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated"
+ },
+ "instro/keysight3000tx": {
+  "status": "series",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "DSO-X 3024T shown as a 3000T X-Series representative.",
+  "page": "https://www.batronix.com/shop/oscilloscopes/Keysight-DSOX3024T.html",
+  "image_url": "https://www.batronix.com/images/generated/dsox3024t-oblique2-1200x735-White-b.jpg"
+ },
+ "instro/matrixwps300s": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Manufacturer series photo.",
+  "page": "https://www.szmatrixpower.com/WPS-300S-Series-Wide-Range-Programmable-DC-Power-Supply-p6790813.html",
+  "image_url": "https://usaimages.oss-us-west-1.aliyuncs.com/19010/product/20251226/WPS_300S_Series_Wide_Range_Programmable_DC_Power_Supply_High_Precision_for_Industrial_Testing_Lab_R_D_1766738838125_0.png"
+ },
+ "instro/nanovnav2clone": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Retailer photo of a third-party V2 unit.",
+  "page": "https://www.bodegaaurrera.com.mx/ip/herramientas-manuales/analizador-de-internet-vectorial-nano-vna-analizador-de-espectro-de-onda-corta-de-internet-vectorial-nanovna-v2-analizador-de-antena-sa-experiencia-incomparable/00097480496508",
+  "image_url": "https://i5-mx.walmartimages.com/mg/gm/3pp/asr/817195de-d8ae-4d22-820d-0f78a09868a8.52d56ff665bd51b05aca2ff1a4af3b3c.jpeg?odnBg=ffffff&odnHeight=2000&odnWidth=2000"
+ },
+ "instro/simulateddmm": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Original schematic illustration."
+ },
+ "instro/simulatedpsu": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Original schematic illustration."
+ },
+ "instro/vesc6": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Trampa VESC 6 MkVI, representative of the VESC 6 line.",
+  "page": "https://trampa.co.uk/product/vesc6-mk6/",
+  "image_url": "https://trampa.co.uk/wp-content/uploads/2024/07/VESC-6-MKVI-SQUARE-TRANSPARENT-PNG-1024x1024.png"
+ },
+ "instro/virtualdmm": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Original schematic illustration."
+ },
+ "instro/virtualeload": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Original schematic illustration."
+ },
+ "instro/virtualpsu": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Original schematic illustration."
+ },
+ "instro/virtualscope": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Original schematic illustration."
+ },
+ "pymeasure/activetechnologies-awg401x-afg": {
+  "status": "series",
+  "page": "https://www.activetechnologies.it/products/signal-generators/arbitrary-waveform-generators/arb-rider-awg-4000/",
+  "image_url": "https://www.activetechnologies.it/wp-content/uploads/2020/11/AWG4018_Front_Web03.jpg",
+  "credit": "Active Technologies (manufacturer)",
+  "note": "Photo shows AWG-4018 (same AWG-4000 series chassis)"
+ },
+ "pymeasure/activetechnologies-awg401x-awg": {
+  "status": "series",
+  "page": "https://www.activetechnologies.it/products/signal-generators/arbitrary-waveform-generators/arb-rider-awg-4000/",
+  "image_url": "https://www.activetechnologies.it/wp-content/uploads/2020/11/AWG4018_Front_Web03.jpg",
+  "credit": "Active Technologies (manufacturer)",
+  "note": "Same file as awg401x-afg (one device, two modes); photo shows AWG-4018"
+ },
+ "pymeasure/aculight-argos": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Argos 2400 archive photo. Original is 200 × 143 px and is soft at catalog resolution.",
+  "page": "https://www.photonics.com/Products/OPO/pr28757",
+  "image_url": "https://www.photonics.com/images/Web/Products/2007/3/1/Aculight_Argos_Lg.jpg"
+ },
+ "pymeasure/advantest-advantestr3767cg": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Full front and top from an exact-model listing.",
+  "page": "https://www.ebay.com/itm/382000346502",
+  "image_url": "https://i.ebayimg.com/images/g/LH4AAOSwsW9YxfJQ/s-l1200.jpg"
+ },
+ "pymeasure/advantest-advantestr6245": {
+  "status": "found",
+  "page": "https://wyomingelectronics.com/shop/advantest-r6245-dc-voltage-current-source/",
+  "image_url": "https://wyomingelectronicsinc.s3.us-east-2.amazonaws.com/uploads/2024/06/Advantest-R6245-.png",
+  "credit": "Wyoming Electronics product image",
+  "note": "1536x1024; front view, front-panel text looks slightly upscaled"
+ },
+ "pymeasure/advantest-advantestr6246": {
+  "status": "series",
+  "page": "https://wyomingelectronics.com/shop/advantest-r6245-dc-voltage-current-source/",
+  "image_url": "https://wyomingelectronicsinc.s3.us-east-2.amazonaws.com/uploads/2024/06/Advantest-R6245-.png",
+  "credit": "Wyoming Electronics product image",
+  "note": "Photo shows R6245 (labelled R6245); R6246 is same 2-channel chassis. Copy of advantest-advantestr6245.png"
+ },
+ "pymeasure/agilent-agilent33220a": {
+  "status": "found",
+  "page": "https://www.transcat.com/keysight-agilent-33220a-used-for-sale-33220a-used-310082",
+  "image_url": "https://www.transcat.com/media/catalog/product/a/g/agilent_33220a.jpg",
+  "credit": "Transcat product image (Keysight-branded unit)",
+  "note": "Same 33220A, Keysight badge"
+ },
+ "pymeasure/agilent-agilent33500": {
+  "status": "series",
+  "page": "https://www.axiomtest.com/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_33522A.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Photo shows Agilent 33522A (2-ch sibling of 33521A, same chassis)"
+ },
+ "pymeasure/agilent-agilent33521a": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_33521A.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image"
+ },
+ "pymeasure/agilent-agilent34410a": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782435/Instruments/Multimeters/Keysight-34410A/Keysight-34410A.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 34410A",
+  "note": "Airtable device 'Keysight 34410A' (QCodes)"
+ },
+ "pymeasure/agilent-agilent34450a": {
+  "status": "found",
+  "page": "https://www.transcat.com/brand/keysight-store/keysight-agilent-digital-multimeters/keysight-technologies-34450a-34450a",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keysight-34450a-1000x1000.png",
+  "credit": "Keysight product photo via Transcat",
+  "note": "700x700 PNG, three-quarter view, white box background"
+ },
+ "pymeasure/agilent-agilent4156": {
+  "status": "found",
+  "page": "https://www.atecorp.com/products/keysight-technologies/4156c",
+  "image_url": "https://www.atecorp.com/getmedia/8721b1b4-8b0a-41c6-8526-d41eceaae51b/agilent-4156c_1.jpg",
+  "credit": "Advanced Test Equipment Rentals (ATEC)",
+  "note": "Photo shows the 4156C (4155/4156 family); 1159x762"
+ },
+ "pymeasure/agilent-agilent4284a": {
+  "status": "found",
+  "page": "https://www.atecorp.com/products/keysight-technologies/4284a",
+  "image_url": "https://www.atecorp.com/getmedia/09320287-a693-4698-8919-7508ed2d90bd/4284a-agilent-meters_1.jpg",
+  "credit": "Advanced Test Equipment Rentals (ATEC)",
+  "note": "983x682"
+ },
+ "pymeasure/agilent-agilent4294a": {
+  "status": "found",
+  "page": "https://www.atecorp.com/products/keysight-technologies/4294a",
+  "image_url": "https://www.atecorp.com/getmedia/659fb367-1018-4cc3-a364-63a168d45933/4294a-agilent-analyzers_1.jpg",
+  "credit": "Advanced Test Equipment Rentals (ATEC) / Keysight",
+  "note": "1096x780; Keysight-branded front panel"
+ },
+ "pymeasure/agilent-agilent8257d": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/Signal-Generators/Signal-Generators-Over-40-GHz/Keysight-..-Agilent/E8257D/PSG-Analog-Signal-Generator,-Up-to-67-GHz/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_E8257D.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Photo is of the Agilent E8257D PSG (front panel reads E8257D); 8257D taken to mean this model"
+ },
+ "pymeasure/agilent-agilent8722es": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact 8722ES listing. Source shows an angled view.",
+  "page": "https://www.testequipmentdepot.com/keysight-agilent-hp-8722es-vector-network-analyzer-50mhz-to-40ghz-s-parameter-refurbished.html",
+  "image_url": "https://www.testequipmentdepot.com/media/catalog/product/8/7/8722es_u_024a.jpg?bg-color=255%2C255%2C255&fit=bounds&height=&optimize=high&width="
+ },
+ "pymeasure/agilent-agilentb1500": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Keysight manufacturer photo of the full B1500A chassis. The software is displayed on the instrument itself.",
+  "page": "https://www.keysight.com.cn/cn/zh/products/parameter-device-analyzers-curve-tracer/precision-current-voltage-analyzers/b1500a-semiconductor-device-parameter-analyzer.html/1000",
+  "image_url": "https://www.keysight.com.cn/content/dam/keysight/en/img/prd/generators-sources-power/source-measure-units/b1500a-series/B1500_FL_TRANS_SHAD_2016April13.png"
+ },
+ "pymeasure/agilent-agilentb2981": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Keysight-branded B2981A.",
+  "page": "https://www.keysight.com/us/en/product/B2981A/femto-picoammeter-0-0-1fa.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/migrated/scene7/products/1h/PROD-2441097-02.png"
+ },
+ "pymeasure/agilent-agilentb2983": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Keysight-branded B2983A.",
+  "page": "https://www.electrorent.com/us/products/lcr--impedance-analyzers/semiconductor-test-equipment/keysight-technologies/b2983a/01t1O000004TcOTQA0",
+  "image_url": "https://assets-us-01.kc-usercontent.com/ecb176a6-5a2e-0000-8943-84491e5fc8d1/bde1f8eb-b4b7-425a-9204-131012c2cf65/KEYSI-B2983A-01.jpg"
+ },
+ "pymeasure/agilent-agilentb2985": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Keysight-branded B2985A.",
+  "page": "https://uk.rs-online.com/web/p/multimeters/8882370",
+  "image_url": "https://media.rs-online.com/image/upload/bo_1.5px_solid_white%2Cb_auto%2Cc_pad%2Cdpr_2%2Cf_auto%2Ch_399%2Cq_auto%2Cw_710/c_pad%2Ch_399%2Cw_710/R8882370-01?pgw=1"
+ },
+ "pymeasure/agilent-agilentb2987": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Keysight-branded B2987A.",
+  "page": "https://www.keysight.com/us/en/product/B2987A/electrometer-high-resistance-meter-0-0-1fa-battery.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/migrated/scene7/products/1h/PROD-2441143-02.png"
+ },
+ "pymeasure/agilent-agilente4408b": {
+  "status": "series",
+  "page": "https://www.axiomtest.com/Spectrum-Analyzers-and-Signal-Analyzers/More-than-8.5-GHz,-up-to-26.5-GHz/Keysight-..-Agilent/E4407B/Spectrum-Analyzer,-9-kHz-_-26.5-GHz/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_E4407B.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Photo shows E4407B (same ESA-E chassis)"
+ },
+ "pymeasure/agilent-agilente4980": {
+  "status": "found",
+  "page": "https://www.atecorp.com/products/keysight-technologies/e4980a",
+  "image_url": "https://www.atecorp.com/getmedia/a16e626d-94fa-418d-aa75-ab46ace65e13/Keysight-e4980a.png",
+  "credit": "Agilent/Keysight product photo via ATEC",
+  "note": "809x457 PNG, three-quarter view, E4980A"
+ },
+ "pymeasure/agilent-agilente5062a": {
+  "status": "found",
+  "page": "https://www.testequipmentdepot.com/keysight-agilent-hp-e5062a-ena-l-rf-network-analyzer-refurbished.html",
+  "image_url": "https://www.testequipmentdepot.com/media/catalog/product/e/5/e5062a_e28a.jpg",
+  "credit": "TestEquipmentDepot catalog photo (Agilent stock image)",
+  "note": "1100x1100, white background"
+ },
+ "pymeasure/agilent-agilente5270b": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Keysight source for the E5270B platform.",
+  "page": "https://www.keysight.com/us/en/products/semiconductors/current-voltage-analyzers.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/dtx/dtx-product-images/E5270B_E5281B_F_1_TRANS-SHAD_1600x900.png"
+ },
+ "pymeasure/agilent-agilentn8975a": {
+  "status": "found",
+  "page": "https://www.transcat.com/keysight-technologies-n8975a-noise-figure-analyzer-used",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keysight-n8975a-side-1000x1000.jpg",
+  "credit": "Transcat (reseller product photo)",
+  "note": "700x700 three-quarter view; small barcode sticker on unit"
+ },
+ "pymeasure/aimtti-ld400p": {
+  "status": "found",
+  "page": "https://www.aimtti.com/product-category/electronic-loads/aim-ld400series",
+  "image_url": "https://www.aimtti.com/sites/default/files/LD400P-1000px.jpg",
+  "credit": "Aim-TTi (manufacturer)",
+  "note": "1000x1000 front view, white background"
+ },
+ "pymeasure/aimtti-pl068p": {
+  "status": "series",
+  "page": "https://www.rapidonline.com/aim-tti-pl303-p-power-supply-single-0-30v-0-3a-85-4585",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4585p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Photo shows PL303-P (30V 3A); PL068-P uses the identical single-output PL-P chassis. Copy of aimtti-pl303p.jpg"
+ },
+ "pymeasure/aimtti-pl155p": {
+  "status": "series",
+  "page": "https://www.rapidonline.com/aim-tti-pl155-p-power-supply-single-0-15v-0-5a-85-4584",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4584p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Photo's panel reads PL155 (non-P, no LXI logo); same chassis as PL155-P. 1000x1000"
+ },
+ "pymeasure/aimtti-pl303p": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/aim-tti-pl303-p-power-supply-single-0-30v-0-3a-85-4585",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4585p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "1000x1000"
+ },
+ "pymeasure/aimtti-pl303qmdp": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/aim-tti-pl303qmd-p-power-supply-dual-0-30v-0-3a-85-4587",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4587p01wl.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "600x600"
+ },
+ "pymeasure/aimtti-pl303qmtp": {
+  "status": "found",
+  "page": "https://www.tester.co.uk/aim-tti-pl303qmt-p-p-g-triple-0-30v-0-3a-0-6v-0-8a-quad-mode-choice-of-port",
+  "image_url": "https://www.tester.co.uk/media/catalog/product/cache/4e97ee541d2c2591d4b5b803c88d3d0b/a/i/aim-tti-pl303qmt-p--triple-quad-mode.jpg",
+  "credit": "Aim-TTi product image via tester.co.uk",
+  "note": "700px; faint reseller logo watermark across the middle (may be visible after cutout)"
+ },
+ "pymeasure/aimtti-pl601p": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/aim-tti-pl601-p-power-supply-single-0-60v-1-5a-85-4586",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4586p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "1000x1000"
+ },
+ "pymeasure/aja-dcxs": {
+  "status": "series",
+  "page": "https://www.ajaint.com/power-supplies",
+  "image_url": "https://images.squarespace-cdn.com/content/v1/5f9b2932af3ddf32ff469752/bc13dc6c-0d66-4356-a451-c386f3510cca/DCXS-1500+2.png",
+  "credit": "AJA International (manufacturer)",
+  "note": "Photo shows DCXS-1500-4; transparent-background WebP, three-quarter view, large"
+ },
+ "pymeasure/ametek-ametek7270": {
+  "status": "found",
+  "page": "https://www.htds.fr/en/electrochemistry-electrical-testing/7270dsp-lock-in-amplifier",
+  "image_url": "https://www.htds.fr/wp-content/uploads/2019/04/Detection-synchrone-LockIn_7270.jpg",
+  "credit": "AMETEK Signal Recovery product photo via HTDS distributor",
+  "note": "450x450, white background; modest resolution"
+ },
+ "pymeasure/ami-ami430": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact model",
+  "page": "https://www.avantcryosystem.com/en/AMI/544.html",
+  "image_url": "https://www.avantcryosystem.com/uploads/20240321/3dc1c3f7c84d6f1de924dbeaf365a4fb.png"
+ },
+ "pymeasure/anaheimautomation-dpseriesmotorcontroller": {
+  "status": "series",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "A single Anaheim Automation driver pack represents the DP family.",
+  "page": "https://anaheimautomation.com/stepper/stepper-drivers/stepper-drivers-with-ac-input/",
+  "image_url": "https://anaheimautomation.com/media/anaheim/stepper-driver-with-ac-input-dpf72004-series-_500x500_.png"
+ },
+ "pymeasure/anapico-apsin12g": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782482/Instruments/RF%20Signal%20Generator/Apsin-26G/Apsin-26G.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Apsin 26G",
+  "note": "Airtable device 'Apsin 26G' (PyMeasure)"
+ },
+ "pymeasure/andeenhagerling-ah2500a": {
+  "status": "found",
+  "page": "https://www.andeen-hagerling.com/ah2500a.htm",
+  "image_url": "https://www.andeen-hagerling.com/ah2500a.jpg",
+  "credit": "Andeen-Hagerling (manufacturer)",
+  "note": "581x167 greyscale front view; low-res but acceptable"
+ },
+ "pymeasure/andeenhagerling-ah2700a": {
+  "status": "found",
+  "page": "https://www.andeen-hagerling.com/ah2700a.htm",
+  "image_url": "https://www.andeen-hagerling.com/ah2700a.jpg",
+  "credit": "Andeen-Hagerling (manufacturer)",
+  "note": "600x224 front view"
+ },
+ "pymeasure/anritsu-anritsumg3692c": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/anritsu-mg3692c",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0000647_ANR_MG3692C.jpg",
+  "credit": "TRS-RenTelco product image",
+  "note": "800x800; screen has protective film"
+ },
+ "pymeasure/anritsu-anritsums2090a": {
+  "status": "found",
+  "page": "https://www.anritsu.com/en-us/test-measurement/products/ms2090a",
+  "image_url": "https://dl.cdn-anritsu.com/images/products/ms2090a/ms2090a-leftangle-560-carousel1.jpg",
+  "credit": "Anritsu (manufacturer)",
+  "note": "560x560 three-quarter view"
+ },
+ "pymeasure/anritsu-anritsums4642b": {
+  "status": "series",
+  "page": "https://www.anritsu.com/en-us/test-measurement/products/ms4640b-series",
+  "image_url": "https://dl.cdn-anritsu.com/images/products/tm-ms4640b-series/vector-network-analyzers-ms4640b-front.jpg",
+  "credit": "Anritsu (manufacturer product image)",
+  "note": "560x560 front view of VectorStar MS4640B series; file is a CMYK JPEG (convert to RGB if tool complains); series photo, shared by all MS464xB models, copy of same file"
+ },
+ "pymeasure/anritsu-anritsums4644b": {
+  "status": "series",
+  "page": "https://www.anritsu.com/en-us/test-measurement/products/ms4640b-series",
+  "image_url": "https://dl.cdn-anritsu.com/images/products/tm-ms4640b-series/vector-network-analyzers-ms4640b-front.jpg",
+  "credit": "Anritsu (manufacturer product image)",
+  "note": "560x560 front view of VectorStar MS4640B series; file is a CMYK JPEG (convert to RGB if tool complains); series photo, shared by all MS464xB models, copy of same file"
+ },
+ "pymeasure/anritsu-anritsums4645b": {
+  "status": "series",
+  "page": "https://www.anritsu.com/en-us/test-measurement/products/ms4640b-series",
+  "image_url": "https://dl.cdn-anritsu.com/images/products/tm-ms4640b-series/vector-network-analyzers-ms4640b-front.jpg",
+  "credit": "Anritsu (manufacturer product image)",
+  "note": "560x560 front view of VectorStar MS4640B series; file is a CMYK JPEG (convert to RGB if tool complains); series photo, shared by all MS464xB models, copy of same file"
+ },
+ "pymeasure/anritsu-anritsums4647b": {
+  "status": "series",
+  "page": "https://www.anritsu.com/en-us/test-measurement/products/ms4640b-series",
+  "image_url": "https://dl.cdn-anritsu.com/images/products/tm-ms4640b-series/vector-network-analyzers-ms4640b-front.jpg",
+  "credit": "Anritsu (manufacturer product image)",
+  "note": "560x560 front view of VectorStar MS4640B series; file is a CMYK JPEG (convert to RGB if tool complains); series photo, shared by all MS464xB models, copy of same file"
+ },
+ "pymeasure/anritsu-anritsums464xb": {
+  "status": "found",
+  "page": "https://www.anritsu.com/en-us/test-measurement/products/ms4640b-series",
+  "image_url": "https://dl.cdn-anritsu.com/images/products/tm-ms4640b-series/vector-network-analyzers-ms4640b-front.jpg",
+  "credit": "Anritsu (manufacturer product image)",
+  "note": "560x560 front view of VectorStar MS4640B series; file is a CMYK JPEG (convert to RGB if tool complains)"
+ },
+ "pymeasure/anritsu-anritsums9710c": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "High-resolution exact-model source. The attached cable and stickers remain visible on the front panel.",
+  "page": "https://wyomingelectronics.com/shop/repair-of-anritsu-ms9710a-optical-spectrum-analyzer/?srsltid=AfmBOoqGiQaBtOqTFtquSN5YI9yRPJ75T06LEApmGAPL--bCXpLj34ZS",
+  "image_url": "https://wyomingelectronicsinc.s3.us-east-2.amazonaws.com/uploads/2022/06/IMG_4816.jpg"
+ },
+ "pymeasure/anritsu-anritsums9740a": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/anritsu-ms9740a",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0001458_anritsu-ms9740a.jpg",
+  "credit": "TRS-RenTelco product photo",
+  "note": "600x600, white background, slightly soft. Anritsu official image (420x310) at https://dl.cdn-anritsu.com/images/products/tm-ms9740a/ms9740a-opticalspectrumanalyzer.png is smaller"
+ },
+ "pymeasure/attocube-anc300controller": {
+  "status": "found",
+  "page": "https://www.attocube.com/en/products/nanopositioners/motion-controllers-overview/anc300",
+  "image_url": "https://www.attocube.com/application/files/6615/5246/5725/ANC300.jpg",
+  "credit": "attocube systems AG (manufacturer)",
+  "note": "840x550 front view, white bg"
+ },
+ "pymeasure/bkprecision-bkprecision9130b": {
+  "status": "found",
+  "page": "https://www.bkprecision.com/products/power-supplies/9130B",
+  "image_url": "https://bkpmedia.s3.us-west-1.amazonaws.com/photos/9130B_front_lrg.jpg",
+  "credit": "B&K Precision (manufacturer)",
+  "note": "1000px front view, white background"
+ },
+ "pymeasure/danfysik-danfysik8500": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1692639539/Instruments/Power%20Supplies/SYSTEM-8500-Model-854/file.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): SYSTEM 8500-Model 854",
+  "note": "Airtable device 'SYSTEM 8500-Model 854' (PyMeasure)"
+ },
+ "pymeasure/deltaelektronika-sm7045d": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782486/Instruments/Power%20Supplies/SM-70-45D/SM-70-45D.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): SM 70-45D",
+  "note": "Airtable device 'SM 70-45D' (PyMeasure)"
+ },
+ "pymeasure/edwards-nxds": {
+  "status": "found",
+  "page": "https://www.johnmorrisgroup.com/nxds10i-scroll-pump-2",
+  "image_url": "https://labfriendcoredataprod.blob.core.windows.net/johnmorriscore-data-prod/images/thumbs/1713978_nxds10i-scroll-pump_1865986_550.jpeg",
+  "credit": "John Morris Scientific (reseller product photo; page labels it representative)",
+  "note": "Edwards nXDS10i dry scroll pump, 550x550"
+ },
+ "pymeasure/fluke-fluke7341": {
+  "status": "found",
+  "note": "Fluke series page for the 6331/7341/7381 baths"
+ },
+ "pymeasure/formfactor-velox": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. Velox is probe station control software. Original schematic illustration.",
+  "page": "https://www.formfactor.com/product/probe-systems/software/velox/"
+ },
+ "pymeasure/fwbell-fwbell5080": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Exact-model listing. Meter isolated from the larger photograph of the carrying case.",
+  "page": "https://www.ebay.com/itm/366808684500",
+  "image_url": "https://i.ebayimg.com/images/g/HLgAAeSw2rBq98oz/s-l1600.webp"
+ },
+ "pymeasure/hcp-tc038": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "TC-038 controller only.",
+  "page": "https://bmisurplus.com/products/hc-photonics-corp-tc-038-temperature-controller/",
+  "image_url": "https://d2pxk6qc9d6msd.cloudfront.net/20260401_084014-800x637.jpg"
+ },
+ "pymeasure/hcp-tc038d": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "TC-038D controller only. The separately pictured oven was excluded.",
+  "page": "https://www.hcphotonics.com/accessories",
+  "image_url": "https://custom-images.strikinglycdn.com/res/hrscywv4p/image/upload/c_limit%2Cfl_lossy%2Ch_9000%2Cw_1200%2Cf_auto%2Cq_auto/875810/TC038D_Photo-png_seukiw.png"
+ },
+ "pymeasure/heidenhain-nd287": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact ND 287.",
+  "page": "https://www.manualslib.com/manual/382942/Heidenhain-Nd-287-8-2010.html",
+  "image_url": "https://static-data2.manualslib.com/product-images/8c8/382942/heidenhain-nd-287-8-2010-controller.jpg"
+ },
+ "pymeasure/hp-hp11713a": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_11713A.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Agilent-badged 11713A (same model as HP 11713A)"
+ },
+ "pymeasure/hp-hp33120a": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "HP-branded 33120A.",
+  "page": "https://www.rescienceinc.com/product-page/hp-33120a-15mhz-function-arbitrary-waveform-generator-1",
+  "image_url": "https://static.wixstatic.com/media/04e67a_035064d210e744e68b6aed9bcc638a41~mv2.jpg/v1/fill/w_1920%2Ch_1280%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/04e67a_035064d210e744e68b6aed9bcc638a41~mv2.jpg"
+ },
+ "pymeasure/hp-hp3437a": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782622/Instruments/Multimeters/HP-3437A/HP-3437A.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): HP 3437A",
+  "note": "Airtable device 'HP 3437A' (PyMeasure)"
+ },
+ "pymeasure/hp-hp34401a": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "HP-branded 34401A.",
+  "page": "https://www.tiiips.com/m/tiiips/home?action=listReviews&oID=20035&reviewID=1954",
+  "image_url": "https://www.tiiips.com/modules/ssbprogetti/tiiips/data/2161.jpg"
+ },
+ "pymeasure/hp-hp3478a": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782526/Instruments/Multimeters/Keysight-3478A/Keysight-3478A.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 3478A",
+  "note": "Airtable device 'Keysight 3478A' (PyMeasure)"
+ },
+ "pymeasure/hp-hp437b": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_437B.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "HP-badged 437B, 569x354"
+ },
+ "pymeasure/hp-hp6632a": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "High-resolution angled photo, HP 6632A.",
+  "page": "https://www.ntc-tech.com/products/agilent-hp-keysight-6632a-system-dc-power-supply-100w-20v-5a",
+  "image_url": "https://www.ntc-tech.com/cdn/shop/products/LEzrzUsOXuCK2VCE8TfNBAk2MFJow-96uiNPx_zhGwM3Aa-XIWcQrOnHALud7afrMiIRkNI_euS2qZ0x3NmkhfFARAwG5Jb-_s4470.jpg?v=1709917294"
+ },
+ "pymeasure/hp-hp6633a": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Full front-panel photo, HP 6633A.",
+  "page": "https://accusrc.com/product-Agilent-HP-6633A-5484",
+  "image_url": "https://accusrc.com/uploads/images/prod_6633A%20Front.jpg"
+ },
+ "pymeasure/hp-hp6634a": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/Power-Supplies/DC-Power-Supplies,-Low-Voltage-(less-than-60V),-Low-Current-(less-than-60A)/Keysight-..-Agilent/6634A/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_6634A.jpg",
+  "credit": "Axiom Test Equipment product image",
+  "note": "793x376, three-quarter view; small barcode sticker on panel. Page URL inferred from image path pattern, image itself verified"
+ },
+ "pymeasure/hp-hp8116a": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782497/Instruments/Function%20Generators/Keysight-8116A/Keysight-8116A.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 8116A",
+  "note": "Airtable device 'Keysight 8116A' (PyMeasure)"
+ },
+ "pymeasure/hp-hp8560a": {
+  "status": "series",
+  "page": "https://www.sglabs.it/en/product.php?id=478",
+  "image_url": "https://www.sglabs.it/public/SgLabs_m_HP_8561B_1.JPG",
+  "credit": "SG Labs (reseller photo)",
+  "note": "Photo shows HP 8561B (8560 family shares chassis/front panel); copy of hp-hp8561b file"
+ },
+ "pymeasure/hp-hp8561b": {
+  "status": "found",
+  "page": "https://www.sglabs.it/en/product.php?id=478",
+  "image_url": "https://www.sglabs.it/public/SgLabs_m_HP_8561B_1.JPG",
+  "credit": "SG Labs (reseller photo)",
+  "note": "550x315 reseller photo of HP 8561B, no overlay"
+ },
+ "pymeasure/hp-hp8657b": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782753/Instruments/RF%20Signal%20Generator/Keysight-8657B/Keysight-8657B.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 8657B",
+  "note": "Airtable device 'Keysight 8657B' (PyMeasure)"
+ },
+ "pymeasure/hp-hp8753e": {
+  "status": "found",
+  "page": "https://www.testequipmentdepot.com/keysight-agilent-hp-8753e-network-analyzer-30-khz-to-3-ghz-refurbished.html",
+  "image_url": "https://www.testequipmentdepot.com/media/catalog/product/8/7/8753e_u_6739.jpg",
+  "credit": "TestEquipmentDepot catalog photo (Agilent stock image)",
+  "note": "500x500, low-res/soft, white background; panel is Agilent-branded 8753E"
+ },
+ "pymeasure/ilxlightwave-ldp3811": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact LDP-3811.",
+  "page": "https://www.artisantg.com/TestMeasurement/49541-1/Newport-ILX-Lightwave-LDP-3811-Precision-Pulsed-Current-Source",
+  "image_url": "https://www.artisantg.com/itemimages/ILX_LDP3811_View1.JPG"
+ },
+ "pymeasure/inficon-sqm160": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact SQM-160.",
+  "page": "https://www.nextdayautomation.com/products/new-open-box-inficon-sqm160-s-2-r-thin-film-deposition-monitor-2-inputs-rs-232-120-240vac",
+  "image_url": "https://www.nextdayautomation.com/cdn/shop/files/SB157266-01jpg.jpg?v=1743436887"
+ },
+ "pymeasure/ipgphotonics-yar": {
+  "status": "series",
+  "page": "https://www.ipgphotonics.com/en/products/lasers/cw-fiber-amplifiers/cw-fiber-amplifiers/yar-yam-lp-sf",
+  "image_url": "https://cdn.ipgphotonics.com/77b6261c-96d3-4ee4-8ce1-b0d80150ddb7/YAR-LP-SF_Product_Card_cms_crd_2x.png",
+  "credit": "IPG Photonics (manufacturer product card)",
+  "note": "Shows a YAR 10X-1064-LP-SF rack amplifier (YAR LP SF); 850x850 transparent PNG"
+ },
+ "pymeasure/keithley-keithley2000": {
+  "status": "found",
+  "page": "https://transcat.com/keithley-2000-6-half-digit-dmm-13-built-in-measurements-used",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2000.jpg",
+  "credit": "Transcat product photo",
+  "note": "700x700 front view, white background"
+ },
+ "pymeasure/keithley-keithley2182": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2182a-e-two-channel-nanovoltmeter-at-220v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2182A-1000x1000.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Photo shows Keithley 2182A (successor, same chassis)"
+ },
+ "pymeasure/keithley-keithley2200": {
+  "status": "series",
+  "page": "https://www.rapidonline.com/keithley-2200-32-3-power-supply-32-volts-3-amps-dc-programmable-59-2796",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/59/27/s59-2796p01wl.jpg",
+  "credit": "Keithley/Tektronix product image via Rapid Electronics",
+  "note": "Photo's panel reads 2200-20; same Series 2200 single-channel chassis. 600x600"
+ },
+ "pymeasure/keithley-keithley2260b": {
+  "status": "series",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "2260B family photo. The mask keeps the vent area opaque.",
+  "page": "https://www.newark.com/keithley/2260b-30-108/power-supply-1-ch-30v-108a-prog/dp/56Y0339",
+  "image_url": "https://www.newark.com/productimages/large/en_US/56Y0336-40.jpg"
+ },
+ "pymeasure/keithley-keithley2281s": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2281s-20-6-dc-supply-and-battery-simulator",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2281S-1000x1000.jpg",
+  "credit": "Transcat product photo",
+  "note": "2281S-20-6 shown"
+ },
+ "pymeasure/keithley-keithley2306": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2306-dual-channel-battery-charger-simulator",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2306-1000x1000.jpg",
+  "credit": "Transcat product photo"
+ },
+ "pymeasure/keithley-keithley2400": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2400-digital-sourcemeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2400-front-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "700x700"
+ },
+ "pymeasure/keithley-keithley2400legacy": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2400-digital-sourcemeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2400-front-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of keithley-keithley2400 (same device)"
+ },
+ "pymeasure/keithley-keithley2450": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2450-interactive-digital-sourcemeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2450-1-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated"
+ },
+ "pymeasure/keithley-keithley2510": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2510-at-autotuning-tec-sourcemeter-instrument",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2510-AT-1000x1000.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Photo shows 2510-AT (identical chassis; display text says AUTOTUNE)"
+ },
+ "pymeasure/keithley-keithley2600": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Photo shows 2602B of the 2600 series"
+ },
+ "pymeasure/keithley-keithley2700": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2701-used-for-sale-digital-multimeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2701-1000x1000.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Photo shows Keithley 2701 (same chassis as 2700, Ethernet variant)"
+ },
+ "pymeasure/keithley-keithley2750": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2750-digital-multimeter-data-acquisition",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2750-1000x1000.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of keithley2750 (same device)"
+ },
+ "pymeasure/keithley-keithley4200": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Photo of the full 4200A-SCS unit, with its actual display.",
+  "page": "https://wyomingelectronics.com/shop/keithley-4200a-scs-parameter-analyzer/",
+  "image_url": "https://wyomingelectronicsinc.s3.us-east-2.amazonaws.com/uploads/2023/12/E307A2CD-548F-4E36-AE76-453162222B48-PhotoRoom.png-PhotoRoom.png"
+ },
+ "pymeasure/keithley-keithley6221": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-6221-ac-and-dc-current-source",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-6221-800x800.jpg",
+  "credit": "Transcat product photo"
+ },
+ "pymeasure/keithley-keithley6517b": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-6517b-electrometer-hi-resistance-meter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-6517b-1000x1000.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated"
+ },
+ "pymeasure/keithley-keithleydaq6510": {
+  "status": "found",
+  "page": "https://www.transcat.com/teithley-daq6510-data-acquisition-multimeter-system",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-DAQ6510-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Photo includes two plug-in switch cards (7700/7703) stacked above the unit; may need cropping"
+ },
+ "pymeasure/keithley-keithleydmm6500": {
+  "status": "found",
+  "page": "https://www.transcat.com/teithley-dmm6500-6-5-digit-digital-multimeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-dmm6500-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated"
+ },
+ "pymeasure/kepco-kepcobop3612": {
+  "status": "found",
+  "page": "https://www.transcat.com/rent-kepco-bop36-12m-bi-polar-power-supply",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/KEPCO-BOP36-12M.jpg",
+  "credit": "Transcat product photo",
+  "note": "BOP36-12M shown; 700px, used unit with analog meters"
+ },
+ "pymeasure/keysight-keysight33250a": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/Signal-Generators/ARB,-Data,-Function,-Pattern-and-Pulse/Keysight-..-Agilent/33250A/Function-..-Arbitrary-Waveform-Generator,-80-MHz/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_33250A.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Unit has Agilent badge; same 33250A"
+ },
+ "pymeasure/keysight-keysight81160a": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/Signal-Generators/ARB,-Data,-Function,-Pattern-and-Pulse/Keysight-..-Agilent/81160A/Pulse-Function-Arbitrary-Noise-Generator,-330-MHz-pulse,-500-MHz-sine/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_81160A.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image"
+ },
+ "pymeasure/keysight-keysightdsox1102g": {
+  "status": "found",
+  "page": "https://uk.farnell.com/keysight-technologies/dsox1102g/digital-storage-osc-70mhz-2-ch/dp/2690193",
+  "image_url": "https://uk.farnell.com/productimages/large/en_GB/2690193-40.jpg",
+  "credit": "Farnell (Keysight studio shot)",
+  "note": "~2000px front view, clean studio shot"
+ },
+ "pymeasure/keysight-keysighte36312a": {
+  "status": "found",
+  "page": "https://electrorent.com/asia_en/products/power-supplies--electronic-loads/dc-power-supplies-<50v/keysight-technologies/e36312a/01t1O000004TnGxQAK",
+  "image_url": "https://assets-us-01.kc-usercontent.com/ecb176a6-5a2e-0000-8943-84491e5fc8d1/b9de42ee-98c9-4410-9f87-ad24ce76c922/KEYSI-E36312A-01.jpg",
+  "credit": "Electro Rent / Keysight studio image"
+ },
+ "pymeasure/keysight-keysighte3631a": {
+  "status": "found",
+  "page": "https://www.electrorent.com/asia_en/products/power-supplies--electronic-loads/dc-power-supplies-<50v/keysight-technologies/e36312a/01t1O000004TnGxQAK",
+  "image_url": "https://assets-us-01.kc-usercontent.com/ecb176a6-5a2e-0000-8943-84491e5fc8d1/7ebaedac-436c-462f-be03-70d28499521e/KT-E3631A.PNG",
+  "credit": "Electro Rent / Keysight image"
+ },
+ "pymeasure/keysight-keysightn5767a": {
+  "status": "series",
+  "page": "https://electrorent.com/asia_en/products/power-supplies--electronic-loads/dc-power-supplies-<50v/keysight-technologies/e36312a/01t1O000004TnGxQAK",
+  "image_url": "https://assets-us-01.kc-usercontent.com/ecb176a6-5a2e-0000-8943-84491e5fc8d1/0069d016-b5f2-4390-a0e2-158c237c1dca/KEYSI-N5766A-01.jpg",
+  "credit": "Electro Rent / Keysight studio image",
+  "note": "Photo shows Keysight N5766A (40V/38A), same N5700 1U chassis; label differs"
+ },
+ "pymeasure/keysight-keysightn7776c": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782473/Instruments/Lasers/Keysight-N7776C/Keysight-N7776C.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight N7776C",
+  "note": "Airtable device 'Keysight N7776C' (PyMeasure)"
+ },
+ "pymeasure/keysight-keysightpna": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Manufacturer PNA family image.",
+  "page": "https://www.keysight.com/in/en/products/network-analyzers/pna-network-analyzers/pna-l-network-analyzers.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/prd/scopes-analyzers-meters/networkanalyzer/pna/pna-l/N5232B-416-15_1600x900.png"
+ },
+ "pymeasure/kuhneelectronic-kusg245-250a": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact KU SG 2.45–250 A photo and silhouette extracted from the manufacturer brochure, PDF page 9.",
+  "page": "https://shop.kuhne-electronic.de/userdata/files/Folder%20Kuhne%20English.pdf#page=9",
+  "image_url": "https://shop.kuhne-electronic.de/userdata/files/Folder%20Kuhne%20English.pdf#page=9"
+ },
+ "pymeasure/lakeshore-lakeshore211": {
+  "status": "found",
+  "note": "Lake Shore"
+ },
+ "pymeasure/lakeshore-lakeshore224": {
+  "status": "found",
+  "note": "Lake Shore"
+ },
+ "pymeasure/lakeshore-lakeshore331": {
+  "status": "found",
+  "note": "Lake Shore"
+ },
+ "pymeasure/lakeshore-lakeshore3xx": {
+  "status": "series",
+  "note": "photo shows the Model 336"
+ },
+ "pymeasure/lakeshore-lakeshore421": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Clean full front view with feet. Source is a manual thumbnail and the alternate angle is rear-facing.",
+  "page": "https://www.manualslib.com/manual/1580642/Lake-Shore-Model-421.html",
+  "image_url": "https://static-data2.manualslib.com/product-images/436/1580642/lake-shore-model-421.jpg"
+ },
+ "pymeasure/lakeshore-lakeshore425": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Angled view with full enclosure and feet.",
+  "page": "https://www.manualslib.com/manual/1270002/Lakeshore-425.html",
+  "image_url": "https://static-data2.manualslib.com/product-images/354/1270002/lakeshore-425.jpg"
+ },
+ "pymeasure/lecroy-lecroyt3dso1204": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact T3DSO1204.",
+  "page": "https://www.tequipment.net/Teledyne-Test-Tools/T3DSO1204/Digital-Oscilloscopes/",
+  "image_url": "https://res.cloudinary.com/iwh/image/upload/q_auto%2Cg_center/assets/1/26/T3DSO1204.jpg"
+ },
+ "pymeasure/mksinst-mks937b": {
+  "status": "found",
+  "page": "https://www.mks.com/p/937B",
+  "image_url": "https://api.p1.mks.com/medias/sys_master/DefaultCelumAssetsFolder/h93/h7e/9897342435358/937B-Digital-Combination-Vacuum-Gauge-Controller_400w/937B-Digital-Combination-Vacuum-Gauge-Controller-400w.jpg",
+  "credit": "MKS Instruments (manufacturer)",
+  "note": "400x300 only (largest available on page)"
+ },
+ "pymeasure/mksinst-mks974b": {
+  "status": "found",
+  "page": "https://www.mks.com/p/974B-21030",
+  "image_url": "https://api.p1.mks.com/medias/sys_master/DefaultCelumAssetsFolder/h14/h0a/10071400513566/970_800w/970-800w.jpg",
+  "credit": "MKS Instruments (manufacturer)",
+  "note": "974B QuadMag transducer (PN 972-21030 label), 800x600"
+ },
+ "pymeasure/newport-esp300": {
+  "status": "series",
+  "page": "https://www.newport.com/p/ESP301-3N",
+  "image_url": "https://api.p1.mks.com/medias/sys_master/DefaultCelumAssetsFolder/h42/hd9/9901332561950/MC-ESP301_06_Position_800w/MC-ESP301-06-Position-800w.jpg",
+  "credit": "Newport / MKS Instruments (manufacturer)",
+  "note": "Photo shows ESP301 (direct successor, same-style chassis), 800x600"
+ },
+ "pymeasure/novanta-fpu60": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Laser Quantum FPU60 power supply isolated from the companion laser head. Coiled lead visible beneath the supply.",
+  "page": "https://www.ntc-tech.com/products/laser-quantum-532nm-finesse-pure-16w-lr-laser-w-fpu60-power-supply-as-is",
+  "image_url": "https://www.ntc-tech.com/cdn/shop/products/ru9JSEmukvzXbxrUlWTNXwONRE_FKZIqseF9w1dukvVsnVty9erj8cVYR742G_MA9vHL9SAR4k3c17KWje7Bw-pYrhOFkKwD_s4470_a4644096-5ad3-4e7a-8ffb-c3d6fd922798.jpg?v=1694905510&width=1445"
+ },
+ "pymeasure/oxfordinstruments-ips120-10": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782768/Instruments/Power%20Supplies/IPS-120-10/IPS-120-10.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): IPS 120",
+  "note": "Airtable device 'IPS 120' (QCodes Community)"
+ },
+ "pymeasure/oxfordinstruments-itc503": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782452/Instruments/Temperature%20Controllers/ITC-503/ITC-503.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): ITC 503",
+  "note": "Airtable device 'ITC 503' (InstrumentKit)"
+ },
+ "pymeasure/oxfordinstruments-mercuryitc": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. MercuryiTC photo from Quantum Design Oxford.",
+  "page": "https://qd-oxford.com/products/mercuryiTC.html",
+  "image_url": "https://qd-oxford.com/images/products/mercuryiTC_400x400.jpg"
+ },
+ "pymeasure/oxfordinstruments-ps120-10": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782768/Instruments/Power%20Supplies/IPS-120-10/IPS-120-10.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): IPS 120  10",
+  "note": "Airtable device 'IPS 120  10' (PyMeasure)"
+ },
+ "pymeasure/parker-parkergv6": {
+  "status": "none",
+  "note": "Only image found shows 3 units (hyspeco); Parker/Artisan photos blocked or watermarked"
+ },
+ "pymeasure/pendulum-cnt91": {
+  "status": "found",
+  "page": "https://apctech.com/cnt-91.html",
+  "image_url": "https://apctech.com/media/catalog/product/f/5/f505c6e4aca2e94eb59a03443c3b19753d0829fd_CNT_91_1_1.jpg",
+  "credit": "APC Technology Group product image",
+  "note": "1440x960, white background"
+ },
+ "pymeasure/philips-pm6669": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact Philips-branded PM6669.",
+  "page": "https://www.artisantg.com/TestMeasurement/73707-1/Philips-Fluke-PM-6669-011-High-Resolution-Frequency-Counter",
+  "image_url": "https://www.artisantg.com/itemimages/Philips_Fluke_PM_6669_011_View1_2023913910.jpg"
+ },
+ "pymeasure/proterial-rod4": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. ROD-4A front-panel photograph extracted from the GCE Druva brochure, PDF page 4. The catalog driver covers ROD-4(A). Covered under the Proterial entry as requested.",
+  "page": "https://www.gcegroup.com/files/pdf-downloads/DRUVA/GCE_DruvaPUR_MASS_2019.pdf#page=4",
+  "image_url": "https://www.gcegroup.com/files/pdf-downloads/DRUVA/GCE_DruvaPUR_MASS_2019.pdf#page=4"
+ },
+ "pymeasure/ptw-ptwdiamentor": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. DIAMENTOR M2, representative of the family.",
+  "page": "https://www.ebay.com/itm/186436767936",
+  "image_url": "https://cdn.eazyauction.de/c9/c92e72cd64aac0c52c78dff34b219b0c8556c3961e1b50ac2433a7f436a41e9a851c1c564bdab8572aecd11a03119a0f/img/750x500_58ddcf0b9d0568c09b362ea1da1a4f0428b9d0c6.jpeg"
+ },
+ "pymeasure/ptw-ptwunidos": {
+  "status": "series",
+  "page": "https://www.ptwdosimetry.com/en/products/unidos-tango-and-unidos-romeo",
+  "image_url": "https://www.ptwdosimetry.com/fileadmin/_processed_/d/a/csm_Unidos-Romeo_1920x1080_aa49a63f90.png",
+  "credit": "PTW-Freiburg (manufacturer)",
+  "note": "Photo shows UNIDOS Romeo (sibling of Tango); 550x309"
+ },
+ "pymeasure/racal-racal1992": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Angled view of the Racal-Dana 1992.",
+  "page": "https://www.leasametric.com/en/product/racal-1992/",
+  "image_url": "https://www.leasametric.com/app/uploads/2019/02/1992_0.jpg"
+ },
+ "pymeasure/razorbill-razorbillrp100": {
+  "status": "found",
+  "page": "https://razorbillinstruments.com/rp100/",
+  "image_url": "https://razorbillinstruments.com/wp-content/uploads/2022/11/threequarter_RP100_edited_scaled-2.jpg",
+  "credit": "Razorbill Instruments (manufacturer)",
+  "note": "RP100 three-quarter view, only 400x400"
+ },
+ "pymeasure/redpitaya-redpitayascpi": {
+  "status": "found",
+  "page": "https://commons.wikimedia.org/wiki/File:RedPitaya_STEMLab_FPGA_v1.1_frontview.jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/RedPitaya_STEMLab_FPGA_v1.1_frontview.jpg",
+  "credit": "Geek3 / Wikimedia Commons / CC BY-SA 4.0",
+  "note": "Red Pitaya STEMlab 125-14 board (bare PCB, v1.1), 1280px thumbnail of 4200x3200 original"
+ },
+ "pymeasure/rigol-dg800": {
+  "status": "series",
+  "page": "https://www.rigol.com/intl/products/function-arbitrary-waveform-generator/DG800.html",
+  "image_url": "https://www.rigol.com/dam/jcr:ce7f517b-a00f-4b0e-bb4d-e5bf9ae6ced4/DG800-front.png",
+  "credit": "Rigol (manufacturer)",
+  "note": "Official DG800-front image shows a DG832 (DG800 series); 600x600 transparent PNG"
+ },
+ "pymeasure/rohdeschwarz-fsl": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/rohde-schwarz-fsl3",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0000896_R_S_FSL3.jpg",
+  "credit": "TRS-RenTelco product photo",
+  "note": "1200x1024; photo is the FSL3 (FSL series), panel reads FSL"
+ },
+ "pymeasure/rohdeschwarz-fsw": {
+  "status": "found",
+  "page": "https://www.rohde-schwarz.com/product/fsw",
+  "image_url": "https://assets.rohde-schwarz.com/public/image/products/test-and-measurement/analyzers/signal-and-spectrum-analyzers/benchtop-analyzers/fsw/fsw-signal-and-spectrum-analyzer-front-view-rohde-schwarz_200_1354_1280_720_1.jpg",
+  "credit": "Rohde & Schwarz (manufacturer product image)",
+  "note": "1280x720 front view"
+ },
+ "pymeasure/rohdeschwarz-hmp4040": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Rohde & Schwarz manufacturer image.",
+  "page": "https://www.rohde-schwarz.com/us/products/test-and-measurement/dc-power-supplies/rs-hmp4000-power-supply-series_63493-47360.html",
+  "image_url": "https://cdn.rohde-schwarz.com/image/products/test-and-measurement/power-supplies/dc-power-supplies/hmp4000/hmp4000-power-supply-series-front-view-rohde-schwarz_200_1002_2880_1620_1.jpg"
+ },
+ "pymeasure/rohdeschwarz-sfm": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact SFM, photograph of front and top.",
+  "page": "https://www.soriaudio.com/index.php?document_srl=62308782&mid=m_eqp",
+  "image_url": "https://www.soriaudio.com/files/attach/images/207/782/308/062/1253bab78449b0ce92ba248b8e785745.jpg"
+ },
+ "pymeasure/santec-tsl500series": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. TSL-510 shown as a TSL-500 series representative.",
+  "page": "https://assetrelay.com/shop/tunable-laser-sources/8763-santec-tsl-510-c-band-tunable-laser.html",
+  "image_url": "https://assetrelay.com/shop/92551-superlarge_default/santec-tsl-510-c-band-tunable-laser.jpg"
+ },
+ "pymeasure/santec-tsl550": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact TSL-550.",
+  "page": "https://www.manualslib.com/manual/3097555/Santec-Tsl-550.html",
+  "image_url": "https://static-data2.manualslib.com/product-images/858/3097555/santec-tsl-550.jpg"
+ },
+ "pymeasure/santec-tsl570": {
+  "status": "found",
+  "page": "https://inst.santec.com/products/test-and-measurement/tunablelaser/tsl-570",
+  "image_url": "https://santec-inst.transforms.svdcdn.com/production/product-images/Japan/TSL-570_A.png",
+  "credit": "santec (manufacturer og:image)",
+  "note": "1200x630 transparent PNG, three-quarter view"
+ },
+ "pymeasure/siglenttechnologies-sds1000xhd": {
+  "status": "found",
+  "note": "Batronix; photo shows the SDS1204X HD, same chassis"
+ },
+ "pymeasure/siglenttechnologies-sds1072cml": {
+  "status": "found",
+  "note": "Batronix"
+ },
+ "pymeasure/siglenttechnologies-spd1168x": {
+  "status": "found",
+  "page": "https://www.batronix.com/shop/power-supplies/SPD1168X.html",
+  "image_url": "https://www.batronix.com/images/generated/spd1168x-front-1499x1000-White-min.jpg",
+  "credit": "Batronix / Siglent product image"
+ },
+ "pymeasure/siglenttechnologies-spd1305x": {
+  "status": "series",
+  "page": "https://www.batronix.com/shop/power-supplies/SPD1168X.html",
+  "image_url": "https://www.batronix.com/images/generated/spd1168x-front-1499x1000-White-min.jpg",
+  "credit": "Batronix / Siglent product image",
+  "note": "Copy of SPD1168X photo (identical SPD1000X chassis); the SPD1305X photo had a reseller watermark"
+ },
+ "pymeasure/signalrecovery-dsp7225": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact model 7225.",
+  "page": "https://caeonline.com/buy/electronic-test-equipment/signal-recovery-7225/9092217",
+  "image_url": "https://cdn.caeonline.com/images/signal-recovery_7225_518897.jpg"
+ },
+ "pymeasure/signalrecovery-dsp7265": {
+  "status": "found",
+  "page": "https://www.htds.fr/en/electrochemistry-electrical-testing/processing-signal/lock-in-amplifier/7265-dsp-lock-in-amplifier/",
+  "image_url": "https://www.htds.fr/wp-content/uploads/2019/04/AMPLIFICATEUR-À-DÉTECTION-SYNCHRONE-7265.jpg",
+  "credit": "Signal Recovery product photo via HTDS distributor",
+  "note": "~450x450, white background; modest resolution, device small in frame"
+ },
+ "pymeasure/spellmanhv-spellmanxrv": {
+  "status": "found",
+  "page": "https://www.spellmanhv.com/en/Products/XRV",
+  "image_url": "https://shvsitecoreprod.s3.amazonaws.com/images/default-source/default-album/xrvc9a354559f484508b271a1b0f2bd0c3d.png?sfvrsn=f7eb1160_23",
+  "credit": "Spellman HV Electronics",
+  "note": "500x500, rear/3-4 view"
+ },
+ "pymeasure/srs-ldc500series": {
+  "status": "series",
+  "page": "https://www.thinksrs.com/products/ldc501.html",
+  "image_url": "https://www.thinksrs.com/images/instr/ldc501/LDC501_FPlg.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Photo shows LDC501 (same chassis family as LDC502/503/500 series)"
+ },
+ "pymeasure/srs-sg380": {
+  "status": "series",
+  "page": "https://www.thinksrs.com/products/sg380.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sg380/SG380%20FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Photo shows SG386 front panel (SG380 family, same chassis); 4637x2828"
+ },
+ "pymeasure/srs-sr510": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr510.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr510530/SR510_FPlg.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "3803x903 front view"
+ },
+ "pymeasure/srs-sr570": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr570.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr570/SR570_FPlg.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "3348x1716 front view"
+ },
+ "pymeasure/srs-sr830": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr830.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr810830/SR830_FPlg.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "4064x1586 front view"
+ },
+ "pymeasure/srs-sr860": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr860.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr860/SR860_FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "4340x1679 front view"
+ },
+ "pymeasure/tdk-tdk-gen40-38": {
+  "status": "series",
+  "note": "GEN40-38 is a Genesys-series model: the Genesys photo from the instro TDKLambdaGenesys driver page (docs/psu/TDKLambdaGenesys.png)"
+ },
+ "pymeasure/tdk-tdk-gen80-65": {
+  "status": "series",
+  "note": "GEN80-65 is a Genesys-series model: the Genesys photo from the instro TDKLambdaGenesys driver page (docs/psu/TDKLambdaGenesys.png)"
+ },
+ "pymeasure/tektronix-afg3152c": {
+  "status": "series",
+  "page": "https://www.transcat.ca/brand/tektronix-test-equipment/tektronix-used/tektronix-afg3152c-used-arbitrary-function-generator",
+  "image_url": "https://www.transcat.ca/media/catalog/product/t/e/tektronix-afg3252c-1000x1000.jpg",
+  "credit": "Transcat product image",
+  "note": "Photo shows AFG3252C (same AFG3000C chassis)"
+ },
+ "pymeasure/tektronix-tds2000": {
+  "status": "series",
+  "note": "Octopart; photo shows a TDS2024C"
+ },
+ "pymeasure/teledyne-teledynemaui": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "technical illustration. MAUI is oscilloscope software. Original schematic illustration.",
+  "page": "https://www.teledynelecroy.com/newwave/maui/"
+ },
+ "pymeasure/teledyne-teledyneoscilloscope": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. WaveRunner 9404M selected as a representative model.",
+  "page": "https://wyomingelectronics.com/shop/teledyne-lecroy-waverunner-9404m-4-ghz-40-gs-s-4-channel-oscilloscope/?srsltid=AfmBOoqxuLjjDb9MtHvYlp3rCRJCZ5jwWt-agdkV8SxX_X8lJaB56Fx8",
+  "image_url": "https://wyomingelectronicsinc.s3.us-east-2.amazonaws.com/uploads/2024/03/0EF5BC73-0454-4605-85C9-9EB75B4B15B1-Photoroom.png-Photoroom.png"
+ },
+ "pymeasure/teledyne-teledynet3afg": {
+  "status": "series",
+  "page": "https://uk.farnell.com/teledyne-lecroy/t3afg80/arbitrary-function-generator-2ch/dp/4656172",
+  "image_url": "https://uk.farnell.com/productimages/large/en_GB/4656164-40.jpg",
+  "credit": "Farnell product image (Teledyne Test Tools)",
+  "note": "Photo shows T3AFG120 (series member); 2000px"
+ },
+ "pymeasure/temptronic-ats525": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782438/Instruments/Temperature%20Controllers/ATS-525/ATS-525.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): ATS 525",
+  "note": "Airtable device 'ATS 525' (PyMeasure)"
+ },
+ "pymeasure/temptronic-ats545": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782427/Instruments/Temperature%20Controllers/ATS-545/ATS-545.webp",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): ATS 545",
+  "note": "Airtable device 'ATS 545' (PyMeasure)"
+ },
+ "pymeasure/temptronic-atsbase": {
+  "status": "series",
+  "page": "https://www.axiomtest.com/Manufacturers/InTest-_-Temptronic/",
+  "image_url": "https://www.axiomtest.com/images/models/Intest-Temptronic-ATS-545.jpg",
+  "credit": "Axiom Test Equipment (reseller photo)",
+  "note": "ATSBase is base class for ATS instruments; photo is a Temptronic ThermoStream (ATS 700 series head), 800x800"
+ },
+ "pymeasure/temptronic-eco560": {
+  "status": "found",
+  "note": "Melcom, an inTEST distributor; ECO-560/660 series"
+ },
+ "pymeasure/texio-texiopsw360l30": {
+  "status": "found",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. Exact PSW-360L30.",
+  "page": "https://qtetech.com/en/texio-technology-psw-360l30-stabilized-dc-power-supply-wide-range-0-30vv0-36av360w-pr58785",
+  "image_url": "https://qtetech.com/uploads/products/58785/texio-technology-psw-360l30-stabilized-dc-power-supply-wide-range-0-30vv0-36av360w-pr58785.jpg"
+ },
+ "pymeasure/thermotron-thermotron3800": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782623/Instruments/Temperature%20Controllers/Thermotron-3800/Thermotron-3800.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Thermotron 3800",
+  "note": "Airtable device 'Thermotron 3800' (PyMeasure)"
+ },
+ "pymeasure/thorlabs-thorlabsmbxseries": {
+  "status": "series",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "product photograph. MBX2 shown as a series representative.",
+  "page": "https://www.thorlabs.com/automatic-bias-controllers-for-lithium-niobate-linbo3-modulators",
+  "image_url": "https://thin01mstroc282prod.dxcloud.episerver.net/globalassets/vis-nav-boxes/shared-vn-images/10477_modulatorbiascontroller2_vn.webp?v=1117035735"
+ },
+ "pymeasure/thorlabs-thorlabspm100usb": {
+  "status": "none",
+  "page": "https://www.thorlabs.com/thorproduct.cfm?partnumber=PM100USB",
+  "note": "Thorlabs page is JS-rendered, no image found; no Commons/distributor photo located"
+ },
+ "pymeasure/thorlabs-thorlabspro8000": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782612/Instruments/Laser%20Diode%20Controllers/PRO8000/PRO8000.jpg",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): PRO8000",
+  "note": "Airtable device 'PRO8000' (PyMeasure)"
+ },
+ "pymeasure/thyracont-smartlinev1": {
+  "status": "series",
+  "page": "https://thyracont-vacuum.com/en/products/vsp/",
+  "image_url": "https://thyracont-vacuum.com/wp-content/uploads/2018/08/Thyracont-Smartline-Vakuumtransmitter-VSP63D-3065-68-136.jpg",
+  "credit": "Thyracont Vacuum Instruments (manufacturer)",
+  "note": "Smartline V1/V2 are protocol versions across the Smartline family (same housing); photo shows VSP63D; copy of thyracont-vsp"
+ },
+ "pymeasure/thyracont-smartlinev2": {
+  "status": "series",
+  "page": "https://thyracont-vacuum.com/en/products/vsp/",
+  "image_url": "https://thyracont-vacuum.com/wp-content/uploads/2018/08/Thyracont-Smartline-Vakuumtransmitter-VSP63D-3065-68-136.jpg",
+  "credit": "Thyracont Vacuum Instruments (manufacturer)",
+  "note": "Smartline V1/V2 are protocol versions across the Smartline family (same housing); photo shows VSP63D; copy of thyracont-vsp"
+ },
+ "pymeasure/thyracont-vsh": {
+  "status": "found",
+  "page": "https://thyracont-vacuum.com/en/products/vsh/",
+  "image_url": "https://thyracont-vacuum.com/wp-content/uploads/2018/08/Thyracont-Smartline-Vakuumtransmitter-VSH89D-3100-04-D-E1-85.jpg",
+  "credit": "Thyracont Vacuum Instruments (manufacturer)",
+  "note": "VSH89D, 2048x1536"
+ },
+ "pymeasure/thyracont-vsm": {
+  "status": "found",
+  "page": "https://thyracont-vacuum.com/en/products/vsm/",
+  "image_url": "https://thyracont-vacuum.com/wp-content/uploads/2018/08/Thyracont-Smartline-Vakuumtransmitter-VSM77D-3075-79-D-E-139.jpg",
+  "credit": "Thyracont Vacuum Instruments (manufacturer)",
+  "note": "VSM77D, 2048x1536"
+ },
+ "pymeasure/thyracont-vsp": {
+  "status": "found",
+  "page": "https://thyracont-vacuum.com/en/products/vsp/",
+  "image_url": "https://thyracont-vacuum.com/wp-content/uploads/2018/08/Thyracont-Smartline-Vakuumtransmitter-VSP63D-3065-68-136.jpg",
+  "credit": "Thyracont Vacuum Instruments (manufacturer)",
+  "note": "VSP63D, 2048x1536"
+ },
+ "pymeasure/thyracont-vsr": {
+  "status": "found",
+  "page": "https://thyracont-vacuum.com/en/products/vsr/",
+  "image_url": "https://thyracont-vacuum.com/wp-content/uploads/2021/02/VSR-vakuumtransmitter-hochkant-2.png",
+  "credit": "Thyracont Vacuum Instruments (manufacturer)",
+  "note": "VSR53MV, 1050x788"
+ },
+ "pymeasure/toptica-ibeamsmart": {
+  "status": "found",
+  "page": "https://www.toptica.com/products/single-mode-diode-laser/ibeam-smart",
+  "image_url": "https://www.toptica.com/lasers/single-mode-lasers/iBeam%20smart/product_TOPTICA_ibeam-smart_main.webp",
+  "credit": "TOPTICA Photonics (manufacturer og:image)",
+  "note": "Large transparent webp, three-quarter view"
+ },
+ "pymeasure/velleman-vellemank8090": {
+  "status": "found",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Velleman manufacturer photo of the assembled relay card.",
+  "page": "https://www.velleman.eu/products/view/8-channel-usb-relay-card-k8090/?id=377966&lang=en",
+  "image_url": "https://cdn.velleman.eu/images/products/25/wsi8090_1.jpg"
+ },
+ "pymeasure/yokogawa-aq6370c": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/eu/solutions/discontinued/aq6370c-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/572/images/AQ6370C_Angle_LG.jpg",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "800x475 three-quarter view"
+ },
+ "pymeasure/yokogawa-aq6370d": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/solutions/discontinued/aq6370d-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/116/files/AQ6370D_Front.png",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "800x600 PNG, front view"
+ },
+ "pymeasure/yokogawa-aq6370e": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/eu/solutions/products/optical-measuring-instruments/optical-spectrum-analyzers/aq6370e-telecom-optical-spectrum-analyzer-600-1700-nm/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/9613/files/AQ6370E_Front_M.png",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "2962x1634 PNG, front view, feet slightly cropped"
+ },
+ "pymeasure/yokogawa-aq6370series": {
+  "status": "series",
+  "page": "https://tmi.yokogawa.com/solutions/discontinued/aq6370d-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/116/files/AQ6370D_Front.png",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "Copy of AQ6370D photo (same file as yokogawa-aq6370d)"
+ },
+ "pymeasure/yokogawa-aq6373": {
+  "status": "series",
+  "page": "https://tmi.yokogawa.com/eu/solutions/discontinued/aq6373b-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/287/files/AQ6373B_Front.png",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "Photo shows AQ6373B (identical chassis); copy of yokogawa-aq6373b file"
+ },
+ "pymeasure/yokogawa-aq6373b": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/eu/solutions/discontinued/aq6373b-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/287/files/AQ6373B_Front.png",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "800x600 PNG, front view"
+ },
+ "pymeasure/yokogawa-aq6375": {
+  "status": "series",
+  "page": "https://tmi.yokogawa.com/eu/solutions/discontinued/aq6375b-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/288/images/AQ6370B_Front.jpg",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "Photo shows AQ6375B (same chassis); copy of yokogawa-aq6375b file"
+ },
+ "pymeasure/yokogawa-aq6375b": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/eu/solutions/discontinued/aq6375b-optical-spectrum-analyzer/",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/288/images/AQ6370B_Front.jpg",
+  "credit": "Yokogawa Test&Measurement (manufacturer product image)",
+  "note": "800x600 JPG; filename says AQ6370B but screen/label reads AQ6375B"
+ },
+ "pymeasure/yokogawa-yokogawa7651": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/solutions/discontinued/7651-programmable-dc-source/",
+  "image_url": "https://cdn.tmi.yokogawa.com/7651_lg.jpg",
+  "credit": "Yokogawa",
+  "note": "800x502"
+ },
+ "pymeasure/yokogawa-yokogawags200": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/products/generators-sources/source-measure-units/gs200",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/282/files/GS200-Front-M.png",
+  "credit": "Yokogawa",
+  "note": "transparent PNG, 1514x698"
+ }
+}
