@@ -442,10 +442,7 @@ impl NodeId {
             ua::Identifier::Numeric(value) => value.into_py_any(py),
             ua::Identifier::String(value) => value.value().into_py_any(py),
             ua::Identifier::Guid(value) => uuid::Uuid::from(value.clone()).into_py_any(py),
-
-            ua::Identifier::ByteString(value) => {
-                Ok(PyBytes::new(py, value.as_ref()).into_any().unbind())
-            }
+            ua::Identifier::ByteString(value) => value.as_ref().into_py_any(py),
         }
     }
 

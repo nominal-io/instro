@@ -5,7 +5,7 @@ use pyo3::IntoPyObjectExt as _;
 use pyo3::exceptions::PyOverflowError;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::PyDelta;
 use pyo3::types::PyList;
 
 use super::wrappers::*;
@@ -124,12 +124,8 @@ pub(super) fn read_sampling_interval(py: Python<'_>, value: &ua::Variant) -> PyR
         return Err(type_mismatch());
     };
 
-    let kwargs = PyDict::new(py);
-    kwargs.set_item("milliseconds", milliseconds)?;
-    let timedelta = py.import("datetime")?.getattr("timedelta")?;
-
-    timedelta
-        .call((), Some(&kwargs))
+    py.get_type::<PyDelta>()
+        .call1((0, 0, 0, *milliseconds))
         .map(Bound::unbind)
         .map_err(|error| {
             if error.is_instance_of::<PyValueError>(py)

@@ -5,6 +5,9 @@ use opcua::types as ua;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+const NANOS_PER_SECOND: i128 = 1_000_000_000;
+const TEN_PICOSECONDS_PER_NANOSECOND: u16 = 100;
+
 /// A nonnegative duration with nanosecond precision.
 ///
 /// Construct a duration from seconds and an additional nanosecond count.
@@ -140,7 +143,8 @@ impl DateTime {
     /// Return integer nanoseconds since 1970-01-01 UTC.
     pub fn unix_timestamp_nanos(&self) -> i128 {
         let value = self.0.as_chrono();
-        i128::from(value.timestamp()) * 1_000_000_000 + i128::from(value.timestamp_subsec_nanos())
+        i128::from(value.timestamp()) * NANOS_PER_SECOND
+            + i128::from(value.timestamp_subsec_nanos())
     }
 
     fn __repr__(&self) -> String {
@@ -150,7 +154,8 @@ impl DateTime {
 
 pub fn unix_timestamp(value: Option<ua::DateTime>, fraction: Option<u16>) -> Option<i128> {
     value.map(|value| {
-        DateTime(value).unix_timestamp_nanos() + i128::from(fraction.unwrap_or(0) / 100)
+        DateTime(value).unix_timestamp_nanos()
+            + i128::from(fraction.unwrap_or(0) / TEN_PICOSECONDS_PER_NANOSECOND)
     })
 }
 
