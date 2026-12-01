@@ -22,10 +22,8 @@ Save the configuration as `line_1.json`, then open the device to read the setpoi
 from instro.unstable.opcua import OpcUaDevice
 
 with OpcUaDevice("line_1", "line_1.json") as device:
-    setpoint = device.client.get_node("/Objects/2:Setpoint")
-    sample = setpoint.value
-    if sample.status.is_good:
-        print(sample.value)
+    measurement = device.read("/Objects/2:Setpoint")
+    print(measurement.channel_data)
 ```
 
 By default, construction validates the configuration without connecting. Opening the device
@@ -33,9 +31,8 @@ connects and resolves browse paths from RootFolder in configuration order.
 The client splits translation requests as needed to fit its decoded array limit.
 The names in `nodes` identify config entries. Use the browse path on `device.client`
 to get a node handle. The `client` property is available while the device is open.
-Use it for browsing, reading, and subscriptions, and use native node handles for
-writes. If path resolution fails, opening the device disconnects the client and
-reports the error.
+Use it to browse, read raw samples, or manage subscriptions directly. If path
+resolution fails, opening the device disconnects the client and reports the error.
 
 The `nodes` field accepts string paths. A path such as `/Objects/12:Setpoint`
 can pass validation with `12:Setpoint` interpreted as a name in namespace 0.
@@ -43,9 +40,16 @@ For namespace indexes of 10 or higher, omit that entry from `nodes` and
 pass a [structured path](/library/protocols/opcua.md#construct-paths-with-multi-digit-namespace-indexes)
 to `device.client.get_node()` after opening the device.
 
-Reading a node returns a sample. To send that data to a publisher, pass
-publishers to the `OpcUaDevice` constructor, create a `Measurement` from the
-sample, and call `device.publish(measurement)`. See [publishers](/library/publishers.md).
+`device.read(path)` reads Value, publishes a measurement, and returns it. It
+raises `ValueError` if the sample status is non-Good. `device.write(path, value)`
+publishes a command before it writes Value. Pass your configured
+[publishers](/library/publishers.md) to the device constructor.
+
+```python
+with OpcUaDevice("line_1", "line_1.json", publishers=publishers) as device:
+    measurement = device.read("/Objects/2:Setpoint")
+    device.write("/Objects/2:Setpoint", 42.0)
+```
 
 ## Subscription settings
 
@@ -83,7 +87,7 @@ Use `pki_dir` for the application's PKI directory. When specifying an applicatio
 certificate, provide both `certificate_path` and `private_key_path`. Relative
 certificate and key paths resolve under `pki_dir`. Server certificate verification
 uses the native client's defaults. Set `request_timeout_s` to a positive number of
-seconds to override the 60-second request timeout.
+seconds to override the native request timeout.
 
 ## API reference
 

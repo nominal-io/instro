@@ -24,7 +24,7 @@ Read the server clock and check the status returned with the sample.
 from instro.unstable.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
-    clock = client.objects.get_child("/Server/ServerStatus/CurrentTime")
+    clock = client.get_node("/Objects/Server/ServerStatus/CurrentTime")
     sample = clock.value
     if sample.status.is_good:
         print(clock.node_id, sample.value)
@@ -37,8 +37,8 @@ Use `get_endpoints(endpoint_url)` to discover available endpoints before choosin
 an identity and security settings. Endpoint descriptions include policy, mode,
 server certificate, supported user tokens, and application metadata.
 
-For this username example, set `OPCUA_PASSWORD` and supply your application's
-certificate and private key.
+For this username example, set `OPCUA_PASSWORD` and put your application's
+certificate and private key in the `pki` directory.
 
 ```python
 import os
@@ -55,6 +55,7 @@ with OpcUaClient.connect(
     identity=IdentityToken.user_name("operator", os.environ["OPCUA_PASSWORD"]),
     security_policy=SecurityPolicy.BASIC256_SHA256,
     security_mode=MessageSecurityMode.SIGN_AND_ENCRYPT,
+    pki_dir="pki",
     certificate_path="client.der",
     private_key_path="client.pem",
 ) as client:
@@ -63,8 +64,10 @@ with OpcUaClient.connect(
 
 `IdentityToken.x509()` supplies a **user** certificate and key. The connection's
 `certificate_path` and `private_key_path` supply the **application** certificate
-and key. Provide both together. The [API reference](/ref/protocols/opcua.md)
-lists certificate trust controls and all named native connection settings.
+and key. Provide both together. Relative certificate and key paths resolve under
+`pki_dir`. Use `trust_server_certs` to trust new server certificates automatically.
+`verify_server_certs` controls hostname, application URI, and validity-date checks.
+The [API reference](/ref/protocols/opcua.md) lists the connection settings.
 
 The client disconnects when you leave the `with` block. If you open it without a
 context manager, call `client.disconnect()` when you finish.
@@ -146,18 +149,25 @@ from instro.unstable.opcua.types import DataType
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     setpoint = client.get_node("/Objects/2:Setpoint")
+    # setpoint.value = 42 would send an Int64.
     setpoint.set_attribute("Value", 42, dtype=DataType.INT16)
 ```
 
 For a list or tuple, the first element selects the wire type. Supply `dtype` to write
 an empty list or tuple. See the [write type defaults](/ref/protocols/opcua.md#attribute-writes).
 
-To write an `EnumField` returned by a read, pass the field to the destination node.
+To write an `EnumField` returned by a read, pass the field to the destination
+node. Use the source and destination paths from your server.
 
 ```python
-from instro.unstable.opcua.types import DataType
+from instro.unstable.opcua import OpcUaClient
+from instro.unstable.opcua.types import DataType, EnumField
 
-node.set_attribute("Value", field, dtype=DataType.ENUM_FIELD)
+with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
+    field = client.get_node("/Objects/2:EnumSource").value.value
+    assert isinstance(field, EnumField)
+    target = client.get_node("/Objects/2:EnumTarget")
+    target.set_attribute("Value", field, dtype=DataType.ENUM_FIELD)
 ```
 
 ## Iterate subscription samples
@@ -187,7 +197,8 @@ for the interval settings.
 ## Recovery and shutdown
 
 The client can reconnect after a temporary connection loss. Use
-`session_retry_limit` and the retry intervals to configure reconnection.
+`session_retry_limit`, `session_retry_initial_s`, and `session_retry_max_s`
+to configure reconnection.
 Operations during an outage can still fail.
 
 **Known defect in subscription cleanup.** If recovery recreates a subscription

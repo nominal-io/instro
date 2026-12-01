@@ -88,9 +88,9 @@ Wrong types and unknown keywords raise `TypeError`. Invalid values raise
 
 `client.subscribe(nodes, publishing_interval_ms)` returns an iterator of `(Node, AttributeValue)` pairs.
 It monitors the same attribute on every node, defaulting to Value.
-All three intervals are in milliseconds. The publishing interval is required,
-and the server request uses whole milliseconds. Zero or negative values request
-the fastest supported publishing interval.
+The publishing, sampling, and poll intervals are in milliseconds. The publishing
+interval is required, and the server request uses whole milliseconds. Zero or
+negative values request the fastest supported publishing interval.
 
 `sampling_interval_ms` defaults to `-1` and inherits the negotiated publishing
 interval. Zero requests the fastest practical sampling rate.
@@ -159,7 +159,7 @@ raises `BadTypeMismatch`. You can still inspect the status and timestamps.
 `AttributeValue[T]` associates one attribute with payload and quality metadata.
 `source_timestamp` and `server_timestamp` are optional `DateTime` wrappers.
 `source_picoseconds` and `server_picoseconds` are optional native integer fields
-in **10 picoseconds**. The corresponding `*_unix_timestamp` properties return
+in units of **10 picoseconds**. The corresponding `*_unix_timestamp` properties return
 integer Unix nanoseconds with subnanosecond precision truncated. An absent
 source timestamp is not replaced with the server timestamp or vice versa.
 

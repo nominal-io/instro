@@ -24,7 +24,7 @@ pip install instro-opcua
 from instro.unstable.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
-    clock = client.objects.get_child("/Server/ServerStatus/CurrentTime")
+    clock = client.get_node("/Objects/Server/ServerStatus/CurrentTime")
     sample = clock.value
     if sample.status.is_good:
         print(sample.value, sample.source_unix_timestamp)
