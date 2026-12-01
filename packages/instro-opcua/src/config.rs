@@ -100,13 +100,7 @@ impl IdentityToken {
 /// Examples:
 ///     >>> SecurityPolicy("Basic256Sha256").name
 ///     'Basic256Sha256'
-#[pyclass(
-    frozen,
-    from_py_object,
-    eq,
-    hash,
-    module = "instro.opcua.types"
-)]
+#[pyclass(frozen, from_py_object, eq, hash, module = "instro.opcua.types")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct SecurityPolicy(UaSecurityPolicy);
 

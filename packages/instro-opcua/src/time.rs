@@ -22,14 +22,7 @@ const TEN_PICOSECONDS_PER_NANOSECOND: u16 = 100;
 /// Examples:
 ///     >>> Duration(1, 500_000_000).as_millis()
 ///     1500
-#[pyclass(
-    frozen,
-    from_py_object,
-    eq,
-    ord,
-    hash,
-    module = "instro.opcua.types"
-)]
+#[pyclass(frozen, from_py_object, eq, ord, hash, module = "instro.opcua.types")]
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct Duration(std::time::Duration);
 
@@ -97,14 +90,7 @@ impl Duration {
 /// Examples:
 ///     >>> DateTime(116_444_736_000_000_000).unix_timestamp_nanos()
 ///     0
-#[pyclass(
-    frozen,
-    from_py_object,
-    eq,
-    ord,
-    hash,
-    module = "instro.opcua.types"
-)]
+#[pyclass(frozen, from_py_object, eq, ord, hash, module = "instro.opcua.types")]
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct DateTime(ua::DateTime);
 
