@@ -24,7 +24,7 @@ uv run python
 Read the server clock and check the status returned with the sample.
 
 ```python
-from instro.unstable.opcua import OpcUaClient
+from instro.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     clock = client.get_node("/Objects/Server/ServerStatus/CurrentTime")
@@ -48,8 +48,8 @@ in the client PKI. Set `application_uri` to the URI in the application certifica
 ```python
 import os
 
-from instro.unstable.opcua import IdentityToken, OpcUaClient, get_endpoints
-from instro.unstable.opcua.types import MessageSecurityMode, SecurityPolicy
+from instro.opcua import IdentityToken, OpcUaClient, get_endpoints
+from instro.opcua.types import MessageSecurityMode, SecurityPolicy
 
 endpoint = "opc.tcp://localhost:4840"
 pki_dir = "pki"
@@ -107,7 +107,7 @@ inputs per call. Existing Nodes must belong to the client. Results
 follow input order. An empty input returns `[]` without contacting the server.
 
 ```python
-from instro.unstable.opcua import OpcUaClient
+from instro.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     clock_sample, state_sample = client.read_nodes([
@@ -123,7 +123,7 @@ The string parser can interpret `12:Machine` as the literal name `12:Machine`
 in namespace 0.
 
 ```python
-from instro.unstable.opcua.types import QualifiedName, RelativePath
+from instro.opcua.types import QualifiedName, RelativePath
 
 path = RelativePath.from_qualified_names([
     QualifiedName(0, "Objects"),
@@ -159,8 +159,8 @@ an Int16 setpoint, pass `dtype=DataType.INT16` to select that wire type.
 Use the path to a writable variable on your server.
 
 ```python
-from instro.unstable.opcua import OpcUaClient
-from instro.unstable.opcua.types import DataType
+from instro.opcua import OpcUaClient
+from instro.opcua.types import DataType
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     setpoint = client.get_node("/Objects/2:Setpoint")
@@ -175,8 +175,8 @@ To write an `EnumField` returned by a read, pass the field to the destination
 node. Use the source and destination paths from your server.
 
 ```python
-from instro.unstable.opcua import OpcUaClient
-from instro.unstable.opcua.types import DataType, EnumField
+from instro.opcua import OpcUaClient
+from instro.opcua.types import DataType, EnumField
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     field = client.get_node("/Objects/2:EnumSource").value.value
@@ -191,7 +191,7 @@ Subscribe to the nodes you want to monitor. Each sample pairs its node with
 the value and status of the selected attribute.
 
 ```python
-from instro.unstable.opcua import OpcUaClient
+from instro.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     paths = ["/Objects/Server/ServerStatus/CurrentTime"]

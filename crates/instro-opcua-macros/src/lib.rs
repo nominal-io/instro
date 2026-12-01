@@ -263,7 +263,7 @@ fn expand_enum(args: TokenStream, item: ItemEnum) -> Result<Tokens> {
         ///     object: The corresponding typed wrapper.
         ///
         /// Examples:
-        ///     >>> from instro.unstable.opcua.types import AttributeId
+        ///     >>> from instro.opcua.types import AttributeId
         ///     >>> AttributeId(13) == AttributeId.VALUE
         ///     True
         #copy
@@ -457,7 +457,7 @@ impl<'a> Wrapper<'a> {
         let py_traits = self.py_traits;
 
         quote! {
-            #[::pyo3::pyclass(#(#py_traits,)* module = "instro.unstable.opcua.types")]
+            #[::pyo3::pyclass(#(#py_traits,)* module = "instro.opcua.types")]
             #(#attrs)*
             #clone
             #vis struct #name(::opcua::types::#name);

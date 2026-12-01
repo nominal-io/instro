@@ -21,8 +21,8 @@ from asyncua.ua.status_codes import StatusCodes
 from asyncua.ua.ua_binary import struct_from_binary
 from typing_extensions import Any, Callable, ContextManager, Iterable, Iterator, Protocol, TypeAlias
 
-from instro.unstable.opcua import Node, OpcUaClient, OpcUaDevice, OpcUaError, Subscription
-from instro.unstable.opcua import device as device_module
+from instro.opcua import Node, OpcUaClient, OpcUaDevice, OpcUaError, Subscription
+from instro.opcua import device as device_module
 from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
 
 

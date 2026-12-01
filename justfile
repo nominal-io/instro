@@ -62,7 +62,7 @@ check-types: check-stubs
 # check OPC UA public type contracts and native stub agreement
 check-stubs:
     uv run mypy --warn-unused-ignores tests/opcua/typecheck
-    uv run stubtest instro.unstable.opcua
+    uv run stubtest instro.opcua
 
 # check static typing across all supported python versions
 check-types-all: check-stubs

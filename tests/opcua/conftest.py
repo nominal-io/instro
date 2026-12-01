@@ -12,7 +12,7 @@ from asyncua.ua.attribute_ids import AttributeIds
 from pytest import FixtureRequest, MonkeyPatch, TempPathFactory
 from typing_extensions import Any, Coroutine, Generator, Protocol, TypeVar
 
-from instro.unstable.opcua import Node, OpcUaClient
+from instro.opcua import Node, OpcUaClient
 
 from .server import CERT_DIR, start_server
 

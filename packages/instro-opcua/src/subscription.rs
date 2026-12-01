@@ -56,13 +56,13 @@ enum SetupOutcome {
 /// native error follows those samples once. A deletion error raises in ``close()``.
 ///
 /// Examples:
-///     >>> from instro.unstable.opcua import OpcUaClient
+///     >>> from instro.opcua import OpcUaClient
 ///     >>> with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
 ///     ...     paths = ["/Objects/Server/ServerStatus/CurrentTime"]
 ///     ...     with client.subscribe(paths, publishing_interval_ms=500) as samples:
 ///     ...         node, sample = next(samples)
 ///     ...         print(node.node_id, sample.value)
-#[pyclass(frozen, module = "instro.unstable._opcua")]
+#[pyclass(frozen, module = "instro.opcua")]
 pub(crate) struct Subscription {
     nodes: Arc<Vec<Node>>,
     attribute: ua::AttributeId,

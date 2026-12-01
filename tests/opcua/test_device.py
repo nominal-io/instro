@@ -14,7 +14,7 @@ from pydantic import ValidationError
 
 from instro.lib.publishers import Publisher
 from instro.lib.types import Command, Measurement
-from instro.unstable.opcua import (
+from instro.opcua import (
     OpcUaClient,
     OpcUaConnectionConfig,
     OpcUaDevice,
@@ -23,8 +23,8 @@ from instro.unstable.opcua import (
     OpcUaSubscriptionConfig,
     OpcUaUsernameAuth,
 )
-from instro.unstable.opcua import device as device_module
-from instro.unstable.opcua.types import DataType, RelativePath
+from instro.opcua import device as device_module
+from instro.opcua.types import DataType, RelativePath
 from tests.opcua.conftest import AsyncRunner, ServerNode
 
 TEMPERATURE = "/Objects/2:Rig/2:Temperature"

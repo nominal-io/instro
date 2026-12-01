@@ -9,8 +9,8 @@ from asyncua.server.server import Server
 from asyncua.ua.attribute_ids import AttributeIds
 from asyncua.ua.status_codes import StatusCodes
 
-from instro.unstable.opcua import Node, OpcUaError
-from instro.unstable.opcua.types import (
+from instro.opcua import Node, OpcUaError
+from instro.opcua.types import (
     AttributeId,
     DataType,
     EnumField,
@@ -24,7 +24,7 @@ from instro.unstable.opcua.types import (
 from tests.opcua.conftest import ServerNode
 
 if TYPE_CHECKING:
-    from instro.unstable.opcua import _WriteableValue
+    from instro.opcua import _WriteableValue
 
 TEMPERATURE = ua.NodeId(ua.String("Temperature"), ua.Int16(2))
 

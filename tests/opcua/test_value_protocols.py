@@ -1,7 +1,7 @@
 import pytest
 from typing_extensions import TypeVar
 
-from instro.unstable.opcua.types import (
+from instro.opcua.types import (
     AccessLevelExType,
     AccessLevelType,
     AccessRestrictionType,

@@ -1,9 +1,9 @@
 # instro-opcua
 
 Synchronous OPC UA client primitives for [instro](https://github.com/nominal-io/instro).
-Python 3.11 through 3.14 are supported. The API lives under `instro.unstable.opcua`.
+Python 3.11 through 3.14 are supported. The API lives under `instro.opcua`.
 
-Use `instro.unstable.opcua` to discover endpoints and connect to a server.
+Use `instro.opcua` to discover endpoints and connect to a server.
 Connections use anonymous authentication by default. Pass an `IdentityToken`
 to authenticate with a username or certificate.
 Username authentication requires password encryption through the channel or the
@@ -20,7 +20,7 @@ Build the client from an [instro checkout](https://github.com/nominal-io/instro)
 Run `uv sync` from the repository root and open a Python session with `uv run python`.
 
 ```python
-from instro.unstable.opcua import OpcUaClient
+from instro.opcua import OpcUaClient
 
 with OpcUaClient.connect("opc.tcp://localhost:4840") as client:
     clock = client.get_node("/Objects/Server/ServerStatus/CurrentTime")
@@ -45,7 +45,7 @@ Reuse a Node to skip path translation on repeated calls.
 
 ```python
 from instro.lib import FilePublisher
-from instro.unstable.opcua import OpcUaDevice
+from instro.opcua import OpcUaDevice
 
 publisher = FilePublisher(format="jsonl", directory="telemetry")
 with OpcUaDevice("line_1", "line_1.json", publishers=[publisher]) as device:

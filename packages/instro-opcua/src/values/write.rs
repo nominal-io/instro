@@ -23,7 +23,7 @@ use super::XmlElement;
 pub(crate) fn data_type(value: &Bound<'_, PyAny>) -> PyResult<ua::DataTypeId> {
     let class = value
         .py()
-        .import("instro.unstable.opcua.types")?
+        .import("instro.opcua.types")?
         .getattr("DataType")?;
     if !value.is_instance(&class)? {
         return Err(PyTypeError::new_err("dtype must be a DataType"));

@@ -28,7 +28,7 @@ const TEN_PICOSECONDS_PER_NANOSECOND: u16 = 100;
     eq,
     ord,
     hash,
-    module = "instro.unstable.opcua.types"
+    module = "instro.opcua.types"
 )]
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct Duration(std::time::Duration);
@@ -103,7 +103,7 @@ impl Duration {
     eq,
     ord,
     hash,
-    module = "instro.unstable.opcua.types"
+    module = "instro.opcua.types"
 )]
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) struct DateTime(ua::DateTime);

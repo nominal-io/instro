@@ -1,8 +1,8 @@
 from datetime import timedelta
 from typing import assert_type
 
-from instro.unstable.opcua import Node, OpcUaClient, OpcUaConnectionConfig, OpcUaDevice, OpcUaDeviceConfig, Subscription
-from instro.unstable.opcua.types import (
+from instro.opcua import Node, OpcUaClient, OpcUaConnectionConfig, OpcUaDevice, OpcUaDeviceConfig, Subscription
+from instro.opcua.types import (
     AccessLevelExType,
     AttributePayload,
     AttributeValue,

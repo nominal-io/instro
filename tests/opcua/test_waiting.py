@@ -13,7 +13,7 @@ from asyncua.ua.status_codes import StatusCodes
 from asyncua.ua.ua_binary import struct_from_binary
 from typing_extensions import Any, Awaitable, Callable, Generator, Protocol, TypeAlias
 
-from instro.unstable.opcua import Node, OpcUaClient, OpcUaError
+from instro.opcua import Node, OpcUaClient, OpcUaError
 from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
 
 

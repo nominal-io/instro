@@ -70,7 +70,7 @@ attributes! {
     frozen,
     from_py_object,
     generic,
-    module = "instro.unstable.opcua.types"
+    module = "instro.opcua.types"
 )]
 pub(crate) struct PyAttributeValue {
     attribute_id: ua::AttributeId,

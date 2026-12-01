@@ -14,8 +14,8 @@ from asyncua.server.server import Server
 from asyncua.ua.status_codes import StatusCodes
 from typing_extensions import Any, TypeAlias
 
-from instro.unstable.opcua import IdentityToken, OpcUaClient, OpcUaError, get_endpoints
-from instro.unstable.opcua.types import MessageSecurityMode, NodeId, SecurityPolicy
+from instro.opcua import IdentityToken, OpcUaClient, OpcUaError, get_endpoints
+from instro.opcua.types import MessageSecurityMode, NodeId, SecurityPolicy
 from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
 
 from .server import start_server

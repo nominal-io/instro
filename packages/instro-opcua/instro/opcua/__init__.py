@@ -1,7 +1,6 @@
 """Synchronous OPC UA client primitives backed by ``async-opcua``."""
 
-from instro.unstable._opcua import IdentityToken, Node, OpcUaClient, OpcUaError, Subscription, get_endpoints
-
+from ._opcua import IdentityToken, Node, OpcUaClient, OpcUaError, Subscription, get_endpoints
 from .device import (
     OpcUaAnonymousAuth,
     OpcUaConnectionConfig,
