@@ -65,4 +65,4 @@ From an `instro` checkout, run `uv run --package instro-opcua-explorer instro-op
 3. In **Address space**, press `l` to expand a node or `h` to collapse it. Press `/` and type part of a browse name to filter the tree. Enter reveals the highlighted match. Esc returns to your previous selection.
 4. With a node highlighted, press `y` to copy its qualified browse path or `c` to copy the Python code that finds it. To also read an attribute in that code, press Tab to focus **Attributes**, highlight the attribute, and press `c` again.
 
-The copied code calls `client.get_node()`, so paste it where `client` is a connected `OpcUaClient`, as in [Connect and read](/library/protocols/opcua.md#connect-and-read).
+The copied code uses `client.root` for Root and `client.get_node()` for other nodes. Paste it where `client` is a connected `OpcUaClient`, as in [Connect and read](/library/protocols/opcua.md#connect-and-read).
