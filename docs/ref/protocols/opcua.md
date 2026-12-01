@@ -24,7 +24,7 @@ reading, writing, and monitoring nodes.
 
 ### Batch reads
 
-`OpcUaClient.read_nodes(nodes, attr=None)` resolves path inputs together from
+`OpcUaClient.read_nodes(nodes, attribute=None)` resolves path inputs together from
 RootFolder, then reads one attribute for all inputs and returns the results in
 input order. It defaults to the `Value` attribute and returns an empty list
 for empty input. The client splits requests by its decoded array limit. A server
