@@ -14,8 +14,10 @@ Use [`OpcUaClient`](/library/protocols/opcua.md#opcuaclient) to browse a server 
 Install `instro[opcua]` with `uv add "instro[opcua]"` or `pip install "instro[opcua]"`.
 The examples assume a running server that accepts anonymous connections.
 Replace the endpoint and rig paths with those from your server.
-See [installation](/installation.md#additional-packages) for the standalone package
-and [connection settings](/ref/protocols/opcua.md#connection-settings) for secured endpoints.
+See [installation](/installation.md#additional-packages) for the standalone package.
+For username authentication, pass `IdentityToken.user_name(username, password)` as
+the client's `identity`. See [Connect with a username](/ref/protocols/opcua.md#connect-with-a-username)
+for the endpoint security and certificate settings.
 
 ## OpcUaDevice
 
