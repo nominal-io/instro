@@ -122,6 +122,8 @@ To override the version release-please computes (e.g. a `!` commit that should n
 
 The root `instro` component has no `paths` restriction, so release-please hands it every commit in the repo and only `exclude-paths` narrows that. The root `exclude-paths` list in `.github/release-please-config.json` names every top-level directory that does not ship in the `instro` wheel or its PyPI page: the other workspace members (`packages`, `crates`), `tests`, `docs`, `examples`, `res`, and the CI/agent-tooling directories. A `feat`/`fix` commit whose files all sit under those paths does not bump `instro` or appear in its changelog (#477). Matching is directory-prefix only, so top-level files like `uv.lock` or `AGENTS.md` cannot be excluded; a `fix(ci)` that also edits `AGENTS.md` still reaches root. When you add a top-level directory that is not part of the `instro` package, add it to this list.
 
+`instro-opcua` uses the `simple` release strategy because the pinned release-please version starts its Rust and Python strategies at 0.1.0. The component's `extra-files` entries keep its Cargo and Python manifests and their workspace lockfiles in sync.
+
 ## Rust crate releases
 
 Pure-Rust crates under `crates/` that are published to crates.io are independent release-please components with `release-type: rust`. Do not add them to the legacy top-level `groups` block; that block is unsupported release-please config and should not be extended.

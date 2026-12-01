@@ -10,14 +10,20 @@ myst:
 {.lead}
 Use the synchronous OPC UA client to browse nodes, read and write attributes, and subscribe to changes.
 
-Install the [build prerequisites](https://github.com/nominal-io/instro/blob/main/CONTRIBUTING.md#prerequisites).
-Run these commands from the root of your [instro checkout](https://github.com/nominal-io/instro),
-then use the examples in the Python session.
+## Install
+
+Install the OPC UA extra with `uv` or `pip`. The extra is also included in `instro[all]`.
 
 ```bash
-uv sync
-uv run python
+uv add "instro[opcua]"
 ```
+
+```bash
+pip install "instro[opcua]"
+```
+
+To install the standalone package, run `uv add instro-opcua` or `pip install instro-opcua`.
+If you used a prerelease checkout, update your imports from `instro.unstable.opcua` to `instro.opcua`.
 
 ## Connect and read
 

@@ -2,8 +2,8 @@
 
 The `instro-opcua` package exposes the synchronous client in
 `instro.opcua` and protocol primitives in `instro.opcua.types`.
-See the [client guide](/library/protocols/opcua.md) for examples of browsing,
-reading, writing, and monitoring nodes.
+See the [client guide](/library/protocols/opcua.md) for installation options and
+examples of browsing, reading, writing, and monitoring nodes.
 
 ## Client and subscriptions
 

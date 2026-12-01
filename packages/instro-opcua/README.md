@@ -16,8 +16,12 @@ On macOS it is `~/Library/Application Support`, and on Windows it is `%LOCALAPPD
 If the operating system provides no local data directory, the client uses `./pki`.
 Pass `pki_dir` to `get_endpoints()` to use a different certificate store for discovery.
 
-Build the client from an [instro checkout](https://github.com/nominal-io/instro).
-Run `uv sync` from the repository root and open a Python session with `uv run python`.
+Install the standalone package from PyPI with `uv add instro-opcua` or `pip install instro-opcua`.
+The package is also available through the `instro[opcua]` extra and is included in `instro[all]`.
+
+```bash
+pip install "instro[opcua]"
+```
 
 ```python
 from instro.opcua import OpcUaClient

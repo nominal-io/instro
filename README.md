@@ -95,12 +95,15 @@ Available packages:
 | **I2C** | `i2c` | All I2C packages |
 |  | `aardvark` | TotalPhase Aardvark package |
 | **EtherNet** | `ethernetip` | EtherNet/IP support |
+| **OPC UA** | `opcua` | OPC UA client and configured devices |
 | **Plotting** | `plot` | Plotly publisher, with `anywidget` for live notebook plots |
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
 |  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
 
 See [Installation](https://instro.nominal.io/installation) for more info.
+
+Install the standalone [OPC UA client](https://instro.nominal.io/library/protocols/opcua/) with `uv add instro-opcua` or `pip install instro-opcua`.
 
 ## [Supported devices](https://instro.nominal.io/instruments)
 

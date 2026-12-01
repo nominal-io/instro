@@ -26,7 +26,7 @@ Homepage = "https://github.com/nominal-io/instro"
 Documentation = "https://instro.nominal.io"
 Repository = "https://github.com/nominal-io/instro"
 Issues = "https://github.com/nominal-io/instro/issues"
-Changelog = "https://github.com/nominal-io/instro/releases"
+Changelog = "https://github.com/nominal-io/instro/blob/main/packages/instro-opcua/CHANGELOG.md"
 
 [build-system]
 requires = ["maturin>=1.9.4,<2.0"]

@@ -892,6 +892,7 @@ all = [
     { name = "instro-daq-ni" },
     { name = "instro-ethernetip" },
     { name = "instro-i2c-aardvark" },
+    { name = "instro-opcua" },
     { name = "instro-pymeasure" },
     { name = "instro-unstable" },
     { name = "plotly" },
@@ -918,6 +919,9 @@ mccdaq = [
 ]
 nidaq = [
     { name = "instro-daq-ni" },
+]
+opcua = [
+    { name = "instro-opcua" },
 ]
 plot = [
     { name = "anywidget" },
@@ -984,6 +988,8 @@ requires-dist = [
     { name = "instro-i2c-aardvark", marker = "extra == 'aardvark'", editable = "packages/instro-i2c-aardvark" },
     { name = "instro-i2c-aardvark", marker = "extra == 'all'", editable = "packages/instro-i2c-aardvark" },
     { name = "instro-i2c-aardvark", marker = "extra == 'i2c'", editable = "packages/instro-i2c-aardvark" },
+    { name = "instro-opcua", marker = "extra == 'all'", editable = "packages/instro-opcua" },
+    { name = "instro-opcua", marker = "extra == 'opcua'", editable = "packages/instro-opcua" },
     { name = "instro-pymeasure", marker = "extra == 'all'", editable = "packages/instro-pymeasure" },
     { name = "instro-pymeasure", marker = "extra == 'pymeasure'", editable = "packages/instro-pymeasure" },
     { name = "instro-unstable", marker = "extra == 'all'", editable = "packages/instro-unstable" },
@@ -1001,7 +1007,7 @@ requires-dist = [
     { name = "thermocouples", specifier = ">=2.1.2" },
     { name = "typer", specifier = ">=0.12" },
 ]
-provides-extras = ["daq", "labjack", "nidaq", "mccdaq", "i2c", "aardvark", "ethernetip", "contrib", "unstable", "pymeasure", "plot", "all"]
+provides-extras = ["daq", "labjack", "nidaq", "mccdaq", "i2c", "aardvark", "ethernetip", "opcua", "contrib", "unstable", "pymeasure", "plot", "all"]
 
 [package.metadata.requires-dev]
 dev = [
