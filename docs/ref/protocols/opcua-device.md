@@ -50,8 +50,11 @@ sample, and call `device.publish(measurement)`. See [publishers](/library/publis
 ## Subscription settings
 
 Add a `sampling` object alongside `connection` and `nodes` to publish samples
-from all configured nodes. Opening the device starts the subscription. Pass
-`autostart=True` to open and subscribe during construction.
+from the Value attribute of all configured nodes. Opening the device starts the
+subscription. Pass `autostart=True` to open and subscribe during construction.
+
+If background publication stops unexpectedly, call `open()` again to reconnect
+and resume sampling with the same publishers.
 
 ```json
 {

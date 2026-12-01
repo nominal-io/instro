@@ -59,9 +59,11 @@ To write DisplayName, assign a `LocalizedText` to `node.display_name`. With
 
 Connection durations take finite nonnegative numbers. Use seconds for
 `session_retry_initial_s`, `session_retry_max_s`, `keep_alive_interval_s`,
-`request_timeout_s`, and `publish_timeout_s`. Use milliseconds for
-`min_publish_interval_ms`. `channel_lifetime` and `session_timeout` take integer
-milliseconds. The generated client page lists all options and their defaults.
+`request_timeout_s`, and `publish_timeout_s`. These settings accept up to 365
+days, and `keep_alive_interval_s` must be positive. Use milliseconds for
+`min_publish_interval_ms`, which must fit the native clock range.
+`channel_lifetime` and `session_timeout` take integer milliseconds. The generated
+client page lists all options and their defaults.
 
 `session_retry_limit=-1` permits unlimited retries. Set it to `0` to disable retries.
 `max_failed_keep_alive_count=0` disables termination due to that failure count.
@@ -92,9 +94,9 @@ the fastest supported publishing interval.
 
 `sampling_interval_ms` defaults to `-1` and inherits the negotiated publishing
 interval. Zero requests the fastest practical sampling rate.
-`poll_interval_ms` defaults to `0.2`. Pass `None` to disable fallback reads. A slow consumer can accumulate
-samples without a client-side buffer limit. Samples already queued when you call
-`close()` remain available for iteration.
+`poll_interval_ms` defaults to `2000`. Pass `None` to disable fallback reads.
+A slow consumer can accumulate samples without a client-side buffer limit.
+Samples already queued when you call `close()` remain available for iteration.
 
 ### Attribute selection and named getters
 
