@@ -179,7 +179,7 @@ impl OpcUaClient {
     ///     queue_size (int): Native monitored-item queue request, default zero.
     ///     discard_oldest (bool): Native monitored-item discard policy, default False.
     ///     poll_interval_ms (float | None): Positive fallback polling period in
-    ///         milliseconds. Defaults to 0.2 ms. None disables fallback reads.
+    ///         milliseconds. Defaults to 2000 ms. None disables fallback reads.
     ///
     /// Returns:
     ///     Subscription: Iterator over retained Node and AttributeValue pairs.
