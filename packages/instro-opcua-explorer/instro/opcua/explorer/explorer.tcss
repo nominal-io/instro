@@ -1,0 +1,250 @@
+Screen {
+    background: #101a23;
+    color: #dbe6ed;
+}
+
+Header, Footer {
+    background: #203342;
+}
+
+#login-scroll {
+    align-horizontal: center;
+}
+
+#form {
+    width: 76;
+    max-width: 100%;
+    height: auto;
+    padding: 0 2 1 2;
+}
+
+.section {
+    color: #78dccc;
+    text-style: bold;
+    margin-top: 1;
+}
+
+.hint {
+    color: #a8bdc9;
+    height: auto;
+}
+
+.field {
+    height: 2;
+    align-vertical: middle;
+}
+
+.field Label {
+    width: 21;
+}
+
+.field Input, .field Select {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0 1;
+    background: #1d303d;
+}
+
+FormField:focus Label {
+    color: #8edbd5;
+    text-style: bold;
+}
+
+FormField:focus Input, .field Select:focus {
+    background: #304b5c;
+}
+
+.field Input:focus {
+    background: #36594f;
+}
+
+#login-keys {
+    height: auto;
+    color: #a8bdc9;
+    padding: 0 1;
+}
+
+.field Select {
+    padding: 0;
+}
+
+.field SelectCurrent {
+    border: none;
+    padding: 0 1;
+    height: 1;
+}
+
+#configuration, #user-fields, #cert-fields {
+    height: auto;
+}
+
+#configuration, #user-fields {
+    display: none;
+}
+
+#advanced {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+#advanced.-collapsed, #advanced > CollapsibleTitle {
+    height: 1;
+}
+
+#advanced > CollapsibleTitle {
+    width: 1fr;
+    background: #1d303d;
+}
+
+#advanced > CollapsibleTitle:focus {
+    background: #304b5c;
+}
+
+#discover {
+    margin-top: 1;
+}
+
+#cert-fields {
+    display: none;
+}
+
+#connect {
+    height: 3;
+    margin-top: 1;
+}
+
+#login-status, #session-bar, #browse-status {
+    height: auto;
+    padding: 0 1;
+    background: #1b303b;
+}
+
+#login-status {
+    color: #d5e3ec;
+}
+
+#session-bar {
+    color: #89e0cb;
+    max-height: 2;
+}
+
+#panes {
+    height: 1fr;
+}
+
+.pane {
+    border: solid #385061;
+    padding: 0 1;
+}
+
+.pane:focus-within {
+    border: solid #6dacbc;
+}
+
+.pane-title {
+    color: #8edbd5;
+    text-style: bold;
+    width: 1fr;
+    height: 1;
+}
+
+#address {
+    width: 32%;
+}
+
+#inspector {
+    width: 1fr;
+}
+
+Tree, DataTable {
+    height: 1fr;
+    background: #101a23;
+}
+
+#location {
+    height: auto;
+    max-height: 4;
+    color: #d5e3ec;
+}
+
+#timestamps {
+    height: 2;
+    color: #a8bdc9;
+}
+
+#code-panel {
+    height: 5;
+}
+
+#code-scroll {
+    height: 1fr;
+    overflow: auto auto;
+}
+
+#code {
+    width: auto;
+    min-width: 100%;
+    color: #e8ce98;
+    height: auto;
+}
+
+#browse-status {
+    max-height: 2;
+    color: #a8bdc9;
+}
+
+.narrow #address {
+    width: 30%;
+    border-right: solid #385061;
+}
+
+.narrow #inspector {
+    width: 1fr;
+}
+
+.narrow .pane {
+    border: none;
+    border-top: solid #385061;
+}
+
+.narrow #code-panel {
+    height: 4;
+}
+
+.narrow #timestamps {
+    height: 2;
+}
+
+.narrow #code-scroll {
+    scrollbar-size-horizontal: 0;
+}
+
+.narrow #session-bar, .narrow #browse-status {
+    height: 1;
+}
+
+.narrow #location {
+    max-height: 2;
+}
+
+#filter {
+    height: 1fr;
+}
+
+#query {
+    height: 1;
+    padding: 0 1;
+    border: none;
+    background: #304b5c;
+}
+
+#filtered-tree {
+    height: 1fr;
+}
+
+#no-matches {
+    display: none;
+}

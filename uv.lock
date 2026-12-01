@@ -17,6 +17,7 @@ members = [
     "instro-ethernetip",
     "instro-i2c-aardvark",
     "instro-opcua",
+    "instro-opcua-explorer",
     "instro-pymeasure",
     "instro-unstable",
 ]
@@ -923,6 +924,9 @@ nidaq = [
 opcua = [
     { name = "instro-opcua" },
 ]
+opcua-explorer = [
+    { name = "instro-opcua-explorer" },
+]
 plot = [
     { name = "anywidget" },
     { name = "plotly" },
@@ -940,6 +944,7 @@ dev = [
     { name = "instro-contrib" },
     { name = "instro-ethernetip" },
     { name = "instro-opcua" },
+    { name = "instro-opcua-explorer" },
     { name = "instro-pymeasure" },
     { name = "instro-unstable" },
     { name = "mypy" },
@@ -990,6 +995,7 @@ requires-dist = [
     { name = "instro-i2c-aardvark", marker = "extra == 'i2c'", editable = "packages/instro-i2c-aardvark" },
     { name = "instro-opcua", marker = "extra == 'all'", editable = "packages/instro-opcua" },
     { name = "instro-opcua", marker = "extra == 'opcua'", editable = "packages/instro-opcua" },
+    { name = "instro-opcua-explorer", marker = "extra == 'opcua-explorer'", editable = "packages/instro-opcua-explorer" },
     { name = "instro-pymeasure", marker = "extra == 'all'", editable = "packages/instro-pymeasure" },
     { name = "instro-pymeasure", marker = "extra == 'pymeasure'", editable = "packages/instro-pymeasure" },
     { name = "instro-unstable", marker = "extra == 'all'", editable = "packages/instro-unstable" },
@@ -1007,7 +1013,7 @@ requires-dist = [
     { name = "thermocouples", specifier = ">=2.1.2" },
     { name = "typer", specifier = ">=0.12" },
 ]
-provides-extras = ["daq", "labjack", "nidaq", "mccdaq", "i2c", "aardvark", "ethernetip", "opcua", "contrib", "unstable", "pymeasure", "plot", "all"]
+provides-extras = ["daq", "labjack", "nidaq", "mccdaq", "i2c", "aardvark", "ethernetip", "opcua", "opcua-explorer", "contrib", "unstable", "pymeasure", "plot", "all"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1015,6 +1021,7 @@ dev = [
     { name = "instro-contrib", editable = "packages/instro-contrib" },
     { name = "instro-ethernetip", editable = "packages/instro-ethernetip" },
     { name = "instro-opcua", editable = "packages/instro-opcua" },
+    { name = "instro-opcua-explorer", editable = "packages/instro-opcua-explorer" },
     { name = "instro-pymeasure", editable = "packages/instro-pymeasure" },
     { name = "instro-unstable", editable = "packages/instro-unstable" },
     { name = "mypy", specifier = ">=1.15.0,<2" },
@@ -1140,6 +1147,23 @@ requires-dist = [
 ]
 
 [[package]]
+name = "instro-opcua-explorer"
+version = "0.1.0"
+source = { editable = "packages/instro-opcua-explorer" }
+dependencies = [
+    { name = "instro-opcua" },
+    { name = "rich" },
+    { name = "textual" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "instro-opcua", editable = "packages/instro-opcua" },
+    { name = "rich", specifier = ">=13.3.3" },
+    { name = "textual", specifier = ">=0.80" },
+]
+
+[[package]]
 name = "instro-pymeasure"
 version = "0.1.0"
 source = { editable = "packages/instro-pymeasure" }
@@ -1156,7 +1180,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-unstable"
-version = "1.14.0"
+version = "1.15.0"
 source = { editable = "packages/instro-unstable" }
 dependencies = [
     { name = "gs-usb" },
