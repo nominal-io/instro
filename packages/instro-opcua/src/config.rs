@@ -1,10 +1,25 @@
 use std::hash::Hash;
 use std::hash::Hasher;
 use std::mem::discriminant;
+use std::path::PathBuf;
 
 use opcua::crypto::SecurityPolicy as UaSecurityPolicy;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+
+pub(crate) const APPLICATION_NAME: &str = "Nominal OPC UA Client";
+pub(crate) const APPLICATION_URI: &str = "urn:nominal:opcua-client";
+
+pub(crate) fn pki_dir() -> Option<PathBuf> {
+    let Some(base) = dirs::data_local_dir() else {
+        tracing::warn!(
+            "Cannot locate the local data directory; using the native OPC UA PKI default"
+        );
+        return None;
+    };
+
+    Some(base.join("instro").join("opcua"))
+}
 
 /// A supported OPC UA security policy, with case-insensitive name matching.
 ///
