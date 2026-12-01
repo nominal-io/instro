@@ -26,6 +26,7 @@ use crate::client::shutdown_result;
 use crate::config::normalize_millis;
 use crate::config::validate_interval;
 use crate::error;
+use crate::node::MAX_AGE_FRESH_MS;
 use crate::node::Node;
 use crate::node::NodeInput;
 use crate::node::attribute_id;
@@ -33,6 +34,8 @@ use crate::util;
 use crate::values::PyAttributeValue;
 
 pyo3::import_exception!(builtins, ExceptionGroup);
+
+const NOTIFICATION_BATCH_SIZE: usize = 64;
 
 type Sample = (usize, ua::DataValue);
 
@@ -191,7 +194,6 @@ impl OpcUaClient {
     ///     ExceptionGroup: Monitored-item rejections in request order, each carrying
     ///         the Node identifier and original status. Setup is rolled back first.
     ///     OpcUaError: A native setup service fails. Cleanup cannot hide this error.
-    #[allow(clippy::too_many_arguments)]
     #[pyo3(name = "subscribe", signature = (
         nodes,
         publishing_interval_ms,
@@ -313,7 +315,7 @@ impl OpcUaClient {
             };
 
             requests.push(ua::MonitoredItemCreateRequest {
-                item_to_monitor: ua::ReadValueId::new(node.node_id().clone(), attribute),
+                item_to_monitor: ua::ReadValueId::new(node_id.clone(), attribute),
                 monitoring_mode: ua::MonitoringMode::Reporting,
                 requested_parameters: parameters,
             });
@@ -418,15 +420,15 @@ impl OpcUaClient {
                     return Ok(Err(rejections));
                 }
 
-                let timer = poll_interval
-                    .map(|period| {
-                        poll_deadline(period).map(|deadline| {
-                            let mut timer = interval_at(deadline, period);
-                            timer.set_missed_tick_behavior(MissedTickBehavior::Skip);
-                            timer
-                        })
-                    })
-                    .transpose()?;
+                let timer = match poll_interval {
+                    None => None,
+
+                    Some(period) => {
+                        let mut timer = interval_at(poll_deadline(period)?, period);
+                        timer.set_missed_tick_behavior(MissedTickBehavior::Skip);
+                        Some(timer)
+                    }
+                };
 
                 Ok(Ok(timer))
             });
@@ -514,7 +516,7 @@ async fn subscription_loop(
     let mut terminal = None;
     let mut shutdown = client.shutdown();
 
-    let chunks = notifications.clone().ready_chunks(64);
+    let chunks = notifications.clone().ready_chunks(NOTIFICATION_BATCH_SIZE);
     tokio::pin!(chunks);
 
     loop {
@@ -599,7 +601,7 @@ async fn subscription_loop(
                     }
 
                     let read = session
-                        .read(&requests, ua::TimestampsToReturn::Both, 0.0)
+                        .read(&requests, ua::TimestampsToReturn::Both, MAX_AGE_FRESH_MS)
                         .await;
 
                     Ok(Some(read))

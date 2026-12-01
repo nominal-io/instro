@@ -113,7 +113,7 @@ class OpcUaClient:
         max_notifications_per_publish: int = 0,
         priority: int = 0,
         publishing_enabled: bool = True,
-        sampling_interval_ms: float = ...,
+        sampling_interval_ms: float = ...,  # Defaults to -1.0 (inherit the publishing interval).
         queue_size: int = 0,
         discard_oldest: bool = False,
         poll_interval_ms: float | None = 2000.0,
