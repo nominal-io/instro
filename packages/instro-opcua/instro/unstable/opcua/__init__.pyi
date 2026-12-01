@@ -5,6 +5,24 @@ from types import TracebackType
 from typing import Never, Self, TypeAlias, TypeVar, final
 from uuid import UUID
 
+from .device import (
+    OpcUaAnonymousAuth as OpcUaAnonymousAuth,
+)
+from .device import (
+    OpcUaConnectionConfig as OpcUaConnectionConfig,
+)
+from .device import (
+    OpcUaDevice as OpcUaDevice,
+)
+from .device import (
+    OpcUaDeviceConfig as OpcUaDeviceConfig,
+)
+from .device import (
+    OpcUaSubscriptionConfig as OpcUaSubscriptionConfig,
+)
+from .device import (
+    OpcUaUsernameAuth as OpcUaUsernameAuth,
+)
 from .types import (
     AccessLevelExType,
     AccessLevelType,
@@ -113,7 +131,8 @@ class OpcUaClient:
     def enable_reconnects(self) -> None: ...
     def disable_reconnects(self) -> None: ...
     def get_node(self, path: RelativePath | str) -> Node: ...
-    def _translate(self, paths: Iterable[RelativePath | str]) -> list[Node]: ...
+    def _resolve_node(self, node_or_path: Node | RelativePath | str) -> Node: ...
+    def _resolve_nodes(self, nodes_or_paths: Iterable[Node | RelativePath | str]) -> list[Node]: ...
     @property
     def objects(self) -> Node: ...
     @property
@@ -236,4 +255,17 @@ class Subscription:
 
 def get_endpoints(endpoint_url: str, *, pki_dir: str | PathLike[str] | None = None) -> list[EndpointDescription]: ...
 
-__all__ = ["IdentityToken", "Node", "OpcUaClient", "OpcUaError", "Subscription", "get_endpoints"]
+__all__ = [
+    "IdentityToken",
+    "Node",
+    "OpcUaAnonymousAuth",
+    "OpcUaClient",
+    "OpcUaConnectionConfig",
+    "OpcUaDevice",
+    "OpcUaDeviceConfig",
+    "OpcUaError",
+    "OpcUaSubscriptionConfig",
+    "OpcUaUsernameAuth",
+    "Subscription",
+    "get_endpoints",
+]

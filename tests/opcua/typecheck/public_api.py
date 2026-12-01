@@ -1,7 +1,7 @@
 from datetime import timedelta
 from typing import assert_type
 
-from instro.unstable.opcua import Node, OpcUaClient, Subscription
+from instro.unstable.opcua import Node, OpcUaClient, OpcUaConnectionConfig, OpcUaDevice, OpcUaDeviceConfig, Subscription
 from instro.unstable.opcua.types import (
     AccessLevelExType,
     AttributePayload,
@@ -23,6 +23,12 @@ from instro.unstable.opcua.types import (
 )
 
 
+def configured_device() -> None:
+    config = OpcUaDeviceConfig(connection=OpcUaConnectionConfig(endpoint_url="opc.tcp://localhost"))
+    with OpcUaDevice("line_1", config) as device:
+        assert_type(device.client, OpcUaClient)
+
+
 def semantic_results(node: Node, client: OpcUaClient) -> None:
     assert_type(node.value, AttributeValue[Value])
     assert_type(node.value.value, Value | None)
@@ -40,7 +46,8 @@ def semantic_results(node: Node, client: OpcUaClient) -> None:
     assert_type(node.value.source_picoseconds, int | None)
     assert_type(node.value.server_picoseconds, int | None)
     assert_type(client.read_nodes([node], attribute="NodeId"), list[AttributeValue[AttributePayload]])
-    assert_type(client._translate(["/Objects"]), list[Node])
+    assert_type(client._resolve_node(node), Node)
+    assert_type(client._resolve_nodes([node, "/Objects"]), list[Node])
 
 
 def rejected_connection_options() -> None:
