@@ -8,6 +8,8 @@ from instro.unstable.opcua import OpcUaClient
 from instro.unstable.opcua.types import SecurityPolicy
 from tests.opcua.conftest import DefaultConnectionOptions
 
+UNREACHABLE_ENDPOINT = "opc.tcp://127.0.0.1:1"
+
 
 @pytest.mark.parametrize(
     ("spelling", "canonical", "uri_suffix"),
@@ -64,7 +66,7 @@ def test_invalid_connection_arguments_fail_before_network(
     options: dict[str, Any] = connection_options | invalid_opt
 
     with pytest.raises(error):
-        OpcUaClient.connect("opc.tcp://127.0.0.1:1", **options)
+        OpcUaClient.connect(UNREACHABLE_ENDPOINT, **options)
 
 
 def test_secure_connect_rejects_missing_application_certificate(
@@ -74,7 +76,7 @@ def test_secure_connect_rejects_missing_application_certificate(
 
     with pytest.raises(ValueError, match=r"missing-cert\.pem"):
         OpcUaClient.connect(
-            "opc.tcp://127.0.0.1:1",
+            UNREACHABLE_ENDPOINT,
             security_policy="Basic256Sha256",
             security_mode="SignAndEncrypt",
             **connection_options,

@@ -38,7 +38,7 @@ class OpcUaClient:
         certificate_path: str | PathLike[str] | None = None,
         private_key_path: str | PathLike[str] | None = None,
         pki_dir: str | PathLike[str] | None = None,
-        preferred_locales: list[str] | None = ...,
+        preferred_locales: list[str] | None = None,
         channel_lifetime: int | None = None,
         session_retry_limit: int | None = None,
         session_retry_initial_s: float | None = None,

@@ -255,48 +255,39 @@ impl OpcUaClient {
     ///         Trust and key-length checks still apply when false. Defaults to ``True``.
     ///     pki_dir (str | os.PathLike[str] | None): Native PKI directory.
     ///         Defaults to the native PKI location when omitted.
-    ///     preferred_locales (list[str]): Preferred locale IDs, in order. Defaults to ``[]``.
-    ///     channel_lifetime (int): Requested secure channel lifetime in milliseconds.
-    ///         Defaults to ``60000``.
-    ///     session_retry_limit (int): Native retry limit: ``-1`` for unlimited,
-    ///         ``0`` for none, or a positive count. Defaults to ``10``.
+    ///     preferred_locales (list[str] | None): Preferred locale IDs, in order.
+    ///     channel_lifetime (int | None): Requested secure channel lifetime in milliseconds.
+    ///     session_retry_limit (int | None): Native retry limit: ``-1`` for unlimited,
+    ///         ``0`` for none, or a positive count.
     ///     session_retry_initial_s (float | None): Initial reconnect backoff in seconds.
-    ///         The native default is 1 second.
     ///     session_retry_max_s (float | None): Maximum reconnect backoff in seconds.
-    ///         The native default is 30 seconds.
     ///     keep_alive_interval_s (float | None): Session keep-alive interval in seconds.
-    ///         The native default is 10 seconds.
-    ///     max_array_length (int): Maximum decoded array length; zero permits no
-    ///         array elements. Defaults to ``1000``.
-    ///     max_byte_string_length (int): Maximum decoded byte-string bytes; zero
-    ///         permits no bytes. Defaults to ``65535``.
-    ///     max_chunk_count (int): Maximum chunks per message; zero means unlimited.
-    ///         Defaults to ``5``.
-    ///     max_chunk_size (int): Maximum outgoing chunk bytes. Defaults to ``65535``.
-    ///     max_incoming_chunk_size (int): Maximum incoming chunk bytes. Defaults to ``65535``.
-    ///     max_message_size (int): Maximum outgoing message bytes; zero means
-    ///         unlimited. Defaults to ``327675``.
-    ///     max_string_length (int): Maximum decoded string bytes; zero permits no
-    ///         string content. Defaults to ``65535``.
-    ///     max_failed_keep_alive_count (int): Failed keep-alive limit before native
-    ///         closure; zero disables this limit. Defaults to ``0``.
+    ///     max_array_length (int | None): Maximum decoded array length. Zero permits no elements.
+    ///     max_byte_string_length (int | None): Maximum decoded byte-string length in bytes.
+    ///         Zero permits no bytes.
+    ///     max_chunk_count (int | None): Maximum chunks per message. Zero means unlimited.
+    ///     max_chunk_size (int | None): Maximum outgoing chunk size in bytes.
+    ///     max_incoming_chunk_size (int | None): Maximum incoming chunk size in bytes.
+    ///     max_message_size (int | None): Maximum outgoing message size in bytes.
+    ///         Zero means unlimited.
+    ///     max_string_length (int | None): Maximum decoded string size in bytes.
+    ///         Zero permits no string content.
+    ///     max_failed_keep_alive_count (int | None): Failed keep-alive limit before native closure.
+    ///         Zero disables this limit.
     ///     request_timeout_s (float | None): Ordinary request timeout in seconds.
-    ///         The native default is 60 seconds.
     ///     publish_timeout_s (float | None): Publish request timeout in seconds.
-    ///         The native default is 60 seconds.
     ///     min_publish_interval_ms (float | None): Client minimum publish interval in
-    ///         milliseconds. The native default is 100 ms.
+    ///         milliseconds.
     ///     ignore_clock_skew (bool): Ignore clock skew in native transport handling.
     ///         Defaults to ``False``.
-    ///     recreate_monitored_items_chunk (int): Maximum monitored items per
-    ///         restoration request. Defaults to ``1000``.
+    ///     recreate_monitored_items_chunk (int | None): Maximum monitored items per
+    ///         restoration request.
     ///     recreate_subscriptions (bool): Let native recovery transfer or recreate
     ///         subscriptions. Defaults to ``True``.
     ///     session_name (str | None): Requested session name. Defaults to
     ///         ``Instro OPC UA Client``. Passing None uses the native default.
-    ///     session_timeout (int): Requested session timeout in milliseconds.
-    ///         Defaults to ``60000``.
-    ///     session_nonce_length (int): CreateSession nonce length in bytes. Defaults to ``32``.
+    ///     session_timeout (int | None): Requested session timeout in milliseconds.
+    ///     session_nonce_length (int | None): CreateSession nonce length in bytes.
     ///     allow_plaintext_creds (bool): Allow sending a plaintext password for
     ///         username authentication. Defaults to ``False``.
     ///
@@ -331,7 +322,7 @@ impl OpcUaClient {
         certificate_path = None,
         private_key_path = None,
         pki_dir = None,
-        preferred_locales = Vec::new(),
+        preferred_locales = None,
         channel_lifetime = None,
         session_retry_limit = None,
         session_retry_initial_s = None,
@@ -486,9 +477,7 @@ impl OpcUaClient {
             security_mode,
         ));
 
-        let identity = identity
-            .map(Into::into)
-            .unwrap_or(opcua::client::IdentityToken::Anonymous);
+        let identity = identity.map_or(opcua::client::IdentityToken::Anonymous, Into::into);
 
         let connector = DialUrl {
             url: &endpoint_url,
