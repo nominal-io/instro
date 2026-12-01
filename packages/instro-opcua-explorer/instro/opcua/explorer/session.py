@@ -11,7 +11,7 @@ from typing import TypeVar
 from urllib.parse import urlsplit
 
 from instro.opcua import IdentityToken, Node, OpcUaClient, OpcUaError, get_endpoints
-from instro.opcua.types import MessageSecurityMode, NodeId, SecurityPolicy, UserTokenType
+from instro.opcua.types import MessageSecurityMode, SecurityPolicy, UserTokenType
 
 _T = TypeVar("_T")
 _MODES = {
@@ -140,7 +140,7 @@ class Session:
         return await asyncio.get_running_loop().run_in_executor(self.executor, fn)
 
     def connect(self, settings: ConnectionSettings) -> Node:
-        """Connect with the selected user identity and resolve the real Root folder."""
+        """Connect with the selected user identity and return the Root folder."""
         if settings.identity not in settings.channel.identities:
             raise _SetupError("Choose an identity supported by the selected endpoint.")
 
@@ -182,14 +182,7 @@ class Session:
 
         try:
             self.client.disable_reconnects()
-
-            # The public API exposes Objects but has no Root getter or empty-path lookup.
-            root = self.client.objects.get_child("<!Organizes>Root")
-
-            if root.node_id != NodeId("i=84"):
-                raise _SetupError("The server did not resolve the standard Root folder (i=84).")
-
-            return root
+            return self.client.root
 
         except BaseException:
             self.close()

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import keyword
 import re
 from dataclasses import dataclass
@@ -83,43 +82,34 @@ class NodeLocation:
 
     name: str
     path: str
-    expression: str
-    structured: bool
+    structured_path: str | None = None
 
     @classmethod
-    def of(cls, node: Node, root: Node) -> NodeLocation:
+    def of(cls, node: Node) -> NodeLocation:
         """Describe this node using its retained qualified browse names."""
-        route = node.browse_path.relative_path
-        prefix = root.browse_path.relative_path
+        names = [element.target_name for element in node.browse_path.relative_path.elements]
+        if not names:
+            return cls("Root", "")
 
-        if node.node_id == root.node_id:
-            path = str(prefix)
-            return cls("Root", path, json.dumps(path), False)
-
-        elements = route.elements
-
-        if str(route).startswith(str(prefix)):
-            elements = elements[len(prefix.elements) :]
-
-        names = [element.target_name for element in elements]
         canonical = RelativePath.from_qualified_names(names)
         path = str(canonical)
 
         try:
             if RelativePath(path) == canonical:
-                return cls(names[-1].name, path, repr(path), False)
+                return cls(names[-1].name, path)
         except ValueError:
             pass
 
         # The native text parser cannot round-trip every qualified name.
         args = ", ".join(f"QualifiedName({name.namespace_index}, {name.name!r})" for name in names)
-        return cls(names[-1].name, path, f"RelativePath.from_qualified_names([{args}])", True)
+        return cls(names[-1].name, path, f"RelativePath.from_qualified_names([{args}])")
 
     def snippet(self, attribute: str | None) -> str:
         """Build the Python lookup for the current tree or inspector focus."""
         name = _snake(self.name)
-        lines = ["from instro.opcua.types import QualifiedName, RelativePath"] if self.structured else []
-        lines.append(f"{name} = client.get_node({self.expression})")
+        lines = ["from instro.opcua.types import QualifiedName, RelativePath"] if self.structured_path else []
+        lookup = f"client.get_node({self.structured_path or repr(self.path)})" if self.path else "client.root"
+        lines.append(f"{name} = {lookup}")
         if attribute:
             prop = _snake(attribute)
             lines.append(f"{name}_{prop} = {name}.{prop}.value")

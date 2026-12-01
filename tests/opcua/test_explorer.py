@@ -10,9 +10,11 @@ from asyncua.server.server import Server
 from textual.pilot import Pilot
 from textual.widgets import DataTable, Input, Select, Tree
 
+from instro.opcua import Node, OpcUaClient
 from instro.opcua.explorer.app import ExplorerApp
+from instro.opcua.explorer.inspection import NodeLocation
 from instro.opcua.types import UserTokenType
-from tests.opcua.conftest import ServerNode
+from tests.opcua.conftest import AsyncRunner, ServerNode
 
 
 async def wait_until(condition: Callable[[], bool]) -> None:
@@ -105,24 +107,41 @@ def test_filter_reveals_unexpanded_node_and_inspector_refreshes(
         async with connected(endpoint, tmp_path) as (app, pilot):
             tree = app.screen.query_one("#tree", Tree)
             assert tree.root.is_collapsed and not tree.root.children
+            copied: list[str] = []
+            monkeypatch.setattr(app, "copy_to_clipboard", copied.append)
+            await pilot.press("y", "c")
+            assert copied == ["client.root", "root = client.root"]
+            copied.clear()
             table = app.screen.query_one(DataTable)
             await pilot.press("slash", "t", "m", "p", "r")
             await wait_until(lambda: "Value" in table.rows and str(table.get_row("Value")[1]) == "23.5")
             await pilot.press("enter")
             await wait_until(lambda: tree.cursor_node is not None and str(tree.cursor_node.label) == "2:Temperature")
-            copied: list[str] = []
-            monkeypatch.setattr(app, "copy_to_clipboard", copied.append)
             await pilot.press("y", "c", "tab", "c")
             assert copied == [
                 "/0:Objects/2:Rig/2:Temperature",
-                'temperature = client.get_node("/0:Objects/2:Rig/2:Temperature")',
-                'temperature = client.get_node("/0:Objects/2:Rig/2:Temperature")\ntemperature_value = temperature.value.value',
+                "temperature = client.get_node('/0:Objects/2:Rig/2:Temperature')",
+                "temperature = client.get_node('/0:Objects/2:Rig/2:Temperature')\ntemperature_value = temperature.value.value",
             ]
             server_node.set_attr(ua.AttributeIds.Value, ua.DataValue(ua.Variant(71.125, ua.VariantType.Double)))
             await wait_until(lambda: str(table.get_row("Value")[1]) == "71.125")
             assert str(table.get_row("Value")[2]) == "Good"
 
     asyncio.run(scenario())
+
+
+def test_snippet_resolves_browse_name_with_emoji(client: OpcUaClient, server: Server, run: AsyncRunner) -> None:
+    probe = run(server.nodes.objects.add_variable(2, "Probe🔥", 42.5))
+    try:
+        node = client.get_node("/Objects/2:Probe🔥")
+        snippet = NodeLocation.of(node).snippet("Value")
+        namespace: dict[str, object] = {"client": client}
+        exec(snippet, namespace)
+        selected = namespace["probe"]
+        assert isinstance(selected, Node) and selected.node_id == node.node_id
+        assert namespace["probe_value"] == 42.5
+    finally:
+        run(probe.delete())
 
 
 def test_late_read_cannot_repopulate_inspector_after_filter_loses_match(

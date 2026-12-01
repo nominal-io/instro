@@ -53,7 +53,7 @@ class BrowserScreen(Screen[str]):
         self.session, self.root, self.channel = session, root, channel
         self.finder: TreeFilter | None = None
         self.selected: Node | None = None
-        self.location = NodeLocation.of(root, root)
+        self.location = NodeLocation.of(root)
         self.samples: list[AttributeSample] = []
         self.stop_read: Event | None = None
         self.closing = False
@@ -124,10 +124,10 @@ class BrowserScreen(Screen[str]):
             self.query_one("#location", Static).update("No matching node")
             self.query_one("#timestamps", Static).update("")
         else:
-            self.location = NodeLocation.of(node, self.root)
+            self.location = NodeLocation.of(node)
             self.query_one("#location", Static).update(
                 Text(
-                    f"{plain_text(self.location.path)}\n{plain_text(str(node.node_id))}",
+                    f"{plain_text(self.location.path or 'Root')}\n{plain_text(str(node.node_id))}",
                     no_wrap=True,
                     overflow="ellipsis",
                 )
@@ -218,8 +218,15 @@ class BrowserScreen(Screen[str]):
     def action_copy_path(self) -> None:
         if self.selected is None:
             return
-        self.app.copy_to_clipboard(self.location.expression if self.location.structured else self.location.path)
-        self.status("Copied structured Python path" if self.location.structured else "Copied Instro browse path")
+        if self.location.structured_path:
+            self.app.copy_to_clipboard(self.location.structured_path)
+            self.status("Copied structured Python path")
+        elif self.location.path:
+            self.app.copy_to_clipboard(self.location.path)
+            self.status("Copied Instro browse path")
+        else:
+            self.app.copy_to_clipboard("client.root")
+            self.status("Copied Root lookup")
 
     def on_tree_node_expanded(self, event: Tree.NodeExpanded[Node]) -> None:
         self.run_worker(self.load(event.node))
