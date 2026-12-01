@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import enum
 import logging
+import typing
 from contextlib import nullcontext
-from enum import StrEnum
 from os import getenv
 from pathlib import Path
 from threading import Thread
 from time import time_ns
-from typing import TYPE_CHECKING, Annotated, Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 from urllib.parse import urlsplit
 
 import pydantic
@@ -88,7 +89,7 @@ class OpcUaConnectionConfig(_ConfigModel):
         return self
 
 
-class SamplingStrategy(StrEnum):
+class SamplingStrategy(enum.StrEnum):
     """The sampling method for the value of a node."""
 
     SUBSCRIPTION = "subscription"
@@ -110,12 +111,12 @@ class OpcUaSubscriptionConfig(_ConfigModel):
     sampling_interval_ms: float = pydantic.Field(strict=True)
     publishing_interval_ms: float | None = pydantic.Field(default=None, strict=True)
     poll_interval_ms: float | None = pydantic.Field(default=_DEFAULT_SUBSCRIPTION_POLL_INTERVAL_MS, gt=0, strict=True)
-    lifetime_count: Annotated[int, _UINT32_FIELD] | None = None
-    max_keep_alive_count: Annotated[int, _UINT32_FIELD] | None = None
-    max_notifications_per_publish: Annotated[int, _UINT32_FIELD] | None = None
+    lifetime_count: typing.Annotated[int, _UINT32_FIELD] | None = None
+    max_keep_alive_count: typing.Annotated[int, _UINT32_FIELD] | None = None
+    max_notifications_per_publish: typing.Annotated[int, _UINT32_FIELD] | None = None
     priority: int | None = pydantic.Field(default=None, strict=True, ge=0, le=255)
     publishing_enabled: bool | None = None
-    queue_size: Annotated[int, _UINT32_FIELD] = _DEFAULT_SUBSCRIPTION_QUEUE_SIZE
+    queue_size: typing.Annotated[int, _UINT32_FIELD] = _DEFAULT_SUBSCRIPTION_QUEUE_SIZE
     discard_oldest: bool | None = None
 
 
