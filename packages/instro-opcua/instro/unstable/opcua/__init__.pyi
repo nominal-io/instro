@@ -116,7 +116,7 @@ class OpcUaClient:
         sampling_interval_ms: float = ...,
         queue_size: int = 0,
         discard_oldest: bool = False,
-        poll_interval_ms: float | None = 0.2,
+        poll_interval_ms: float | None = 2000.,
     ) -> Subscription: ...
     def __enter__(self) -> OpcUaClient: ...
     def __exit__(

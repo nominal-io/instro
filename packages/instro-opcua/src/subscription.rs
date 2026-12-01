@@ -203,7 +203,7 @@ impl OpcUaClient {
         sampling_interval_ms = -1.0,
         queue_size = 0,
         discard_oldest = false,
-        poll_interval_ms = 0.2,
+        poll_interval_ms = 2000.,
     ))]
     fn subscribe_py(
         &self,
