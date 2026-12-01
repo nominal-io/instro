@@ -16,6 +16,14 @@ from instro.opcua.types import NodeId, RelativePath
 from tests.opcua.conftest import AsyncRunner
 
 
+def test_root_property_returns_browsable_root_folder(client: OpcUaClient) -> None:
+    root = client.root
+    assert root.node_id == NodeId("i=84")
+    assert root.browse_path.starting_node == root.node_id
+    assert root.browse_path.relative_path.elements == []
+    assert root.get_child("/Objects").node_id == client.objects.node_id
+
+
 def test_nested_navigation_retains_rooted_path(client: OpcUaClient):
     rig = client.get_node("/Objects/2:Rig")
     node = rig.get_child(RelativePath("/2:Temperature"))
