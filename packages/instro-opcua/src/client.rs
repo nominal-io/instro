@@ -1,6 +1,7 @@
 use std::future::ready;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Instant;
 
 use futures_util::TryStreamExt;
 use opcua::client::ClientBuilder;
@@ -405,6 +406,17 @@ impl OpcUaClient {
         let request_timeout = request_timeout_s.map(normalize_secs).transpose()?;
         let publish_timeout = publish_timeout_s.map(normalize_secs).transpose()?;
         let pki_dir = pki_dir.or_else(config::pki_dir);
+
+        if keep_alive_interval.is_some_and(|interval| interval.is_zero()) {
+            return Err(PyValueError::new_err("zero keep-alive interval"));
+        }
+
+        if min_publish_interval.is_some_and(|interval| {
+            let now = Instant::now();
+            now.checked_sub(interval).is_none() || now.checked_add(interval).is_none()
+        }) {
+            return Err(PyValueError::new_err("invalid minimum publish interval"));
+        }
 
         config::validate_certificate_paths(
             certificate_path.as_deref(),

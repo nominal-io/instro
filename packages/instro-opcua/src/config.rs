@@ -298,13 +298,17 @@ pub fn normalize_millis(maybe_millis: f64) -> PyResult<Duration> {
     let interval = validate_interval(maybe_millis / 1000.0)?;
     Duration::try_from_secs_f64(interval).map_err(|_| {
         PyValueError::new_err(format!(
-            "interval {interval}ms exceeds the native clock range"
+            "interval {maybe_millis}ms exceeds the native clock range"
         ))
     })
 }
 
 pub fn normalize_secs(maybe_secs: f64) -> PyResult<Duration> {
     let interval = validate_interval(maybe_secs)?;
+    if interval > 365.0 * 24.0 * 60.0 * 60.0 {
+        return Err(PyValueError::new_err("interval exceeds 365 days"));
+    }
+
     Duration::try_from_secs_f64(interval).map_err(|_| {
         PyValueError::new_err(format!(
             "interval {interval}s exceeds the native clock range"
