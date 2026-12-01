@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.26.0](https://github.com/nominal-io/instro/compare/instro-v1.25.0...instro-v1.26.0) (2026-12-01)
+
+
+### Features
+
+* **docs:** thumbnail gallery for the supported instruments page ([#800](https://github.com/nominal-io/instro/issues/800)) ([9126ec6](https://github.com/nominal-io/instro/commit/9126ec61f7988259b18b628b2f0bfff6a9dd5dd3))
+* **opcua:** add a terminal address space explorer ([#802](https://github.com/nominal-io/instro/issues/802)) ([07ebf17](https://github.com/nominal-io/instro/commit/07ebf17849be69830b2755ad5cd0f437de81f7db))
+
 ## [1.25.0](https://github.com/nominal-io/instro/compare/instro-v1.24.0...instro-v1.25.0) (2026-12-01)
 
 

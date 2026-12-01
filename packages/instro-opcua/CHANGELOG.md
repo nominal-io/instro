@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/nominal-io/instro/compare/instro-opcua-v1.0.0...instro-opcua-v1.1.0) (2026-12-01)
+
+
+### Features
+
+* **opcua:** add a terminal address space explorer ([#802](https://github.com/nominal-io/instro/issues/802)) ([07ebf17](https://github.com/nominal-io/instro/commit/07ebf17849be69830b2755ad5cd0f437de81f7db))
+* **opcua:** expose the root folder on OpcUaClient ([#798](https://github.com/nominal-io/instro/issues/798)) ([9755545](https://github.com/nominal-io/instro/commit/9755545cd9e91a875faac197ea83a299238e7858))
+
 ## 1.0.0 (2026-12-01)
 
 
