@@ -140,6 +140,10 @@ build-docs: _check-docs-python
 update-instrument-db: _check-docs-python
     cd docs/_ext && uv run --group docs python -m instrument_db
 
+# cut the background out of a product photo and save it as docs/instruments/images/<driver_type>/<id>.webp for the Instruments gallery (needs network on first run, for the model)
+instrument-thumbnail photo driver_type id:
+    cd docs/_ext && uv run --no-project --with 'rembg[cpu]' --with pillow python -m instrument_db.thumbnail {{absolute_path(photo)}} --out ../instruments/images/{{driver_type}} --name {{id}}
+
 # live-preview the docs on http://127.0.0.1:8000, rebuilding on page, example, or docstring changes
 serve-docs: _check-docs-python
     OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES uv run --group docs --with sphinx-autobuild sphinx-autobuild -j auto -b dirhtml docs docs/_build/dirhtml --watch instro --watch packages --watch examples --ignore "*/docs/examples/*"

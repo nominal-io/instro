@@ -1,5 +1,5 @@
-/* Search, filter, and regroup the instrument list on /instruments/. The page works without this: the full
-   lists are in the HTML. Entries come from the JSON the build embeds (#idb-data). */
+/* Search, filter, and regroup the instrument gallery on /instruments/. The page works without this: every card
+   is in the HTML, and the type tiles link to their pages. Entries come from the JSON the build embeds (#idb-data). */
 (function () {
   "use strict";
 
@@ -9,12 +9,11 @@
 
   var entries = JSON.parse(dataEl.textContent);
   var input = root.querySelector(".idb-search");
-  var categorySelect = root.querySelector(".idb-category");
   var status = root.querySelector(".idb-status");
   var results = root.querySelector(".idb-results");
-  var resultsBody = results.querySelector("tbody");
   var browses = root.querySelectorAll(".idb-browse");
-  var items = root.querySelectorAll(".idb-item");
+  var items = root.querySelectorAll(".idb-card");
+  var typeTiles = root.querySelectorAll(".idb-type");
   var driverChips = root.querySelectorAll("[data-driver]");
   var viewChips = root.querySelectorAll("[data-view]");
 
@@ -89,8 +88,33 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
-  function resultHtml(e) {
-    return '<tr><td><a href="' + esc(e.u) + '">' + esc(e.n) + "</a></td><td>" + esc(e.ct) + "</td><td>" + esc(e.t) + "</td></tr>";
+  // The same card the build writes (render.py _card), for the ranked search results.
+  function cardHtml(e) {
+    var img = e.i
+      ? '<span class="idb-card-img"><img src="' + esc(e.i) + '" alt="" loading="lazy" decoding="async"></span>'
+      : '<span class="idb-card-img idb-noimg"><img src="' + esc(e.ic) + '" alt="" loading="lazy" decoding="async"></span>';
+    return '<div class="idb-card">' + img + '<div class="idb-card-body"><a class="idb-card-link" href="' + esc(e.u) + '">' +
+      '<span class="idb-card-maker">' + esc(e.m) + '</span><span class="idb-card-model">' + esc(e.mo) + "</span></a>" +
+      '<span class="idb-card-meta"><span class="idb-card-type">' + esc(e.ct) + '</span><a class="idb-card-lib" href="' +
+      esc(e.lu) + '" data-driver="' + esc(e.t) + '" title="Show the instruments with a ' + esc(e.t) + ' driver">' +
+      esc(e.t) + "</a>" + (e.v ? '<span class="idb-card-sim">simulated</span>' : "") + "</span></div></div>";
+  }
+
+  // Each type tile counts what the other filters and the search leave in its type.
+  function updateTiles(qs) {
+    var counts = {};
+    entries.forEach(function (e) {
+      if (state.drivers.size && !state.drivers.has(e.t)) return;
+      if (qs.length && !score(e, qs)) return;
+      counts[e.c] = (counts[e.c] || 0) + 1;
+    });
+    typeTiles.forEach(function (t) {
+      var c = t.getAttribute("data-category");
+      var n = counts[c] || 0;
+      t.querySelector(".idb-type-count").textContent = n;
+      t.setAttribute("aria-pressed", String(state.category === c));
+      t.classList.toggle("is-empty", n === 0 && state.category !== c);
+    });
   }
 
   function render() {
@@ -106,17 +130,16 @@
         if (s) hits.push({ e: e, s: s, i: i });
       });
       hits.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-      resultsBody.innerHTML = hits.map(function (h) { return resultHtml(h.e); }).join("");
+      results.innerHTML = hits.map(function (h) { return cardHtml(h.e); }).join("");
       shown = hits.length;
       status.textContent = shown ? shown + (shown === 1 ? " result" : " results") : 'No instruments match "' + state.q + '". Try a manufacturer or model number.';
     } else {
       var visible = 0;
-      items.forEach(function (li) {
-        var ok = passesFilters(entries[+li.getAttribute("data-i")]);
-        li.hidden = !ok;
+      items.forEach(function (card) {
+        card.hidden = !passesFilters(entries[+card.getAttribute("data-i")]);
       });
       root.querySelectorAll(".idb-group").forEach(function (g) {
-        var any = g.querySelector(".idb-item:not([hidden])");
+        var any = g.querySelector(".idb-card:not([hidden])");
         g.hidden = !any;
       });
       // each instrument sits in one type group and one manufacturer group, so count one view
@@ -125,6 +148,7 @@
       status.textContent = shown + (shown === 1 ? " instrument" : " instruments");
     }
 
+    updateTiles(qs);
     results.hidden = !searching;
     browses.forEach(function (b) {
       b.hidden = searching || b.getAttribute("data-group") !== state.view;
@@ -150,14 +174,21 @@
   }
   function syncControls() {
     input.value = state.q;
-    categorySelect.value = state.category;
     driverChips.forEach(function (c) { c.setAttribute("aria-pressed", String(state.drivers.has(c.getAttribute("data-driver")))); });
     viewChips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.getAttribute("data-view") === state.view)); });
   }
   function update() { syncControls(); render(); writeUrl(); }
 
   input.addEventListener("input", function () { state.q = input.value; update(); });
-  categorySelect.addEventListener("change", function () { state.category = categorySelect.value; update(); });
+  // a type tile is a link to the type's page without JavaScript; with it, a toggle for that type's filter
+  typeTiles.forEach(function (t) {
+    t.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var c = t.getAttribute("data-category");
+      state.category = state.category === c ? "" : c;
+      update();
+    });
+  });
   driverChips.forEach(function (c) {
     c.addEventListener("click", function () {
       var d = c.getAttribute("data-driver");
@@ -168,6 +199,19 @@
   viewChips.forEach(function (c) {
     c.addEventListener("click", function () { state.view = c.getAttribute("data-view"); update(); });
   });
+  // a library tag on a card filters to that library (and clears the filter when it is the only one on), then brings
+  // the filters into view; without JavaScript it is a link to the library's page
+  // (in the capture phase, so no other script on the page sees a click that this one handles)
+  root.addEventListener("click", function (ev) {
+    var tag = ev.target.closest ? ev.target.closest(".idb-card-lib") : null;
+    if (!tag) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var d = tag.getAttribute("data-driver");
+    state.drivers = state.drivers.size === 1 && state.drivers.has(d) ? new Set() : new Set([d]);
+    update();
+    root.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }, true);
   // "/" focuses the search, as on most docs sites
   document.addEventListener("keydown", function (ev) {
     var tag = (ev.target.tagName || "").toLowerCase();
@@ -179,4 +223,23 @@
 
   readUrl();
   update();
+})();
+
+/* Play a YouTube short in place: the page carries a thumbnail, and the player (from youtube-nocookie.com, which sets
+   no cookies until it is played) is added on the first click. */
+(function () {
+  "use strict";
+  document.querySelectorAll(".yt-short-frame[data-yt]").forEach(function (frame) {
+    var button = frame.querySelector(".yt-short-play");
+    if (!button) return;
+    button.addEventListener("click", function () {
+      var player = document.createElement("iframe");
+      player.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(frame.getAttribute("data-yt")) +
+        "?autoplay=1&rel=0&playsinline=1";
+      player.title = frame.getAttribute("data-title") || "Video";
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.setAttribute("allowfullscreen", "");
+      frame.replaceChildren(player);
+    });
+  });
 })();
