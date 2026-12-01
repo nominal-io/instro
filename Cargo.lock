@@ -1021,7 +1021,7 @@ dependencies = [
 
 [[package]]
 name = "instro-opcua-py"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "async-channel",
  "async-opcua",
