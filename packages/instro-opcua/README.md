@@ -1,7 +1,5 @@
 # instro-opcua
 
-`instro.opcua` reads and writes OPC UA nodes from Python and publishes measurements through instro.
-
 Pre-compiled wheels are published to PyPI, and should be compatible with Python 3.10+*.
 
 Install via `pip`
