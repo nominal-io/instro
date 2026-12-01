@@ -1,5 +1,6 @@
 from typing import assert_type
 
+from instro.unstable.opcua import OpcUaClient
 from instro.unstable.opcua.types import (
     EnumDefinition,
     EnumField,
@@ -9,6 +10,11 @@ from instro.unstable.opcua.types import (
     StructureDefinition,
     StructureField,
 )
+
+
+def rejected_connection_options() -> None:
+    OpcUaClient.connect("opc.tcp://localhost", security_mode=3)  # type: ignore[arg-type]
+    OpcUaClient.connect("opc.tcp://localhost", request_timeout_s="slow")  # type: ignore[arg-type]
 
 
 def structure_fields(

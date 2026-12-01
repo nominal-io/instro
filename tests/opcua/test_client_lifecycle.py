@@ -5,11 +5,18 @@ from asyncio.streams import StreamReader, StreamWriter
 from pathlib import Path
 
 import pytest
-from typing_extensions import TypeAlias
+from asyncua import ua
+from asyncua.common.utils import ServiceError
+from asyncua.crypto.permission_rules import User, UserRole
+from asyncua.server.internal_server import InternalServer
+from asyncua.server.internal_session import InternalSession
+from asyncua.server.server import Server
+from asyncua.ua.status_codes import StatusCodes
+from typing_extensions import Any, TypeAlias
 
-from instro.unstable.opcua import OpcUaClient, get_endpoints
+from instro.unstable.opcua import IdentityToken, OpcUaClient, OpcUaError, get_endpoints
 from instro.unstable.opcua.types import MessageSecurityMode, SecurityPolicy
-from tests.opcua.conftest import AsyncRunner
+from tests.opcua.conftest import AsyncRunner, DefaultConnectionOptions
 
 from .server import start_server
 
@@ -79,6 +86,87 @@ def test_default_certificate_store_uses_local_data_directory(
         assert (tmp_path / "data/instro/opcua").is_dir()
     elif sys.platform == "darwin":
         assert (tmp_path / "Library/Application Support/instro/opcua").is_dir()
+
+
+@pytest.mark.parametrize(
+    ("mode", "wire_mode", "policy"),
+    [
+        ("None", ua.MessageSecurityMode.None_, "None"),
+        ("Sign", ua.MessageSecurityMode.Sign, "Basic256Sha256"),
+        ("SignAndEncrypt", ua.MessageSecurityMode.SignAndEncrypt, "Basic256Sha256"),
+    ],
+)
+def test_username_authentication_accepts_token_or_channel_encryption(
+    endpoint: str,
+    connection_options: DefaultConnectionOptions,
+    server: Server,
+    run: AsyncRunner,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    wire_mode: ua.MessageSecurityMode,
+    policy: str,
+):
+    def operator_only(
+        iserver: InternalServer,
+        username: str | None = None,
+        password: str | None = None,
+        certificate: Any | None = None,
+    ):
+        if (username, password) == ("operator", "secret"):
+            return User(role=UserRole.User, name="operator")
+        return None
+
+    endpoints = [item for item in server.iserver.endpoints if item.SecurityMode == wire_mode]
+    monkeypatch.setattr(server.iserver, "endpoints", endpoints)
+    monkeypatch.setattr(server.iserver.user_manager, "get_user", operator_only)
+
+    async def operator_is_connected() -> bool:
+        return any(
+            session.is_activated() and session.user.name == "operator"
+            for session in server.iserver._external_sessions.values()
+        )
+
+    with OpcUaClient.connect(
+        endpoint,
+        identity=IdentityToken.user_name("operator", "secret"),
+        security_policy=policy,
+        security_mode=mode,
+        **connection_options,
+    ):
+        assert run(operator_is_connected())
+
+
+@pytest.mark.parametrize("token_policy", ["", "http://opcfoundation.org/UA/SecurityPolicy#None"])
+def test_plaintext_username_requires_opt_in_before_session_creation(
+    endpoint: str,
+    connection_options: DefaultConnectionOptions,
+    server: Server,
+    monkeypatch: pytest.MonkeyPatch,
+    token_policy: str,
+):
+    description = next(item for item in server.iserver.endpoints if item.SecurityMode == ua.MessageSecurityMode.None_)
+    username_token = next(
+        token for token in description.UserIdentityTokens if token.TokenType == ua.UserTokenType.UserName
+    )
+    monkeypatch.setattr(username_token, "SecurityPolicyUri", token_policy)
+
+    async def reject_create_session(
+        self: InternalSession, params: ua.CreateSessionParameters, sockname: tuple[str, int] | None = None
+    ) -> ua.CreateSessionResult:
+        raise ServiceError(StatusCodes.BadTooManySessions)
+
+    monkeypatch.setattr(InternalSession, "create_session", reject_create_session)
+    identity = IdentityToken.user_name("operator", "test-password")
+
+    with pytest.raises(OpcUaError) as blocked:
+        OpcUaClient.connect(endpoint, identity=identity, **connection_options)
+
+    assert blocked.value.status_code.code == StatusCodes.BadSecurityPolicyRejected
+
+    with pytest.raises(OpcUaError) as reached_server:
+        OpcUaClient.connect(endpoint, identity=identity, allow_plaintext_creds=True, **connection_options)
+
+    assert reached_server.value.status_code.code == StatusCodes.BadTooManySessions
 
 
 @pytest.mark.parametrize("operation", ["discovery", "connect"])

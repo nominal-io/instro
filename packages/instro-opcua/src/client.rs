@@ -1,6 +1,7 @@
 use std::future::ready;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Instant;
 
 use futures_util::TryStreamExt;
 use opcua::client::ClientBuilder;
@@ -9,6 +10,7 @@ use opcua::client::Session;
 use opcua::client::SessionDropGuard;
 use opcua::client::SessionEventLoop;
 use opcua::client::transport::TcpConnector;
+use opcua::crypto::SecurityPolicy;
 use opcua::types as ua;
 use pyo3::exceptions::PyBaseException;
 use pyo3::exceptions::PyRuntimeError;
@@ -18,17 +20,61 @@ use tokio::sync::RwLock;
 use tokio::sync::watch;
 
 use crate::config;
+use crate::config::IdentityToken;
+use crate::config::normalize_millis;
+use crate::config::normalize_secs;
 use crate::error;
 use crate::util;
 use crate::values::EndpointDescription;
 
-struct DialUrl<'a>(&'a str);
+struct DialUrl<'a> {
+    url: &'a str,
+    require_encrypted_password: bool,
+}
 
 impl<'a> ConnectionSource for DialUrl<'a> {
     type Builder = &'a str;
 
-    fn get_connector(&self, _: &ua::EndpointDescription) -> Result<Self::Builder, ua::Error> {
-        Ok(self.0)
+    fn get_connector(
+        &self,
+        endpoint: &ua::EndpointDescription,
+    ) -> Result<Self::Builder, ua::Error> {
+        if !self.require_encrypted_password {
+            return Ok(self.url);
+        }
+
+        let channel_policy = SecurityPolicy::from_uri(endpoint.security_policy_uri.as_ref());
+        let channel_policy_encrypts = !matches!(
+            channel_policy,
+            SecurityPolicy::None | SecurityPolicy::Unknown
+        );
+
+        if endpoint.security_mode == ua::MessageSecurityMode::SignAndEncrypt
+            && channel_policy_encrypts
+        {
+            return Ok(self.url);
+        }
+
+        let token_encrypts = endpoint
+            .find_policy(ua::UserTokenType::UserName)
+            .is_some_and(|token| {
+                if token.security_policy_uri.is_empty() {
+                    return endpoint.security_mode == ua::MessageSecurityMode::Sign
+                        && channel_policy_encrypts;
+                }
+
+                let policy = SecurityPolicy::from_uri(token.security_policy_uri.as_ref());
+                !matches!(policy, SecurityPolicy::None | SecurityPolicy::Unknown)
+            });
+
+        if token_encrypts {
+            return Ok(self.url);
+        }
+
+        Err(ua::Error::new(
+            ua::StatusCode::BadSecurityPolicyRejected,
+            "Refusing to send a plaintext OPC UA password without allow_plaintext_creds=True",
+        ))
     }
 }
 
@@ -177,35 +223,267 @@ fn disconnected() -> PyErr {
 
 #[pymethods]
 impl OpcUaClient {
-    /// Connect anonymously with the native default connection settings.
+    /// Connect to an endpoint using native OPC UA connection and retry settings.
+    ///
+    /// Duration parameters accept finite nonnegative numbers in the units named
+    /// by each parameter. Passing None for an optional override uses the native
+    /// default. All settings after ``endpoint_url`` are keyword-only.
     ///
     /// Waiting releases the GIL. If Python interrupts the wait, cleanup starts
     /// in the background.
     ///
     /// Args:
     ///     endpoint_url (str): OPC UA server endpoint URL.
+    ///     identity (IdentityToken | None): User identity; ``None`` is anonymous.
+    ///     security_policy (SecurityPolicy | str): Policy value, canonical name,
+    ///         supported AES alias, or full policy URI. Defaults to ``None`` policy.
+    ///     security_mode (MessageSecurityMode | str): ``None``, ``Sign``, or
+    ///         ``SignAndEncrypt``; names are case-insensitive. Defaults to ``None`` mode.
+    ///     application_name (str): Application display name. Defaults to
+    ///         ``Nominal OPC UA Client``.
+    ///     application_uri (str): Application URI. Defaults to ``urn:nominal:opcua-client``.
+    ///     product_uri (str): Product URI. Defaults to an empty string.
+    ///     create_sample_keypair (bool): Generate a sample application key pair
+    ///         when native provisioning requires it. Defaults to ``False``.
+    ///     certificate_path (str | os.PathLike[str] | None): Application certificate
+    ///         path relative to the PKI directory; supply with ``private_key_path``. Defaults to ``None``.
+    ///     private_key_path (str | os.PathLike[str] | None): Application private key
+    ///         path relative to the PKI directory; supply with ``certificate_path``. Defaults to ``None``.
+    ///     trust_server_certs (bool): Automatically place server certificates in the
+    ///         native trusted store. Defaults to ``False``.
+    ///     verify_server_certs (bool): Verify hostname, application URI, and validity dates.
+    ///         Trust and key-length checks still apply when false. Defaults to ``True``.
+    ///     pki_dir (str | os.PathLike[str] | None): Native PKI directory.
+    ///         Defaults to the native PKI location when omitted.
+    ///     preferred_locales (list[str] | None): Preferred locale IDs, in order.
+    ///     channel_lifetime (int | None): Requested secure channel lifetime in milliseconds.
+    ///     session_retry_limit (int | None): Native retry limit: ``-1`` for unlimited,
+    ///         ``0`` for none, or a positive count.
+    ///     session_retry_initial_s (float | None): Initial reconnect backoff in seconds.
+    ///     session_retry_max_s (float | None): Maximum reconnect backoff in seconds.
+    ///     keep_alive_interval_s (float | None): Session keep-alive interval in seconds.
+    ///     max_array_length (int | None): Maximum decoded array length. Zero permits no elements.
+    ///     max_byte_string_length (int | None): Maximum decoded byte-string length in bytes.
+    ///         Zero permits no bytes.
+    ///     max_chunk_count (int | None): Maximum chunks per message. Zero means unlimited.
+    ///     max_chunk_size (int | None): Maximum outgoing chunk size in bytes.
+    ///     max_incoming_chunk_size (int | None): Maximum incoming chunk size in bytes.
+    ///     max_message_size (int | None): Maximum outgoing message size in bytes.
+    ///         Zero means unlimited.
+    ///     max_string_length (int | None): Maximum decoded string size in bytes.
+    ///         Zero permits no string content.
+    ///     max_failed_keep_alive_count (int | None): Failed keep-alive limit before native closure.
+    ///         Zero disables this limit.
+    ///     request_timeout_s (float | None): Ordinary request timeout in seconds.
+    ///     publish_timeout_s (float | None): Publish request timeout in seconds.
+    ///     min_publish_interval_ms (float | None): Client minimum publish interval in
+    ///         milliseconds.
+    ///     ignore_clock_skew (bool): Ignore clock skew in native transport handling.
+    ///         Defaults to ``False``.
+    ///     recreate_monitored_items_chunk (int | None): Maximum monitored items per
+    ///         restoration request.
+    ///     recreate_subscriptions (bool): Let native recovery transfer or recreate
+    ///         subscriptions. Defaults to ``True``.
+    ///     session_name (str | None): Requested session name. Defaults to
+    ///         ``Instro OPC UA Client``. Passing None uses the native default.
+    ///     session_timeout (int | None): Requested session timeout in milliseconds.
+    ///     session_nonce_length (int | None): CreateSession nonce length in bytes.
+    ///     allow_plaintext_creds (bool): Allow sending a plaintext password for
+    ///         username authentication. Defaults to ``False``.
     ///
     /// Returns:
     ///     OpcUaClient: An activated shared client.
     ///
     /// Raises:
+    ///     TypeError: A keyword or argument type is unsupported.
+    ///     ValueError: A setting is invalid.
+    ///     OverflowError: An integer is outside the range of its connection setting.
+    ///     OpcUaError: Native connection or activation fails.
     ///     KeyboardInterrupt: Python interrupts the connection wait.
     #[staticmethod]
-    #[pyo3(signature = (endpoint_url))]
-    fn connect(py: Python<'_>, endpoint_url: String) -> PyResult<Self> {
-        let mut builder = ClientBuilder::new()
-            .application_name(config::APPLICATION_NAME)
-            .application_uri(config::APPLICATION_URI);
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Python exposes each connection setting as a named argument"
+    )]
+    #[pyo3(signature =  (
+        endpoint_url,
+        *,
+        identity = None,
+        security_policy = SecurityPolicy::None,
+        security_mode = ua::MessageSecurityMode::None,
+        application_name = config::APPLICATION_NAME,
+        application_uri = config::APPLICATION_URI,
+        product_uri = "",
+        create_sample_keypair = false,
+        ignore_clock_skew = false,
+        recreate_subscriptions = true,
+        trust_server_certs = false,
+        verify_server_certs = true,
+        certificate_path = None,
+        private_key_path = None,
+        pki_dir = None,
+        preferred_locales = None,
+        channel_lifetime = None,
+        session_retry_limit = None,
+        session_retry_initial_s = None,
+        session_retry_max_s = None,
+        keep_alive_interval_s = None,
+        max_array_length = None,
+        max_byte_string_length = None,
+        max_chunk_count = None,
+        max_chunk_size = None,
+        max_incoming_chunk_size = None,
+        max_message_size = None,
+        max_string_length = None,
+        max_failed_keep_alive_count = None,
+        request_timeout_s = None,
+        publish_timeout_s = None,
+        min_publish_interval_ms = None,
+        recreate_monitored_items_chunk = None,
+        session_name = "Instro OPC UA Client",
+        session_timeout = None,
+        session_nonce_length = None,
+        allow_plaintext_creds = false,
+    ))]
+    fn connect(
+        py: Python<'_>,
+        endpoint_url: String,
+        identity: Option<IdentityToken>,
+        #[pyo3(from_py_with = config::extract_security_policy)] security_policy: SecurityPolicy,
+        #[pyo3(from_py_with = config::extract_security_mode)]
+        security_mode: ua::MessageSecurityMode,
+        application_name: &str,
+        application_uri: &str,
+        product_uri: &str,
+        create_sample_keypair: bool,
+        ignore_clock_skew: bool,
+        recreate_subscriptions: bool,
+        trust_server_certs: bool,
+        verify_server_certs: bool,
+        certificate_path: Option<PathBuf>,
+        private_key_path: Option<PathBuf>,
+        pki_dir: Option<PathBuf>,
+        preferred_locales: Option<Vec<String>>,
+        channel_lifetime: Option<u32>,
+        session_retry_limit: Option<i32>,
+        session_retry_initial_s: Option<f64>,
+        session_retry_max_s: Option<f64>,
+        keep_alive_interval_s: Option<f64>,
+        max_array_length: Option<usize>,
+        max_byte_string_length: Option<usize>,
+        max_chunk_count: Option<usize>,
+        max_chunk_size: Option<usize>,
+        max_incoming_chunk_size: Option<usize>,
+        max_message_size: Option<usize>,
+        max_string_length: Option<usize>,
+        max_failed_keep_alive_count: Option<u64>,
+        request_timeout_s: Option<f64>,
+        publish_timeout_s: Option<f64>,
+        min_publish_interval_ms: Option<f64>,
+        recreate_monitored_items_chunk: Option<usize>,
+        session_name: Option<&str>,
+        session_timeout: Option<u32>,
+        session_nonce_length: Option<usize>,
+        allow_plaintext_creds: bool,
+    ) -> PyResult<Self> {
+        let session_retry_limit = session_retry_limit
+            .map(config::validate_retry_limit)
+            .transpose()?;
 
-        if let Some(path) = config::pki_dir() {
-            builder = builder.pki_dir(path);
+        let session_retry_initial = session_retry_initial_s.map(normalize_secs).transpose()?;
+        let session_retry_max = session_retry_max_s.map(normalize_secs).transpose()?;
+        let keep_alive_interval = keep_alive_interval_s.map(normalize_secs).transpose()?;
+        let min_publish_interval = min_publish_interval_ms.map(normalize_millis).transpose()?;
+        let request_timeout = request_timeout_s.map(normalize_secs).transpose()?;
+        let publish_timeout = publish_timeout_s.map(normalize_secs).transpose()?;
+        let pki_dir = pki_dir.or_else(config::pki_dir);
+
+        if keep_alive_interval.is_some_and(|interval| interval.is_zero()) {
+            return Err(PyValueError::new_err("zero keep-alive interval"));
+        }
+
+        if min_publish_interval.is_some_and(|interval| {
+            let now = Instant::now();
+            now.checked_sub(interval).is_none() || now.checked_add(interval).is_none()
+        }) {
+            return Err(PyValueError::new_err("invalid minimum publish interval"));
+        }
+
+        config::validate_certificate_paths(
+            certificate_path.as_deref(),
+            private_key_path.as_deref(),
+        )?;
+
+        let mut builder = ClientBuilder::new()
+            .application_name(application_name)
+            .application_uri(application_uri)
+            .product_uri(product_uri)
+            .create_sample_keypair(create_sample_keypair)
+            .trust_server_certs(trust_server_certs)
+            .verify_server_certs(verify_server_certs)
+            .recreate_subscriptions(recreate_subscriptions)
+            .ignore_clock_skew(ignore_clock_skew);
+
+        macro_rules! apply_options {
+            ($($builder:ident . $method:ident),+ $(,)?) => {
+                $(if let Some(value) = $method {
+                    $builder = $builder.$method(value);
+                })+
+            };
+        }
+
+        apply_options! {
+            builder.session_retry_limit,
+            builder.session_retry_initial,
+            builder.session_retry_max,
+            builder.keep_alive_interval,
+            builder.min_publish_interval,
+            builder.request_timeout,
+            builder.publish_timeout,
+            builder.preferred_locales,
+            builder.channel_lifetime,
+            builder.max_array_length,
+            builder.max_byte_string_length,
+            builder.max_chunk_count,
+            builder.max_chunk_size,
+            builder.max_incoming_chunk_size,
+            builder.max_message_size,
+            builder.max_string_length,
+            builder.max_failed_keep_alive_count,
+            builder.recreate_monitored_items_chunk,
+            builder.session_name,
+            builder.session_timeout,
+            builder.session_nonce_length,
+            builder.pki_dir,
+            builder.certificate_path,
+            builder.private_key_path,
         }
 
         let factory = builder
             .client()
             .map_err(|errors| PyValueError::new_err(errors.join("; ")))?;
 
-        let endpoint = ua::EndpointDescription::from(endpoint_url.as_str());
+        if security_policy != SecurityPolicy::None {
+            // async-opcua discards credential load errors and unwraps the missing
+            // certificate or key during the secure handshake.
+            let store = factory.certificate_store().read();
+            store.read_own_cert().map_err(PyValueError::new_err)?;
+            store.read_own_pkey().map_err(PyValueError::new_err)?;
+        }
+
+        let endpoint = ua::EndpointDescription::from((
+            endpoint_url.as_str(),
+            security_policy.to_uri(),
+            security_mode,
+        ));
+
+        let identity = identity.map_or(opcua::client::IdentityToken::Anonymous, Into::into);
+
+        let connector = DialUrl {
+            url: &endpoint_url,
+            require_encrypted_password: !allow_plaintext_creds
+                && matches!(&identity, opcua::client::IdentityToken::UserName(..)),
+        };
 
         let (session, driver) = util::wait_cancellable(py, async {
             let endpoints = factory
@@ -218,7 +496,8 @@ impl OpcUaClient {
                 .with_endpoints(endpoints)
                 .connect_to_matching_endpoint(endpoint)
                 .map_err(error::native)?
-                .with_connector(DialUrl(&endpoint_url))
+                .with_connector(connector)
+                .user_identity_token(identity)
                 .build(factory.certificate_store().clone())
                 .map_err(error::native)
         })?;
