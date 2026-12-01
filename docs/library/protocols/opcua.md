@@ -95,7 +95,6 @@ connect again.
 ## Navigate from RootFolder
 
 `client.get_node(path)` interprets a string or `RelativePath` from RootFolder.
-Use `client.root` to access RootFolder directly.
 `client.objects`, `client.types`, and `client.views` expose the standard folders.
 `node.get_child(path)` starts at that Node and retains the accumulated path from
 RootFolder. Use `node.node_id` to identify a node and `node.browse_path` to inspect its path.
