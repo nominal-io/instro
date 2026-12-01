@@ -306,8 +306,6 @@ BasicBufferedPublisher(
 )
 ```
 
-If the wrapped publisher raises, the error is logged and that item is dropped; the background thread keeps publishing the rest of the queue.
-
 **Example:**
 
 ```python
@@ -375,6 +373,8 @@ QueuedPublisher(
     wait_for_queue: bool = False    # Wait for queue to empty on close
 )
 ```
+
+If the wrapped publisher raises, the error is logged and that item is dropped; the background thread keeps publishing the rest of the queue.
 
 **Example:**
 

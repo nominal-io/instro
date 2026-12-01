@@ -34,3 +34,4 @@ def test_publish_error_is_logged_and_does_not_stop_the_worker(caplog):
     assert sink.published == commands[1:]
     assert sink.close_count == 1
     assert "transient publish failure" in caplog.text
+    assert publisher._queue.unfinished_tasks == 0
