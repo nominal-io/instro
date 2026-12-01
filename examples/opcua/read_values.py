@@ -1,7 +1,7 @@
 """Read a batch of OPC UA values, checking each sample's quality.
 
-Run from the repository root:
-    uv run python examples/opcua/read_values.py ENDPOINT /Objects/2:Rig/2:Temperature /Objects/2:Rig/2:Boolean
+From the repository root, supply the endpoint and browse paths of a running server:
+    uv run python examples/opcua/read_values.py ENDPOINT PATH [PATH ...]
 """
 
 import argparse

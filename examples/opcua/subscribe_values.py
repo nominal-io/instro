@@ -1,7 +1,7 @@
 """Watch a variable's initial sample and subsequent notifications. Stop with Ctrl-C.
 
-Run from the repository root:
-    uv run python examples/opcua/subscribe_values.py ENDPOINT /Objects/2:Rig/2:Temperature
+From the repository root, supply the endpoint and browse path of a running server:
+    uv run python examples/opcua/subscribe_values.py ENDPOINT PATH
 """
 
 import argparse
