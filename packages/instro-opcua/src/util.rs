@@ -55,7 +55,7 @@ impl Drop for Driving {
 // spawning threads without importing `threading` first is extremely unlikely,
 // not going to change the impl here, just documenting it. This is no longer an
 // issue in 3.13+, though
-pub fn is_main_thread(py: Python<'_>) -> bool {
+pub(crate) fn is_main_thread(py: Python<'_>) -> bool {
     static MAIN_THREAD_ID: PyOnceLock<c_ulong> = PyOnceLock::new();
 
     let id_result = MAIN_THREAD_ID.get_or_try_init(py, || {
@@ -82,7 +82,7 @@ pub(crate) fn get_runtime(py: Python<'_>) -> PyResult<&'static Runtime> {
 const INTERRUPT_INTERVAL: Duration = Duration::from_millis(50);
 
 /// Wait for a spawned operation, leaving it running if Python interrupts the wait.
-pub fn wait_detached<F, T>(py: Python<'_>, fut: F) -> PyResult<T>
+pub(crate) fn wait_detached<F, T>(py: Python<'_>, fut: F) -> PyResult<T>
 where
     F: Future<Output = PyResult<T>> + Send + 'static,
     T: Send + 'static,
@@ -91,7 +91,7 @@ where
 }
 
 /// Wait with the GIL released through completion, without dispatching Python signals.
-pub fn wait<F, T>(py: Python<'_>, fut: F) -> PyResult<T>
+pub(crate) fn wait<F, T>(py: Python<'_>, fut: F) -> PyResult<T>
 where
     F: Future<Output = PyResult<T>> + Send,
     T: Send,
@@ -102,7 +102,7 @@ where
 }
 
 /// Wait for a future, dropping it if Python interrupts the wait.
-pub fn wait_cancellable<F, T>(py: Python<'_>, fut: F) -> PyResult<T>
+pub(crate) fn wait_cancellable<F, T>(py: Python<'_>, fut: F) -> PyResult<T>
 where
     F: Future<Output = PyResult<T>> + Send,
     T: Send,
@@ -114,7 +114,7 @@ where
     wait(py, wait_main_thread(fut))
 }
 
-pub async fn run_detached<F, T>(fut: F) -> PyResult<T>
+pub(crate) async fn run_detached<F, T>(fut: F) -> PyResult<T>
 where
     F: Future<Output = PyResult<T>> + Send + 'static,
     T: Send + 'static,

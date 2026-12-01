@@ -8,6 +8,7 @@ import pytest
 from typing_extensions import TypeAlias
 
 from instro.unstable.opcua import OpcUaClient, get_endpoints
+from instro.unstable.opcua.types import MessageSecurityMode, SecurityPolicy
 from tests.opcua.conftest import AsyncRunner
 
 from .server import start_server
@@ -15,9 +16,9 @@ from .server import start_server
 Endpoint: TypeAlias = tuple[str, int]
 
 ENDPOINTS: set[Endpoint] = {
-    ("http://opcfoundation.org/UA/SecurityPolicy#None", 1),
-    ("http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256", 2),
-    ("http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256", 3),
+    (SecurityPolicy.NONE.uri, int(MessageSecurityMode.NONE)),
+    (SecurityPolicy.BASIC256_SHA256.uri, int(MessageSecurityMode.SIGN)),
+    (SecurityPolicy.BASIC256_SHA256.uri, int(MessageSecurityMode.SIGN_AND_ENCRYPT)),
 }
 
 

@@ -17,7 +17,7 @@ use pyo3::prelude::*;
 use tokio::sync::RwLock;
 use tokio::sync::watch;
 
-use crate::config::{self};
+use crate::config;
 use crate::error;
 use crate::util;
 use crate::values::EndpointDescription;
@@ -326,6 +326,7 @@ fn get_endpoints(
         let mut builder = ClientBuilder::new()
             .application_name(config::APPLICATION_NAME)
             .application_uri(config::APPLICATION_URI)
+            // Discovery fails on the first connection failure.
             .session_retry_limit(0);
 
         if let Some(path) = pki_dir.or_else(config::pki_dir) {
@@ -392,12 +393,7 @@ pub(crate) mod lifecycle_tests {
             .client()
             .expect("native client configuration");
 
-        let endpoint = ua::EndpointDescription {
-            endpoint_url: server.endpoint_url().into(),
-            security_policy_uri: opcua::crypto::SecurityPolicy::None.to_uri().into(),
-            security_mode: ua::MessageSecurityMode::None,
-            ..Default::default()
-        };
+        let endpoint = ua::EndpointDescription::from(server.endpoint_url());
 
         let (session, driver) = factory
             .connect_to_matching_endpoint(endpoint, opcua::client::IdentityToken::Anonymous)
@@ -461,8 +457,8 @@ pub(crate) mod lifecycle_tests {
         let shutdown = client.shutdown();
         let address = server
             .endpoint_url()
-            .trim_start_matches("opc.tcp://")
-            .trim_end_matches('/')
+            .strip_prefix("opc.tcp://")
+            .expect("opc.tcp endpoint URL")
             .to_owned();
 
         drop(server);
