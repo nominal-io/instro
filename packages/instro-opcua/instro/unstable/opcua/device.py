@@ -9,7 +9,7 @@ from os import getenv
 from pathlib import Path
 from threading import Thread
 from time import time_ns
-from typing import TYPE_CHECKING, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 import pydantic
@@ -20,7 +20,7 @@ from instro.lib.config import load_config
 from instro.lib.publishers import Publisher
 from instro.lib.types import Measurement
 
-from .types import AttributePayload, AttributeValue, DataType, RelativePath, SecurityPolicy
+from .types import AttributeId, AttributePayload, AttributeValue, DataType, RelativePath, SecurityPolicy
 
 if TYPE_CHECKING:
     from . import IdentityToken, Node, OpcUaClient, Subscription
@@ -28,6 +28,10 @@ else:
     from instro.unstable._opcua import IdentityToken, Node, OpcUaClient, Subscription
 
 logger = logging.getLogger(__name__)
+
+_DEFAULT_SUBSCRIPTION_POLL_INTERVAL_MS = 1000.0
+_DEFAULT_SUBSCRIPTION_QUEUE_SIZE = 2
+_UINT32_FIELD = pydantic.Field(strict=True, ge=0, le=2**32 - 1)
 
 
 class _ConfigModel(pydantic.BaseModel):
@@ -60,7 +64,7 @@ class OpcUaConnectionConfig(_ConfigModel):
     pki_dir: Path | None = None
     certificate_path: Path | None = None
     private_key_path: Path | None = None
-    request_timeout_s: float = pydantic.Field(default=60.0, gt=0, strict=True)
+    request_timeout_s: float | None = pydantic.Field(default=None, gt=0, strict=True)
 
     @pydantic.field_validator("endpoint_url")
     @classmethod
@@ -105,14 +109,14 @@ class OpcUaSubscriptionConfig(_ConfigModel):
     kind: Literal[SamplingStrategy.SUBSCRIPTION] = SamplingStrategy.SUBSCRIPTION
     sampling_interval_ms: float = pydantic.Field(strict=True)
     publishing_interval_ms: float | None = pydantic.Field(default=None, strict=True)
-    poll_interval_ms: float | None = pydantic.Field(default=1000.0, gt=0, strict=True)
-    lifetime_count: int = pydantic.Field(default=60, strict=True, ge=0, le=2**32 - 1)
-    max_keep_alive_count: int = pydantic.Field(default=20, strict=True, ge=0, le=2**32 - 1)
-    max_notifications_per_publish: int = pydantic.Field(default=0, strict=True, ge=0, le=2**32 - 1)
-    priority: int = pydantic.Field(default=0, strict=True, ge=0, le=255)
-    publishing_enabled: bool = True
-    queue_size: int = pydantic.Field(default=2, strict=True, ge=0, le=2**32 - 1)
-    discard_oldest: bool = False
+    poll_interval_ms: float | None = pydantic.Field(default=_DEFAULT_SUBSCRIPTION_POLL_INTERVAL_MS, gt=0, strict=True)
+    lifetime_count: Annotated[int, _UINT32_FIELD] | None = None
+    max_keep_alive_count: Annotated[int, _UINT32_FIELD] | None = None
+    max_notifications_per_publish: Annotated[int, _UINT32_FIELD] | None = None
+    priority: int | None = pydantic.Field(default=None, strict=True, ge=0, le=255)
+    publishing_enabled: bool | None = None
+    queue_size: Annotated[int, _UINT32_FIELD] = _DEFAULT_SUBSCRIPTION_QUEUE_SIZE
+    discard_oldest: bool | None = None
 
 
 class OpcUaPollConfig(_ConfigModel):
@@ -264,7 +268,8 @@ class OpcUaDevice(Instrument):
         subscription = client.subscribe(
             nodes,
             publishing_interval_ms,
-            **options.model_dump(exclude={"kind", "publishing_interval_ms"}),
+            poll_interval_ms=options.poll_interval_ms,
+            **options.model_dump(exclude={"kind", "publishing_interval_ms", "poll_interval_ms"}, exclude_none=True),
         )
         worker = None
 
@@ -355,7 +360,7 @@ class OpcUaDevice(Instrument):
         channel = f"{node.browse_path.relative_path}.cmd"
 
         self.publish(self._package_command(channel, value, time_ns()))
-        node.set_attribute("Value", value, dtype=dtype)
+        node.set_attribute(AttributeId.VALUE, value, dtype=dtype)
 
     def close(self) -> None:
         """Drain subscription samples, close publishers, and disconnect the client."""
