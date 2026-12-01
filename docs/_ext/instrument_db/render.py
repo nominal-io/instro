@@ -419,7 +419,7 @@ def _nominal_section(r: InstrumentRecord) -> str:
         "<figcaption>An illustrative mock of the workbook. The channels are named for the instrument, and the "
         "traces are made up.</figcaption></figure>\n"
         '<p class="nbm-link">A workbook link looks like this: <code>https://app.gov.nominal.io/w/[workbook_id]...</code></p>'
-        f'<p class="nbm-cta"><a class="nbm-cta-button" href="{NOMINAL_CTA_URL}">Find if your company is using Nominal</a></p>'
+        f'<p class="nbm-cta"><a class="nbm-cta-button" href="{NOMINAL_CTA_URL}">Find out if your company is using Nominal</a></p>'
     )
     return "\n".join(
         [
@@ -437,7 +437,7 @@ def _nominal_section(r: InstrumentRecord) -> str:
 
 # nominal.io's own call to action, as its site header builds it on the platform overview page: ``from`` is the
 # page it was clicked on and ``cta`` is where on that page.
-NOMINAL_CTA_URL = "https://nominal.io/demo?from=%2Fplatform%2Foverview&amp;cta=site-header"
+NOMINAL_CTA_URL = "https://nominal.io/demo?from=%2Finstro%2Fdocs&amp;cta=find-out"
 
 VIDEOS_FILE = "_data/instrument_videos.json"
 

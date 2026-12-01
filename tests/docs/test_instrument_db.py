@@ -275,8 +275,8 @@ def test_stub_ends_with_the_code_that_sends_the_data_to_nominal_and_a_mock_of_th
     assert 'class="nbm"' in scope
     assert "myScope.ch1.waveform" in scope  # the channel the scope's mock plots, named for the instrument
     assert "https://app.gov.nominal.io/w/[workbook_id]..." in scope
-    assert "https://nominal.io/demo?from=%2Fplatform%2Foverview&amp;cta=site-header" in scope
-    assert "Find if your company is using Nominal" in scope
+    assert "https://nominal.io/demo?from=%2Finstro%2Fdocs&amp;cta=find-out" in scope
+    assert "Find out if your company is using Nominal" in scope
 
     pymeasure = stub_page(_smu(), tmp_path)
     assert "PymeasureInstrument(" in pymeasure

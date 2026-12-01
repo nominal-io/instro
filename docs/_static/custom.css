@@ -439,17 +439,19 @@ svg.nbm {
 .yue a.nbm-cta-button,
 .yue a.nbm-cta-button:hover {
   display: inline-block;
-  padding: 0.55rem 1.1rem;
-  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
   background-image: none;
-  color: var(--sy-c-background);
-  background-color: var(--sy-c-bold);
-  border: 1px solid var(--sy-c-bold);
-  border-radius: 0.5rem;
+  color: var(--sy-c-text);
+  background-color: transparent;
+  border: 1px solid var(--sy-c-border, currentColor);
+  border-radius: 0.375rem;
 }
 .yue a.nbm-cta-button:hover {
-  opacity: 0.88;
+  border-color: var(--sy-c-bold);
+  color: var(--sy-c-bold);
 }
 .nbm-link code {
   overflow-wrap: anywhere;
