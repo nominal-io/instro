@@ -10,12 +10,20 @@ myst:
 {.lead}
 Use the synchronous OPC UA client to browse nodes, read and write attributes, and subscribe to changes.
 
-Install the client in your project, then open a Python session to run the examples.
+## Install
+
+Install the OPC UA extra with `uv` or `pip`. The extra is also included in `instro[all]`.
 
 ```bash
-uv add instro-opcua
-uv run python
+uv add "instro[opcua]"
 ```
+
+```bash
+pip install "instro[opcua]"
+```
+
+To install the standalone package, run `uv add instro-opcua` or `pip install instro-opcua`.
+If you used a prerelease checkout, update your imports from `instro.unstable.opcua` to `instro.opcua`.
 
 ## Connect and read
 

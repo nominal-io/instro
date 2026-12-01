@@ -54,6 +54,7 @@ mccdaq = ["instro-daq-mcc"]
 i2c = ["instro-i2c-aardvark"]
 aardvark = ["instro-i2c-aardvark"]
 ethernetip = ["instro-ethernetip"]
+opcua = ["instro-opcua"]
 contrib = ["instro-contrib"]
 unstable = ["instro-unstable"]
 pymeasure = ["instro-pymeasure"]
@@ -65,6 +66,7 @@ all = [
     "instro-daq-mcc",
     "instro-i2c-aardvark",
     "instro-ethernetip",
+    "instro-opcua",
     "instro-contrib",
     "instro-unstable",
     "instro-pymeasure",

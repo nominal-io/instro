@@ -95,6 +95,7 @@ Available packages:
 | **I2C** | `i2c` | All I2C packages |
 |  | `aardvark` | TotalPhase Aardvark package |
 | **EtherNet** | `ethernetip` | EtherNet/IP support |
+| **OPC UA** | `opcua` | OPC UA client and configured devices |
 | **Plotting** | `plot` | Plotly publisher, with `anywidget` for live notebook plots |
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
