@@ -18,9 +18,6 @@ _*Only Python 3.11-3.14 are tested in CI_
 
 ## Quick Start
 
-Both examples use a local test server at `opc.tcp://127.0.0.1:4840` with anonymous access and security mode and policy `None`.
-Under `/Objects/2:PLC1/2:MAIN`, provide numeric variables `2:fTankTemperature` and `2:fTankFill` and a writable Boolean `2:bValve` initialized to `False`.
-
 Use `OpcUaDevice` to define a connection to an OPC UA server declaratively, and use instro's `FilePublisher`
 to log measurements in JSON Lines format under `./telemetry`.
 
@@ -47,9 +44,7 @@ with OpcUaDevice("test_server", config, publishers=[log]) as device:
     print(measurement.latest)
 ```
 
-Use `OpcUaClient` and `Node` for direct access to the server. The example connects anonymously by default.
-To use a test account, set `OPCUA_USERNAME` and `OPCUA_PASSWORD` and use a test endpoint that supports encrypted username tokens,
-and trust its server certificate in the client's certificate store.
+Use `OpcUaClient` and `Node` for more direct interaction with the server.
 
 ```python
 import os
@@ -58,19 +53,20 @@ from instro.opcua import IdentityToken, OpcUaClient
 from instro.opcua.types import AttributeId, DataType
 
 ENDPOINT = "opc.tcp://127.0.0.1:4840"
-identity = None
-if "OPCUA_USERNAME" in os.environ:
-    identity = IdentityToken.user_name(os.environ["OPCUA_USERNAME"], os.environ["OPCUA_PASSWORD"])
+USER=os.environ["OPCUA_USERNAME"]
+PASS=os.environ["OPCUA_PASSWORD"]
 
-with OpcUaClient.connect(ENDPOINT, identity=identity) as client:
+with OpcUaClient.connect(
+    ENDPOINT,
+    identity=IdentityToken.user_name(username=USER, password=PASS)
+) as client:
     # Use a fully specified path or browse one child at a time.
     tank_temp_node = client.get_node("/Objects/2:PLC1/2:MAIN/2:fTankTemperature")
-    tank_fill_node = (
-        client.objects.get_child("/2:PLC1")
-        .get_child("/2:MAIN")
-        .get_child("/2:fTankFill")
-    )
     valve_node = client.objects.get_child("/2:PLC1/2:MAIN/2:bValve")
+    tank_fill_node = client.objects\
+        .get_child("/2:PLC1")\
+        .get_child("/2:MAIN")\
+        .get_child("/2:fTankFill")
 
     # Read standard attributes with named getters or get_attribute().
     temp_sample = tank_temp_node.value
@@ -82,7 +78,7 @@ with OpcUaClient.connect(ENDPOINT, identity=identity) as client:
     else:
         print(temp_sample.status.name())
 
-    # Write the simulated valve, then restore it with a typed write.
+    # Write to the valve node, then restore it with a typed write.
     before_sample = valve_node.value
     assert before_sample.status.is_good and before_sample.value is False
     valve_node.value = True
