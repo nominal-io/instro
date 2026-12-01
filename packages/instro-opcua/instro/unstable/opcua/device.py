@@ -233,7 +233,12 @@ class OpcUaDevice(Instrument):
         split as needed to fit the client's decoded array limit.
         """
         if self._client is not None:
-            return
+            if self._sampling is None or self._sampling[1].is_alive():
+                return
+            subscription, _ = self._sampling
+            with self._client:
+                self._client = self._sampling = None
+                subscription.close()
 
         options = self._config.sampling
         if isinstance(options, OpcUaPollConfig):
@@ -288,6 +293,9 @@ class OpcUaDevice(Instrument):
                     logger.exception("Failed to publish an OPC UA sample for %s", node.browse_path.relative_path)
         except Exception:
             logger.exception("OPC UA subscription for %s stopped", self.name)
+        else:
+            if self._client is not None:
+                logger.error("OPC UA subscription for %s stopped unexpectedly", self.name)
 
     def _sample_measurement(self, node: Node, sample: AttributeValue[AttributePayload]) -> Measurement:
         if not sample.status.is_good:
