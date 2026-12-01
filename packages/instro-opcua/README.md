@@ -2,13 +2,19 @@
 
 `instro.opcua` reads and writes OPC UA nodes from Python and publishes measurements through instro.
 
-Install with Python 3.11–3.14.
+Install via `pip`
 
-```sh
-python -m pip install instro-opcua
+```bash
+pip install instro[opcua]
 ```
 
-Start a local test server at `opc.tcp://127.0.0.1:4840` with anonymous access, security mode and policy `None`, and a readable `/Objects/Server/ServiceLevel` node.
+or `uv`
+
+```bash
+uv add instro[opcua]
+```
+
+Use Python 3.11–3.14. Start a local test server at `opc.tcp://127.0.0.1:4840` with anonymous access, security mode and policy `None`, and a readable `/Objects/Server/ServiceLevel` node.
 
 ## OpcUaDevice quick start
 
