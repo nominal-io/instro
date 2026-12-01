@@ -85,10 +85,12 @@ impl Subscription {
         };
 
         let (index, value) = sample;
-        let node = self.nodes.get(index).ok_or(error::status(
-            ua::StatusCode::BadUnknownResponse,
-            "notification referenced an unknown Node",
-        ))?;
+        let node = self.nodes.get(index).ok_or_else(|| {
+            error::status(
+                ua::StatusCode::BadUnknownResponse,
+                "notification referenced an unknown Node",
+            )
+        })?;
 
         let value = PyAttributeValue::from_native(py, self.attribute, value);
         Ok(Some((node.clone(), value)))
