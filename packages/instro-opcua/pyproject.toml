@@ -1,6 +1,6 @@
 [project]
 name = "instro-opcua"
-version = "0.1.0"
+version = "1.0.0"
 description = "Synchronous OPC UA client primitives with typed attribute values"
 readme = "README.md"
 keywords = ["opcua", "opc-ua", "industrial-automation", "instrument-control"]
