@@ -23,21 +23,21 @@ to log measurements in JSON Lines format under `./telemetry`.
 
 ```python
 from instro.lib import FilePublisher
-from instro.opcua import OpcUaDevice
+from instro.opcua import OpcUaDevice, OpcUaDeviceConfig
 
 log = FilePublisher(directory="telemetry", format="jsonl")
 
 tank_temp = "/Objects/2:PLC1/2:MAIN/2:fTankTemperature"
-config = {
-    "connection": {"endpoint_url": "opc.tcp://127.0.0.1:4840"},
-    "nodes": {"tank-temp": tank_temp},
-    "sampling": {
+config = OpcUaDeviceConfig(
+    connection={"endpoint_url": "opc.tcp://127.0.0.1:4840"},
+    nodes={"tank-temp": tank_temp},
+    sampling={
         "kind": "subscription",
         "publishing_interval_ms": 100,  # Request notifications every 100 ms.
         "sampling_interval_ms": 50,  # Request a sample every 50 ms.
         "queue_size": 4,  # Request room for four samples per monitored node.
     },
-}
+)
 
 with OpcUaDevice("test_server", config, publishers=[log]) as device:
     measurement = device.read(tank_temp)
