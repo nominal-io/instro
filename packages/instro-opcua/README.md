@@ -1,6 +1,6 @@
 # instro-opcua
 
-Precompiled wheels are available on PyPI for Python 3.10+*.
+Precompiled wheels are available on PyPI for Python 3.11+*.
 
 Install via `pip`
 
