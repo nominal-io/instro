@@ -18,7 +18,7 @@ _*Only Python 3.11-3.14 are tested in CI_
 
 ## Quick Start
 
-Use `OpcUaDevice` to define a connection to an OPC UA server declaratively, and use instro's `FilePublisher`
+Use `OpcUaDevice` to [define a connection to an OPC UA server declaratively](https://dev.nominal.io/instro/ref/protocols/instro.opcua.OpcUaDeviceConfig/), and use instro's `FilePublisher`
 to log measurements in JSON Lines format under `./telemetry`.
 
 ```python
