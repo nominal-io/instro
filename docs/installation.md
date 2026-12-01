@@ -72,6 +72,8 @@ Here is a table of available packages:
 |  | `unstable` | Experimental unstable modules |
 |  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
 
+Install the standalone [OPC UA client](/library/protocols/opcua.md) with `uv add instro-opcua` or `pip install instro-opcua`.
+
 ## Using Nominal Connect
 
 If you're a Nominal Connect user, you don't need to install `instro` yourself. Just add it to your packages list in your `app.connect` file, and Nominal Connect will install it into your Python environment automatically. Use any of the [additional packages](#additional-packages) above to pull in more support.

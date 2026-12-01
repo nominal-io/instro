@@ -102,6 +102,8 @@ Available packages:
 
 See [Installation](https://instro.nominal.io/installation) for more info.
 
+Install the standalone [OPC UA client](https://instro.nominal.io/library/protocols/opcua/) with `uv add instro-opcua` or `pip install instro-opcua`.
+
 ## [Supported devices](https://instro.nominal.io/instruments)
 
 <!-- --8<-- [start:supported-devices] -->

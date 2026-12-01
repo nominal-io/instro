@@ -81,6 +81,33 @@
         }
       ]
     },
+    "packages/instro-opcua": {
+      "release-type": "simple",
+      "component": "instro-opcua",
+      "initial-version": "1.0.0",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "Cargo.toml",
+          "jsonpath": "$.package.version"
+        },
+        {
+          "type": "toml",
+          "path": "pyproject.toml",
+          "jsonpath": "$.project.version"
+        },
+        {
+          "type": "toml",
+          "path": "/Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-opcua-py')].version"
+        },
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-opcua')].version"
+        }
+      ]
+    },
     "packages/instro-contrib": {
       "release-type": "python",
       "component": "instro-contrib"

@@ -158,6 +158,8 @@ To force a specific version (for example when a `!` commit should not ship as a 
 
 Only commits that touch files shipped in the `instro` wheel (or its PyPI metadata: `pyproject.toml`, `README.md`) bump the root `instro` version. The root component's `exclude-paths` in [`.github/release-please-config.json`](.github/release-please-config.json) lists the top-level directories that don't ship (`packages`, `crates`, `tests`, `docs`, `examples`, `res`, and the CI/agent-tooling directories), so work confined to `packages/instro-unstable` or `.github/workflows` no longer cuts an `instro` release (#477). If you add a top-level directory that isn't part of the package, add it there.
 
+`instro-opcua` ships platform wheels and a source distribution through the [release workflow](.github/workflows/release-please-publish.yml). Configure a pending PyPI trusted publisher for `instro-opcua` with repository `nominal-io/instro` and workflow `release-please-publish.yml` before the first publish.
+
 ### Rust crate releases
 
 Pure-Rust crates under `crates/` that are published to crates.io are managed by release-please with `release-type: rust`. They are versioned independently from the Python packages and from each other. The public crate names are their Cargo package names, but release-please component names may differ to avoid GitHub tag collisions with Python packages; for example, the Rust EtherNet/IP crate uses `instro-ethernetip-rs` tags while the Python wrapper keeps `instro-ethernetip` tags.
