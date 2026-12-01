@@ -40,6 +40,10 @@ TEMPERATURE = "/Objects/2:Rig/2:Temperature"
         ),
         ({"nodes": {"temperature": ""}}, ("nodes",)),
         ({"nodes": {"temperature": "/Objects/<"}}, ("nodes",)),
+        (
+            {"sampling": {"kind": "subscription", "sampling_interval_ms": 100, "attribute": "Historizing"}},
+            ("sampling", "subscription", "attribute"),
+        ),
         ({"node": {}}, ("node",)),
     ],
 )
@@ -119,7 +123,9 @@ def test_autostart_subscription_publishes_fallback_samples(
     create_subscription.assert_awaited_once()
     assert create_subscription.call_args.args[0].RequestedPublishingInterval == wire_interval_ms
     create_items.assert_awaited_once()
-    requested = create_items.call_args.args[0].ItemsToCreate[0].RequestedParameters
+    item = create_items.call_args.args[0].ItemsToCreate[0]
+    assert item.ItemToMonitor.AttributeId == AttributeIds.Value
+    requested = item.RequestedParameters
     assert (requested.SamplingInterval, requested.QueueSize) == (sampling_interval_ms, 2)
 
 

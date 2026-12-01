@@ -92,21 +92,20 @@ class SamplingStrategy(StrEnum):
 
 
 class OpcUaSubscriptionConfig(_ConfigModel):
-    """Monitor one attribute across all nodes configured on the device.
+    """Monitor the Value attribute of all nodes configured on the device.
 
     All intervals are in milliseconds. If ``publishing_interval_ms`` is unset,
     it uses ``sampling_interval_ms``. A nonpositive publishing interval requests
     the fastest supported publishing interval. ``poll_interval_ms`` defaults to
     1000 milliseconds for nodes with no recent notification. Set it to ``None``
-    to disable fallback reads. The attribute defaults to Value. The device
-    requests a queue of two notifications per monitored item by default.
+    to disable fallback reads. The device requests a queue of two notifications
+    per monitored item by default.
     """
 
     kind: Literal[SamplingStrategy.SUBSCRIPTION] = SamplingStrategy.SUBSCRIPTION
     sampling_interval_ms: float = pydantic.Field(strict=True)
     publishing_interval_ms: float | None = pydantic.Field(default=None, strict=True)
     poll_interval_ms: float | None = pydantic.Field(default=1000.0, gt=0, strict=True)
-    attribute: str | pydantic.StrictInt | None = None
     lifetime_count: int = pydantic.Field(default=60, strict=True, ge=0, le=2**32 - 1)
     max_keep_alive_count: int = pydantic.Field(default=20, strict=True, ge=0, le=2**32 - 1)
     max_notifications_per_publish: int = pydantic.Field(default=0, strict=True, ge=0, le=2**32 - 1)
