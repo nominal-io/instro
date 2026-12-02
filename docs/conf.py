@@ -261,6 +261,18 @@ def _alias_reexports(app, env):
                 py.objects[alias] = py.objects[target]._replace(aliased=True)
 
 
+def _drop_unread_viewcode_modules(app, env):
+    """Keep modules viewcode couldn't read out of its ``_modules/`` index.
+
+    viewcode writes no source page for a module without Python source, such as the
+    compiled ``instro.opcua._opcua``, but still links it from the index, so the link
+    404s. Its contents stay documented under the public module that re-exports them.
+    """
+    modules = getattr(env, "_viewcode_modules", {})
+    for modname in [name for name, entry in modules.items() if not entry]:
+        del modules[modname]
+
+
 def _hide_edit_link_on_stubs(app, pagename, templatename, context, doctree):
     """Autosummary stubs (ref/**/instro.*) are gitignored, so "Edit this page" would 404."""
     if pagename.startswith("ref/") and pagename.rpartition("/")[2].startswith("instro."):
@@ -373,5 +385,6 @@ def _add_seo(app, pagename, templatename, context, doctree):
 def setup(app):
     app.connect("autodoc-process-docstring", _drop_basemodel_init_doc)
     app.connect("env-updated", _alias_reexports)
+    app.connect("env-updated", _drop_unread_viewcode_modules)
     app.connect("html-page-context", _hide_edit_link_on_stubs, priority=600)
     app.connect("html-page-context", _add_seo)
