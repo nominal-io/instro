@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import enum
 import logging
+import pathlib
 import typing
+import urllib.parse
 from contextlib import nullcontext
 from os import getenv
-from pathlib import Path
 from threading import Thread
 from time import time_ns
 from typing import TYPE_CHECKING, Literal, Self
-from urllib.parse import urlsplit
 
 import pydantic
 from typing_extensions import cast
@@ -62,15 +62,15 @@ class OpcUaConnectionConfig(_ConfigModel):
     )
     security_mode: Literal["None", "Sign", "SignAndEncrypt"] = "None"
     security_policy: str = "None"
-    pki_dir: Path | None = None
-    certificate_path: Path | None = None
-    private_key_path: Path | None = None
+    pki_dir: pathlib.Path | None = None
+    certificate_path: pathlib.Path | None = None
+    private_key_path: pathlib.Path | None = None
     request_timeout_s: float | None = pydantic.Field(default=None, gt=0, strict=True)
 
     @pydantic.field_validator("endpoint_url")
     @classmethod
     def _validate_endpoint(cls, value: str) -> str:
-        endpoint = urlsplit(value)
+        endpoint = urllib.parse.urlsplit(value)
         if endpoint.scheme != "opc.tcp" or not endpoint.hostname:
             raise ValueError("Expected an opc.tcp endpoint with a hostname")
         if endpoint.port == 0:
@@ -190,7 +190,7 @@ class OpcUaDevice(Instrument):
     def __init__(
         self,
         name: str,
-        config: OpcUaDeviceConfig | dict[str, object] | Path | str,
+        config: OpcUaDeviceConfig | dict[str, object] | pathlib.Path | str,
         publishers: list[Publisher] | None = None,
         *,
         autostart: bool = False,
@@ -199,7 +199,7 @@ class OpcUaDevice(Instrument):
 
         Args:
             name (str): Instrument name.
-            config (OpcUaDeviceConfig | dict[str, object] | Path | str): Config model,
+            config (OpcUaDeviceConfig | dict[str, object] | pathlib.Path | str): Config model,
                 mapping, or JSON file path.
             publishers (list[Publisher] | None): Publishers owned by the instrument.
             autostart (bool): Open the connection and start any configured subscription

@@ -14,7 +14,7 @@ or `uv`
 uv add 'instro[opcua]'
 ```
 
-_*Only Python 3.11-3.14 are tested in CI_
+_*Only Python 3.11-3.15 are tested in CI_
 
 ## Quick Start
 
