@@ -262,9 +262,10 @@ class QcodesInstrument(Instrument, Generic[T]):
     def _reader(self, path: str, get: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(get)
         def read(*args: Any, **kwargs: Any) -> Any:
+            # Publish under the lock so a slower caller can't publish an older value after a newer one.
             with self._lock:
                 value = get(*args, **kwargs)
-            self._publish_safely(path, value, command=False)
+                self._publish_safely(path, value, command=False)
             return value
 
         return read
@@ -274,12 +275,14 @@ class QcodesInstrument(Instrument, Generic[T]):
         def write(*args: Any, **kwargs: Any) -> Any:
             with self._lock:
                 result = set_(*args, **kwargs)
-            if len(args) == 1 and not kwargs:
-                self._publish_safely(path, args[0], command=True)
-            elif not args and list(kwargs) == ["value"]:
-                self._publish_safely(path, kwargs["value"], command=True)
-            else:
-                logger.warning("Not publishing the set of '%s' on instrument '%s': no single value", path, self.name)
+                if len(args) == 1 and not kwargs:
+                    self._publish_safely(path, args[0], command=True)
+                elif not args and list(kwargs) == ["value"]:
+                    self._publish_safely(path, kwargs["value"], command=True)
+                else:
+                    logger.warning(
+                        "Not publishing the set of '%s' on instrument '%s': no single value", path, self.name
+                    )
             return result
 
         return write

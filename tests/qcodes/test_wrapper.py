@@ -1,3 +1,6 @@
+import threading
+import time
+
 import numpy as np
 import pytest
 from qcodes.instrument import ChannelList, Instrument, InstrumentChannel
@@ -339,3 +342,36 @@ def test_set_with_a_keyword_value_still_publishes(bench):
     bench.level.set(value=3)
 
     assert publisher.channels() == {"bench.level.cmd": [3.0]}
+
+
+def test_concurrent_reads_publish_in_read_order():
+    """A slow reader must not publish its older value after a newer read has published."""
+    readings = iter([1.0, 2.0])
+    device = Instrument("counter")
+    device.add_parameter("level", get_cmd=lambda: next(readings))
+    slow_started = threading.Event()
+    publisher = RecordingPublisher()
+    original_publish = publisher.publish
+    calls = []
+
+    def slow_first_publish(data, **kwargs):
+        calls.append(data)
+        if len(calls) == 1:
+            slow_started.set()
+            time.sleep(0.1)
+        original_publish(data, **kwargs)
+
+    publisher.publish = slow_first_publish
+    wrapper = QcodesInstrument("counter", device, [publisher], close_device=False)
+
+    first = threading.Thread(target=device.level.get)
+    first.start()
+    slow_started.wait(1)
+    device.level.get()
+    first.join()
+
+    published = [item for item in publisher.data if isinstance(item, Measurement)]
+    assert [m.channel_data["counter.level"][0] for m in published] == [1.0, 2.0]
+    assert published[0].timestamps[0] <= published[1].timestamps[0]
+    wrapper.close()
+    device.close()
