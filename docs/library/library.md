@@ -1,4 +1,5 @@
 ---
+seo_title: "Instrument, Measurement, and Command Classes - instro"
 myst:
   html_meta:
     description: "The Instrument, Measurement, and Command building blocks"

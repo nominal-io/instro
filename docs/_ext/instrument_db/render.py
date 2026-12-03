@@ -544,8 +544,10 @@ def _link_list(records: list[InstrumentRecord]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _front(description: str) -> str:
-    return f"---\nmyst:\n  html_meta:\n    description: {_yaml_str(description)}\n---\n\n"
+def _front(description: str, seo_title: str = "") -> str:
+    # seo_title is the page's search-result title (conf.py's _add_seo), for a page whose heading is only a name
+    title = f"seo_title: {_yaml_str(f'{seo_title} - instro')}\n" if seo_title else ""
+    return f"---\n{title}myst:\n  html_meta:\n    description: {_yaml_str(description)}\n---\n\n"
 
 
 def category_pages(records: list[InstrumentRecord]) -> dict[str, str]:
@@ -563,7 +565,7 @@ def category_pages(records: list[InstrumentRecord]) -> dict[str, str]:
     items = "\n".join(f"- [{category_title(c)}](/{ROOT}/type/{slug(c)}.md) ({len(groups[c])})" for c in order)
     toc = "\n".join(f"{category_title(c)} <{slug(c)}>" for c in order)
     pages[f"{ROOT}/type/index"] = (
-        _front("Browse the instruments instro supports by type.")
+        _front("Browse the instruments instro supports by type.", "Supported instruments by type")
         + f"# By type\n\n{{.lead}}\nBrowse supported instruments by what they measure or source.\n\n{items}\n\n"
         + f"```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
     )
@@ -578,14 +580,17 @@ def manufacturer_pages(records: list[InstrumentRecord]) -> dict[str, str]:
     for s in order:
         name = names[s]
         pages[f"{ROOT}/manufacturer/{s}"] = (
-            _front(f"{name} instruments supported by instro: {len(groups[s])} drivers.")
+            _front(
+                f"{name} instruments supported by instro: {len(groups[s])} drivers.",
+                f"{name} instruments with Python drivers",
+            )
             + f"# {name}\n\n{{.lead}}\n{len(groups[s])} supported instruments.\n\n"
             + _link_list(groups[s])
         )
     items = "\n".join(f"- [{names[s]}](/{ROOT}/manufacturer/{s}.md) ({len(groups[s])})" for s in order)
     toc = "\n".join(f"{names[s]} <{s}>" for s in order)
     pages[f"{ROOT}/manufacturer/index"] = (
-        _front("Browse the instruments instro supports by manufacturer.")
+        _front("Browse the instruments instro supports by manufacturer.", "Supported instruments by manufacturer")
         + f"# By manufacturer\n\n{{.lead}}\nBrowse supported instruments by manufacturer.\n\n{items}\n\n"
         + f"```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
     )
@@ -697,7 +702,10 @@ def library_pages(records: list[InstrumentRecord], srcdir: Path) -> dict[str, st
     )
     toc = "\n".join(f"{DRIVER_TYPES.get(t, (t,))[0]} <{t}>" for t in order)
     pages[f"{ROOT}/library/index"] = (
-        _front("The Python instrument libraries instro works with, and how many instruments each supports.")
+        _front(
+            "The Python instrument libraries instro works with, and how many instruments each supports.",
+            "Supported instruments by Python library",
+        )
         + "# By library\n\n{.lead}\nThe Python libraries with instrument drivers that instro can publish to Nominal.\n\n"
         + f"{items}\n\n```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
     )
