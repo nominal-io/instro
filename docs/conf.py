@@ -319,10 +319,15 @@ _DRIVER_CATEGORIES = {
 }
 
 
+# Reference pages written by hand, by folder: one per instrument category, protocol, or library module.
+_REFERENCE_FOLDERS = {"ref/instruments", "ref/protocols", "ref/library"}
+
+
 def _add_seo(app, pagename, templatename, context, doctree):
     """Set the page's search-result title (``seo_title``) and meta description.
 
     Front matter wins: ``seo_title:``, and ``myst: html_meta: description:``.
+    A hand-written Reference page's title gains "API reference".
     Shibuya renders the ``description`` metadata as ``<meta name="description">``
     and ``og:description`` but drops docutils ``<meta>`` tags unless
     sphinxext-opengraph is loaded, so html_meta's is copied over. Driver and API
@@ -330,6 +335,7 @@ def _add_seo(app, pagename, templatename, context, doctree):
     with a 40-character floor that skips image- and badge-only paragraphs.
     """
     from docutils import nodes
+    from markupsafe import Markup
 
     meta = context.get("meta") or {}
     if pagename.startswith("_modules/"):
@@ -362,6 +368,9 @@ def _add_seo(app, pagename, templatename, context, doctree):
         title = title or f"{obj} ({module}) - instro"
         description = description or _description(doctree, min_length=0)
         description = description or f"API reference for {obj} in {module}, part of the instro Python library."
+    elif folder in _REFERENCE_FOLDERS and not title:
+        # a guide or an examples page often has the same heading, such as "Modbus" or "Publishers"
+        title = f"{Markup(context['title']).striptags()} API reference - instro"
     description = description or _description(doctree, min_length=40)
 
     if title:

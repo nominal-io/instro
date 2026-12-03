@@ -1,4 +1,5 @@
 ---
+seo_title: "instro CLI: Discover and Inspect Instruments"
 myst:
   html_meta:
     description: "Command-line tools for working with instro"

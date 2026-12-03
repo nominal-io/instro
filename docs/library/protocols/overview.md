@@ -1,4 +1,5 @@
 ---
+seo_title: "Protocol Clients Overview - instro"
 myst:
   html_meta:
     description: "Protocol-based instrument communication for industrial protocols"

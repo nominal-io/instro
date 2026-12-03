@@ -1,4 +1,5 @@
 ---
+seo_title: "Modbus, EtherNet/IP, and OPC UA Clients for Python - instro"
 myst:
   html_meta:
     description: "Protocol clients for Modbus, EtherNet/IP, and OPC UA devices."
