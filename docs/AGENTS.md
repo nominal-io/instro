@@ -77,7 +77,7 @@ Scope: `docs/`, one Sphinx site holding the guides (this folder) and the API ref
 ### Add an instrument category
 
 1. `docs/<category>.md` in the shape of the existing guides (intro, minimal `## Creating an Instro<Category>` example, `## Supported Vendors` with `driver-cards`, example link, `## Details`), plus its driver pages.
-2. Add it to the Instruments toctree in `index.md`, and a heading plus `driver-cards` block to `instruments.md`.
+2. Add it to the HAL toctree in `index.md`, and a heading plus `driver-cards` block to `instruments.md`.
 3. Add a section to `library/custom-instruments.md`, and to `library/config-files.md` if it accepts `config=`.
 4. Examples: add scripts under `examples/<category>/`; add a title and icon to `CATEGORIES` in `_ext/examples.py`.
 5. API: `ref/instruments/<category>.md` in the layout above, added to the Reference section's Instruments toctree in `index.md`.
