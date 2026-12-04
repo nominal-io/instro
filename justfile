@@ -31,7 +31,7 @@ python *args:
 
 # run python unit tests
 test-python:
-    uv run pytest
+    uv run pytest -n auto --dist loadfile
 
 # open the example notebooks in JupyterLab; open one with Open With → Jupytext Notebook
 notebook *args:
@@ -200,7 +200,10 @@ eip-wheel-smoke-test:
     )
     INSTRO_EIP_WHEEL="$wheel" uv run "${uv_run_args[@]}" python tests/ethernetip/ethernetip_wheel_smoke.py
 
-# Full EIP test suite: wheel smoke test, Rust/Python bindings, and cpppo integration
-eip-test: eip-sdist-smoke-test eip-wheel-smoke-test
-    cargo nextest run --all-features --all-targets -p instro-ethernetip
+# Rust/Python bindings and cpppo integration
+eip-bindings-test:
     uv run --reinstall-package instro-ethernetip --with-editable . pytest tests/ethernetip/test_ethernetip_bindings.py -q
+
+# Full EIP test suite: wheel smoke test, Rust/Python bindings, and cpppo integration
+eip-test: eip-sdist-smoke-test eip-wheel-smoke-test eip-bindings-test
+    cargo nextest run --all-features --all-targets -p instro-ethernetip
