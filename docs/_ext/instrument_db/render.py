@@ -32,6 +32,8 @@ LIBRARY_BLURBS: dict[str, str] = {
     "instro": "instro is Nominal's open-source Python library for test and measurement: typed instrument classes "
     "that publish their readings to Nominal, a file, or a destination of your own.",
     "pymeasure": "PyMeasure is an open-source Python package of instrument drivers and measurement tools.",
+    "qcodes": "QCoDeS is an open-source Python framework for instrument control and data acquisition in "
+    "physics experiments.",
 }
 
 CATEGORY_NOUN = {
@@ -457,6 +459,26 @@ def _nominal_code(r: InstrumentRecord) -> tuple[str, str] | None:
             *poll,
             ")",
             *([f"{var}.start()  # poll in the background, and send each reading to the dataset"] if poll else []),
+            "",
+            *_workbook(r.display_name),
+        ]
+        return "\n".join(lines) + "\n", var
+    if r.driver_type == "qcodes":
+        x = r.extra
+        var = slug(r.name).replace("-", "_")
+        args = ", ".join([f'"{var}_driver"', *[_placeholder(p) for p in (x.get("required_params") or ["name"])[1:]]])
+        lines = [
+            f"from {x['package_import']} import {r.name}",
+            "from instro.lib import NominalCorePublisher",
+            "from instro.qcodes import QcodesInstrument",
+            "",
+            *_registration(),
+            "",
+            f"{var} = QcodesInstrument(",
+            f'    name="{var}",',
+            f"    instrument={r.name}({args}),",
+            "    publishers=[NominalCorePublisher(dataset=dataset)],",
+            ")  # every get and set on the QCoDeS instrument is sent to the dataset",
             "",
             *_workbook(r.display_name),
         ]

@@ -376,6 +376,18 @@ def test_qcodes_stub_shows_both_instro_forms(tmp_path):
     assert "PymeasureInstrument" not in page
 
 
+def test_qcodes_stub_ends_with_the_code_that_sends_the_data_to_nominal(tmp_path):
+    page = stub_page(_dac(), tmp_path)
+
+    assert page.index("## Send the data to Nominal") > page.index("## Publishing through instro")
+    assert "publishers=[NominalCorePublisher(dataset=dataset)]" in page
+    assert "workbook = run.create_workbook(" in page
+    assert 'class="nbm"' in page
+    pages = library_pages([_dac()], tmp_path)
+    assert "# QCoDeS instruments" in pages["instruments/library/qcodes"]
+    assert "QCoDeS is an open-source Python framework" in pages["instruments/library/qcodes"]
+
+
 def test_qcodes_category_uses_the_shared_rules_and_overrides():
     assert qcodes_category("Foo", "A digital oscilloscope") == "scope"
     assert qcodes_category("Foo", "A digital oscilloscope", {"Foo": "rf"}) == "rf"
