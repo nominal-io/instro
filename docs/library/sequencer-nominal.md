@@ -11,7 +11,7 @@ Add a {py:class}`~instro.lib.publishers.nominal_core.NominalCorePublisher` to th
 
 ## Add the publisher
 
-Wrap the publishers you want in the [`SharedPublisher`](publishers.md#sharedpublisher) of your sequence. Use a `CompositeSharedPublisher`-style list only if you need several destinations: give `SharedPublisher` one publisher each, and pass every one to `PublisherOutput` and, as clones, to the instruments.
+Wrap the Nominal publisher in a [`SharedPublisher`](publishers.md#sharedpublisher), as you do for the file publisher in the [sequence guide](sequencer.md). Give each instrument a clone, and pass the shared publisher to `PublisherOutput`. The file publisher `shared` below is the one from that guide.
 
 ```python
 from instro.lib import NominalCorePublisher, SharedPublisher
