@@ -60,7 +60,7 @@ opcua-explorer = ["instro-opcua-explorer"]
 contrib = ["instro-contrib"]
 unstable = ["instro-unstable"]
 pymeasure = ["instro-pymeasure"]
-qcodes = ["instro-qcodes"]
+qcodes = ["instro-qcodes; python_version < '3.15'"]
 # Plotly publisher; anywidget backs go.FigureWidget for live notebook plots
 plot = ["plotly>=6.0", "anywidget>=0.11"]
 all = [
@@ -73,7 +73,7 @@ all = [
     "instro-contrib",
     "instro-unstable",
     "instro-pymeasure",
-    "instro-qcodes",
+    "instro-qcodes; python_version < '3.15'",
     "plotly>=6.0",
     "anywidget>=0.11",
 ]
@@ -108,7 +108,7 @@ dev = [
     "instro-unstable",
     "instro-contrib",
     "instro-pymeasure",
-    "instro-qcodes",
+    "instro-qcodes; python_version < '3.15'",
 ]
 test = [
     "asyncua>=2,<3",
