@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import runpy
 import sys
 from pathlib import Path
 
@@ -375,6 +376,7 @@ def test_qcodes_stub_shows_both_instro_forms(tmp_path):
     assert "QcodesInstrument(" in page
     assert 'recorder = attach(keithley2450, "keithley2450"' in page
     assert "PymeasureInstrument" not in page
+    assert page.count("read or set parameters here") == 2  # both forms say where the measurement code goes
 
 
 def test_qcodes_stub_ends_with_the_code_that_sends_the_data_to_nominal(tmp_path):
@@ -394,6 +396,12 @@ def test_qcodes_category_uses_the_shared_rules_and_overrides():
     assert qcodes_category("Foo", "A digital oscilloscope", {"Foo": "rf"}) == "rf"
 
 
+def test_preamplifiers_are_not_lasers():
+    conf = runpy.run_path(str(Path(__file__).parents[2] / "docs" / "conf.py"))
+    overrides = conf["instrument_db_sources"]["qcodes"]["category_overrides"]
+    assert qcodes_category("SR560", "Voltage preamplifier", overrides) == "other"
+
+
 @pytest.mark.skipif(importlib.util.find_spec("qcodes") is None, reason="qcodes isn't installed on this Python version")
 def test_qcodes_source_lists_drivers_not_base_classes_or_channels():
     found = {r.name: r for r in QcodesSource().discover()}
@@ -403,5 +411,6 @@ def test_qcodes_source_lists_drivers_not_base_classes_or_channels():
     assert found["DummyInstrument"].simulated
     assert "KeysightPNABase" not in found  # building block, not an instrument
     assert "DummyChannel" not in found  # a channel, not an instrument
+    assert "KeysightInfiniiumBoundMeasurement" not in found  # needs a parent instrument
     paths = [r.import_path for r in found.values()]
     assert len(paths) == len(set(paths))

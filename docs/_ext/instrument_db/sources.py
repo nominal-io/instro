@@ -602,6 +602,8 @@ class QcodesSource:
                     for p in list(inspect.signature(cls.__init__).parameters.values())[1:]
                     if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
                 ]
+                if "parent" in _required_params(params):
+                    continue  # a submodule of another instrument, not one you can create on its own
                 yield InstrumentRecord(
                     driver_type="qcodes",
                     category=qcodes_category(name, doc, self.category_overrides),

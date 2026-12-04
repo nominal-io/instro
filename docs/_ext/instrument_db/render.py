@@ -157,6 +157,7 @@ def _qcodes_example(r: InstrumentRecord) -> list[tuple[str, str]]:
         '    dataset_rid="<dataset rid>",',
         ") as instrument:",
         "    instrument.start()  # publishes every get and set on instrument.device",
+        "    # read or set parameters here, e.g. instrument.device.<parameter>()",
     ]
     return [("python", "\n".join(direct) + "\n"), ("python", "\n".join(publish) + "\n")]
 
@@ -351,6 +352,7 @@ def _body(r: InstrumentRecord, srcdir: Path) -> str:
                 "from instro.lib import NominalCorePublisher",
                 "from instro.qcodes import attach",
                 *lines,
+                f"# read or set parameters here, e.g. {var}.<parameter>()",
                 "recorder.close()  # flush and close the publishers",
             ]
         )

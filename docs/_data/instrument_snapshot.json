@@ -6171,48 +6171,6 @@
     "category": "dmm",
     "driver_type": "qcodes",
     "extra": {
-     "id": "Keysight-KeysightInfiniiumBoundMeasurement",
-     "library_version": "0.63.0",
-     "package_import": "qcodes.instrument_drivers.Keysight",
-     "required_params": [
-      "parent",
-      "name"
-     ],
-     "vendor_package": "Keysight"
-    },
-    "import_path": "qcodes.instrument_drivers.Keysight.Infiniium.KeysightInfiniiumBoundMeasurement",
-    "manufacturer": "Keysight",
-    "model": "InfiniiumBoundMeasurement",
-    "name": "KeysightInfiniiumBoundMeasurement",
-    "simulated": false,
-    "summary": "Submodule containing the measurement subsystem commands and associated parameters",
-    "tier": ""
-   },
-   {
-    "category": "dmm",
-    "driver_type": "qcodes",
-    "extra": {
-     "id": "Keysight-KeysightInfiniiumUnboundMeasurement",
-     "library_version": "0.63.0",
-     "package_import": "qcodes.instrument_drivers.Keysight",
-     "required_params": [
-      "parent",
-      "name"
-     ],
-     "vendor_package": "Keysight"
-    },
-    "import_path": "qcodes.instrument_drivers.Keysight.Infiniium.KeysightInfiniiumUnboundMeasurement",
-    "manufacturer": "Keysight",
-    "model": "InfiniiumUnboundMeasurement",
-    "name": "KeysightInfiniiumUnboundMeasurement",
-    "simulated": false,
-    "summary": "Submodule containing the measurement subsystem commands and associated parameters",
-    "tier": ""
-   },
-   {
-    "category": "dmm",
-    "driver_type": "qcodes",
-    "extra": {
      "id": "Keysight-Keysight34410A",
      "library_version": "0.63.0",
      "package_import": "qcodes.instrument_drivers.Keysight",
@@ -6503,46 +6461,6 @@
     "tier": ""
    },
    {
-    "category": "laser",
-    "driver_type": "qcodes",
-    "extra": {
-     "id": "ithaco-Ithaco1211",
-     "library_version": "0.63.0",
-     "package_import": "qcodes.instrument_drivers.ithaco",
-     "required_params": [
-      "name"
-     ],
-     "vendor_package": "ithaco"
-    },
-    "import_path": "qcodes.instrument_drivers.ithaco.Ithaco_1211.Ithaco1211",
-    "manufacturer": "Ithaco",
-    "model": "1211",
-    "name": "Ithaco1211",
-    "simulated": false,
-    "summary": "QCoDeS driver for the Ithaco 1211 Current-preamplifier",
-    "tier": ""
-   },
-   {
-    "category": "laser",
-    "driver_type": "qcodes",
-    "extra": {
-     "id": "stanford_research-SR560",
-     "library_version": "0.63.0",
-     "package_import": "qcodes.instrument_drivers.stanford_research",
-     "required_params": [
-      "name"
-     ],
-     "vendor_package": "stanford_research"
-    },
-    "import_path": "qcodes.instrument_drivers.stanford_research.SR560.SR560",
-    "manufacturer": "Stanford Research Systems",
-    "model": "SR560",
-    "name": "SR560",
-    "simulated": false,
-    "summary": "QCoDeS driver for the Stanford Research Systems SR560 Voltage-preamplifier",
-    "tier": ""
-   },
-   {
     "category": "lockin",
     "driver_type": "qcodes",
     "extra": {
@@ -6666,6 +6584,26 @@
     "name": "SR86x",
     "simulated": false,
     "summary": "Base class for Stanford SR86x Lock-in Amplifier drivers",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "id": "ithaco-Ithaco1211",
+     "library_version": "0.63.0",
+     "package_import": "qcodes.instrument_drivers.ithaco",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "ithaco"
+    },
+    "import_path": "qcodes.instrument_drivers.ithaco.Ithaco_1211.Ithaco1211",
+    "manufacturer": "Ithaco",
+    "model": "1211",
+    "name": "Ithaco1211",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Ithaco 1211 Current-preamplifier",
     "tier": ""
    },
    {
@@ -6860,6 +6798,26 @@
     "name": "SnapShotTestInstrument",
     "simulated": true,
     "summary": "A highly specialized dummy instrument for testing the snapshot",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "id": "stanford_research-SR560",
+     "library_version": "0.63.0",
+     "package_import": "qcodes.instrument_drivers.stanford_research",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "stanford_research"
+    },
+    "import_path": "qcodes.instrument_drivers.stanford_research.SR560.SR560",
+    "manufacturer": "Stanford Research Systems",
+    "model": "SR560",
+    "name": "SR560",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Stanford Research Systems SR560 Voltage-preamplifier",
     "tier": ""
    },
    {

@@ -194,6 +194,8 @@ instrument_db_sources = {
             "RohdeSchwarzZNLE18": "vna",
             "SignalHoundUSBSA124B": "spectrum",
             "Stahl": "psu",
+            "Ithaco1211": "other",
+            "SR560": "other",
         }
     },
 }
