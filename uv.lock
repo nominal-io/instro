@@ -1384,7 +1384,7 @@ wheels = [
 
 [[package]]
 name = "instro"
-version = "1.26.0"
+version = "1.27.0"
 source = { editable = "." }
 default-groups = ["dev", "test"]
 dependencies = [
@@ -1662,7 +1662,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-opcua"
-version = "1.1.0"
+version = "1.2.0"
 source = { editable = "packages/instro-opcua" }
 dependencies = [
     { name = "instro" },
@@ -1677,7 +1677,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-opcua-explorer"
-version = "1.0.0"
+version = "1.1.0"
 source = { editable = "packages/instro-opcua-explorer" }
 dependencies = [
     { name = "instro-opcua" },
