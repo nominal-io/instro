@@ -31,7 +31,7 @@ python *args:
 
 # run python unit tests
 test-python:
-    uv run pytest -n auto
+    uv run pytest -n auto --dist loadfile
 
 # open the example notebooks in JupyterLab; open one with Open With → Jupytext Notebook
 notebook *args:

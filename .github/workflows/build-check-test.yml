@@ -80,7 +80,7 @@ jobs:
       - name: Run EtherNet/IP binding tests
         run: |
           just eip-bindings-test
-      # The wheel is abi3, so one Python version per OS covers the build and install.
+      # The wheel is abi3 and the sdist does not depend on the interpreter, so one Python version per OS covers both.
       - name: Run EtherNet/IP packaging smoke tests
         if: matrix.python-version == '3.13'
         run: |
