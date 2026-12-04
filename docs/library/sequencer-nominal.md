@@ -11,14 +11,15 @@ Add a {py:class}`~instro.lib.publishers.nominal_core.NominalCorePublisher` to th
 
 ## Add the publisher
 
-Wrap the Nominal publisher in a [`SharedPublisher`](publishers.md#sharedpublisher), as you do for the file publisher in the [sequence guide](sequencer.md). Give each instrument a clone, and pass the shared publisher to `PublisherOutput`. The file publisher `shared` below is the one from that guide.
+Wrap the Nominal publisher in a [`SharedPublisher`](publishers.md#sharedpublisher), as you do for the file publisher in the [sequence guide](sequencer.md). Pass both shared publishers to each instrument and to `PublisherOutput`. The file publisher `shared` below is the one from that guide.
 
 ```python
 from instro.lib import NominalCorePublisher, SharedPublisher
 
 nominal = SharedPublisher(NominalCorePublisher("<dataset rid>"))
 
-# in Bench.build(): publishers=[shared.clone(), nominal.clone()]
+psu = as_plug(InstroPSU, name="psu", driver=VirtualPSU(num_channels=1), num_channels=1, publishers=[shared, nominal])
+
 test.add_output_callbacks(PublisherOutput([shared, nominal]))
 test.execute(test_start=lambda: "SN-0001")
 shared.close()

@@ -7,6 +7,7 @@
    :toctree: .
    :nosignatures:
 
+   ~instro.sequencer.as_plug
    ~instro.sequencer.InstroPlug
    ~instro.sequencer.PublisherOutput
 ```

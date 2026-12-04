@@ -14,7 +14,8 @@ class InstroPlug(BasePlug):
 
     Subclass it and implement `build`. OpenHTF creates the plug at the start of ``test.execute``,
     which calls `build` and opens each instrument it returns. OpenHTF calls `tearDown` when the test
-    ends, which closes every instrument, even if one of them fails to close.
+    ends, which closes every instrument, even if one of them fails to close. For a single instrument,
+    use `as_plug` instead, which needs no plug class.
 
     Instruments close their publishers on close, so give each instrument its own handle to a shared
     publisher (`SharedPublisher.clone`) rather than the same publisher object. The publisher the
