@@ -230,6 +230,11 @@ packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explore
 module = ["pymeasure", "pymeasure.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# qcodes isn't installed on Python 3.15 yet (h5py has no 3.15 wheel); where it is installed, mypy still uses its types
+module = ["qcodes", "qcodes.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # --ignore=tests/daq/mcc: mccdaq tests depend on the optional `mccdaq` extra
