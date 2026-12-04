@@ -1,6 +1,5 @@
 import importlib.util
 import json
-import runpy
 import sys
 from pathlib import Path
 
@@ -397,9 +396,9 @@ def test_qcodes_category_uses_the_shared_rules_and_overrides():
 
 
 def test_preamplifiers_are_not_lasers():
-    conf = runpy.run_path(str(Path(__file__).parents[2] / "docs" / "conf.py"))
-    overrides = conf["instrument_db_sources"]["qcodes"]["category_overrides"]
-    assert qcodes_category("SR560", "Voltage preamplifier", overrides) == "other"
+    snapshot = json.loads((Path(__file__).parents[2] / "docs" / "_data" / "instrument_snapshot.json").read_text())
+    categories = {r["name"]: r["category"] for r in snapshot["sources"]["qcodes"]}
+    assert categories["SR560"] == categories["Ithaco1211"] == "other"
 
 
 @pytest.mark.skipif(importlib.util.find_spec("qcodes") is None, reason="qcodes isn't installed on this Python version")
