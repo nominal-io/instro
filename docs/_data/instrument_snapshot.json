@@ -5584,6 +5584,189 @@
     "tier": ""
    },
    {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-SiglentSDGx",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sdg",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sdg.SiglentSDGx",
+    "manufacturer": "Siglent",
+    "model": "SDGx",
+    "name": "SiglentSDGx",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-Siglent_SDG_2042X",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sdg",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sdg.Siglent_SDG_2042X",
+    "manufacturer": "Siglent",
+    "model": "SDG_2042X",
+    "name": "Siglent_SDG_2042X",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-Siglent_SDG_20xx",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sdg",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sdg.Siglent_SDG_20xx",
+    "manufacturer": "Siglent",
+    "model": "SDG_20xx",
+    "name": "Siglent_SDG_20xx",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-Siglent_SDG_6022X",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sdg",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sdg.Siglent_SDG_6022X",
+    "manufacturer": "Siglent",
+    "model": "SDG_6022X",
+    "name": "Siglent_SDG_6022X",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-Siglent_SDG_60xx",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sdg",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sdg.Siglent_SDG_60xx",
+    "manufacturer": "Siglent",
+    "model": "SDG_60xx",
+    "name": "Siglent_SDG_60xx",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-StanfordResearchSystems-DG645",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.DG645",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "StanfordResearchSystems"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.DG645.DG645",
+    "manufacturer": "Stanford Research Systems",
+    "model": "DG645",
+    "name": "DG645",
+    "simulated": false,
+    "summary": "Qcodes driver for SRS DG645 digital delay generator",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-AFG3000",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.AFG3000",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.AFG3000.AFG3000",
+    "manufacturer": "Tektronix",
+    "model": "AFG3000",
+    "name": "AFG3000",
+    "simulated": false,
+    "summary": "Qcodes driver for Tektronix AFG3000 series arbitrary function generator",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-AFG3252",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.AFG3000",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.AFG3000.AFG3252",
+    "manufacturer": "Tektronix",
+    "model": "AFG3252",
+    "name": "AFG3252",
+    "simulated": false,
+    "summary": "Qcodes driver for Tektronix AFG3000 series arbitrary function generator",
+    "tier": ""
+   },
+   {
+    "category": "awg",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-Tektronix_AWG520",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.AWG520",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.AWG520.Tektronix_AWG520",
+    "manufacturer": "Tektronix",
+    "model": "AWG520",
+    "name": "Tektronix_AWG520",
+    "simulated": false,
+    "summary": "This is the python driver for the Tektronix AWG520 Arbitrary Waveform Generator",
+    "tier": ""
+   },
+   {
     "category": "daq",
     "driver_type": "qcodes",
     "extra": {
@@ -5871,6 +6054,117 @@
     "name": "QDevQDac",
     "simulated": false,
     "summary": "Channelised driver for the QDev digital-analog converter QDac",
+    "tier": ""
+   },
+   {
+    "category": "daq",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Advantech-Advantech_PCIE_1751",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Advantech.PCIE_1751",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "Advantech"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Advantech.PCIE_1751.Advantech_PCIE_1751",
+    "manufacturer": "Advantech",
+    "model": "PCIE_1751",
+    "name": "Advantech_PCIE_1751",
+    "simulated": false,
+    "summary": "Driver for DIO card from Advantech",
+    "tier": ""
+   },
+   {
+    "category": "daq",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-NationalInstruments-NIDLLInstrument",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.NationalInstruments.ni_dll_instrument",
+     "required_params": [
+      "name",
+      "resource",
+      "dll_path",
+      "lib_prefix"
+     ],
+     "vendor_package": "NationalInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.NationalInstruments.ni_dll_instrument.NIDLLInstrument",
+    "manufacturer": "National Instruments",
+    "model": "NIDLLInstrument",
+    "name": "NIDLLInstrument",
+    "simulated": false,
+    "summary": "Common base class for QCoDeS instruments based on NI DLL drivers, when an official NI Python driver (such as ``nidaqmx`` or ``nifpga``) is not available",
+    "tier": ""
+   },
+   {
+    "category": "daq",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-QDevil-QDac2",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.QDevil.QDAC2",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "QDevil"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.QDevil.QDAC2.QDac2",
+    "manufacturer": "QDevil",
+    "model": "QDac2",
+    "name": "QDac2",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "daq",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-QDevil-QSwitch",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.QDevil.QSwitch",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "QDevil"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.QDevil.QSwitch.QSwitch",
+    "manufacturer": "QDevil",
+    "model": "QSwitch",
+    "name": "QSwitch",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "daq",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-QuTech-IVVI",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.QuTech.IVVI",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "QuTech"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.QuTech.IVVI.IVVI",
+    "manufacturer": "QuTech",
+    "model": "IVVI",
+    "name": "IVVI",
+    "simulated": false,
+    "summary": "Status: Alpha version, tested for basic get-set commands TODO: - Add adjustable range and rate protection per channel - Add error handling for the specific…",
     "tier": ""
    },
    {
@@ -6461,6 +6755,380 @@
     "tier": ""
    },
    {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Gentec-Gentec_Maestro",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Gentec.Gentec_Maestro",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Gentec"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Gentec.Gentec_Maestro.Gentec_Maestro",
+    "manufacturer": "Gentec",
+    "model": "Maestro",
+    "name": "Gentec_Maestro",
+    "simulated": false,
+    "summary": "Instrument driver for the Gentec Maestro powermeter",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-OxfordInstruments-OxfordInstruments_ILM200",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.OxfordInstruments.ILM200",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "OxfordInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.OxfordInstruments.ILM200.OxfordInstruments_ILM200",
+    "manufacturer": "Oxford Instruments",
+    "model": "ILM200",
+    "name": "OxfordInstruments_ILM200",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Oxford Instruments ILM 200 Helium Level Meter",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-Keithley2182A",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_2182A",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_2182A.Keithley2182A",
+    "manufacturer": "Tektronix",
+    "model": "Keithley2182A",
+    "name": "Keithley2182A",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Keithley 2182A nanovoltmeter",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-Keithley2400",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_2401",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_2401.Keithley2400",
+    "manufacturer": "Tektronix",
+    "model": "Keithley2400",
+    "name": "Keithley2400",
+    "simulated": false,
+    "summary": "QCoDeS driver for Keithley 2400 SourceMeter",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-Keithley_2700",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_2700",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_2700.Keithley_2700",
+    "manufacturer": "Tektronix",
+    "model": "Keithley_2700",
+    "name": "Keithley_2700",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Keithley_2700 Multimeter",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-Keithley_6430",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_6430",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_6430.Keithley_6430",
+    "manufacturer": "Tektronix",
+    "model": "Keithley_6430",
+    "name": "Keithley_6430",
+    "simulated": false,
+    "summary": "This is the Qcodes driver for the Keithley 6430 SMU",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-Keithley_6500",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_6500",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.Keithley_6500.Keithley_6500",
+    "manufacturer": "Tektronix",
+    "model": "Keithley_6500",
+    "name": "Keithley_6500",
+    "simulated": false,
+    "summary": "This is the qcodes driver for a Keithley DMM6500 digital multimeter",
+    "tier": ""
+   },
+   {
+    "category": "dmm",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-physik_instrumente-mercury",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.physik_instrumente.mercury",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "physik_instrumente"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.physik_instrumente.mercury.mercury",
+    "manufacturer": "Physik Instrumente",
+    "model": "mercury",
+    "name": "mercury",
+    "simulated": false,
+    "summary": "QCoDeS driver for the dual channel sourcemeter PI Mercury Motor controller",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-DaylightSolutions-DRSDaylightSolutions_MIRcat",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.DaylightSolutions.MIRcat",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "DaylightSolutions"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.DaylightSolutions.MIRcat.DRSDaylightSolutions_MIRcat",
+    "manufacturer": "Daylight Solutions",
+    "model": "DRSDaylightSolutions_MIRcat",
+    "name": "DRSDaylightSolutions_MIRcat",
+    "simulated": false,
+    "summary": "Class to represent a DaylightSolutions MIRcat tunable mid-IR laser QCL system",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-LighthousePhotonics-LighthousePhotonicsSproutG",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.LighthousePhotonics.Lighthouse_Photonics_Sprout_G",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "LighthousePhotonics"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.LighthousePhotonics.Lighthouse_Photonics_Sprout_G.LighthousePhotonicsSproutG",
+    "manufacturer": "Lighthouse Photonics",
+    "model": "SproutG",
+    "name": "LighthousePhotonicsSproutG",
+    "simulated": false,
+    "summary": "Qcodes driver for the Lighthouse Photonics Sprout-G laser",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-M2-M2Solstis3",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.M2.M2_Solstis_3",
+     "required_params": [
+      "name",
+      "address",
+      "port",
+      "controller_address"
+     ],
+     "vendor_package": "M2"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.M2.M2_Solstis_3.M2Solstis3",
+    "manufacturer": "M2 Lasers",
+    "model": "Solstis3",
+    "name": "M2Solstis3",
+    "simulated": false,
+    "summary": "Driver for the M² Solstis laser",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Santec-SantecTSL",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Santec.Santec_TSL",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Santec"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Santec.Santec_TSL.SantecTSL",
+    "manufacturer": "Santec",
+    "model": "TSL",
+    "name": "SantecTSL",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Santec TSL tunable semiconductor laser family",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Shamrock-Shamrock_SR750",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Shamrock.SR750",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "Shamrock"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Shamrock.SR750.Shamrock_SR750",
+    "manufacturer": "Shamrock",
+    "model": "SR750",
+    "name": "Shamrock_SR750",
+    "simulated": false,
+    "summary": "Instrument driver for the Shamrock SR750 spectrometer",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-StanfordResearchSystems-SR570",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.SR570",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "StanfordResearchSystems"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.SR570.SR570",
+    "manufacturer": "Stanford Research Systems",
+    "model": "SR570",
+    "name": "SR570",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Stanford Research Systems SR570 Low-Noise Current Preamplifier",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thermotek-ThermotekT255p",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thermotek.Thermotek_T255p",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Thermotek"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thermotek.Thermotek_T255p.ThermotekT255p",
+    "manufacturer": "Thermotek",
+    "model": "T255p",
+    "name": "ThermotekT255p",
+    "simulated": false,
+    "summary": "Driver for the Thermotek T255p laser chiller",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlabs_KLS1550",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.KLS1550",
+     "required_params": [
+      "name",
+      "serial_number"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.KLS1550.Thorlabs_KLS1550",
+    "manufacturer": "Thorlabs",
+    "model": "KLS1550",
+    "name": "Thorlabs_KLS1550",
+    "simulated": false,
+    "summary": "Instrument driver for the Thorlabs KLS1550",
+    "tier": ""
+   },
+   {
+    "category": "laser",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlab_PM100D",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.PM100D",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.PM100D.Thorlab_PM100D",
+    "manufacturer": "Thorlabs",
+    "model": "Thorlab_PM100D",
+    "name": "Thorlab_PM100D",
+    "simulated": false,
+    "summary": "Class to represent a Thorlab PM100D optical powermeter",
+    "tier": ""
+   },
+   {
     "category": "lockin",
     "driver_type": "qcodes",
     "extra": {
@@ -6584,6 +7252,272 @@
     "name": "SR86x",
     "simulated": false,
     "summary": "Base class for Stanford SR86x Lock-in Amplifier drivers",
+    "tier": ""
+   },
+   {
+    "category": "lockin",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Ametek-Signalrecovery7270",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Ametek.SR_7270",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Ametek"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Ametek.SR_7270.Signalrecovery7270",
+    "manufacturer": "Ametek",
+    "model": "Signalrecovery7270",
+    "name": "Signalrecovery7270",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Ametex Signal Recovery Model 7270 DSP Lockin amplifier",
+    "tier": ""
+   },
+   {
+    "category": "lockin",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Lakeshore-M81_SSM",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Lakeshore.M81_SSM",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Lakeshore"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Lakeshore.M81_SSM.M81_SSM",
+    "manufacturer": "Lake Shore Cryotronics",
+    "model": "M81_SSM",
+    "name": "M81_SSM",
+    "simulated": false,
+    "summary": "Driver class for the QCoDeS Lakeshore M81 *** Firmware version >= 2.1 ***",
+    "tier": ""
+   },
+   {
+    "category": "lockin",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-StanfordResearchSystems-SR844",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.SR844",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "StanfordResearchSystems"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.SR844.SR844",
+    "manufacturer": "Stanford Research Systems",
+    "model": "SR844",
+    "name": "SR844",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Stanford Research Systems SR844 Lock-in Amplifier",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Attocube-AttocubeAMC100",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Attocube.AMC100",
+     "required_params": [
+      "name",
+      "api_dir"
+     ],
+     "vendor_package": "Attocube"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Attocube.AMC100.AttocubeAMC100",
+    "manufacturer": "Attocube",
+    "model": "AMC100",
+    "name": "AttocubeAMC100",
+    "simulated": false,
+    "summary": "Driver for the AMC100 position controller",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Attocube-ANC300",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Attocube.ANC300",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Attocube"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Attocube.ANC300.ANC300",
+    "manufacturer": "Attocube",
+    "model": "ANC300",
+    "name": "ANC300",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Attocube ANC300",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Attocube-ANC350",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Attocube.ANC350",
+     "required_params": [
+      "name",
+      "library"
+     ],
+     "vendor_package": "Attocube"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Attocube.ANC350.ANC350",
+    "manufacturer": "Attocube",
+    "model": "ANC350",
+    "name": "ANC350",
+    "simulated": false,
+    "summary": "Qcodes driver for the ANC350",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Newport-Newport_AG_UC8",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Newport.AG_UC8",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Newport"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Newport.AG_UC8.Newport_AG_UC8",
+    "manufacturer": "Newport",
+    "model": "AG_UC8",
+    "name": "Newport_AG_UC8",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Newport AGILIS AG-UC8 Piezo Stepper Controller",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Standa-Standa_10MWA168",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Standa.Standa_10MWA168",
+     "required_params": [
+      "name",
+      "serial_number"
+     ],
+     "vendor_package": "Standa"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Standa.Standa_10MWA168.Standa_10MWA168",
+    "manufacturer": "Standa",
+    "model": "10MWA168",
+    "name": "Standa_10MWA168",
+    "simulated": false,
+    "summary": "Base class for all QCodes instruments",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlabs_K10CR1",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.K10CR1",
+     "required_params": [
+      "name",
+      "device_id",
+      "apt"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.K10CR1.Thorlabs_K10CR1",
+    "manufacturer": "Thorlabs",
+    "model": "K10CR1",
+    "name": "Thorlabs_K10CR1",
+    "simulated": false,
+    "summary": "Instrument driver for the Thorlabs K10CR1 rotator",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlabs_KDC101",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.KDC101",
+     "required_params": [
+      "name",
+      "serial_number"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.KDC101.Thorlabs_KDC101",
+    "manufacturer": "Thorlabs",
+    "model": "KDC101",
+    "name": "Thorlabs_KDC101",
+    "simulated": false,
+    "summary": "Instrument driver for the Thorlabs KDC101 servo motor controller",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlabs_PRM1Z8",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.PRM1Z8",
+     "required_params": [
+      "name",
+      "device_id",
+      "apt"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.PRM1Z8.Thorlabs_PRM1Z8",
+    "manufacturer": "Thorlabs",
+    "model": "PRM1Z8",
+    "name": "Thorlabs_PRM1Z8",
+    "simulated": false,
+    "summary": "Instrument driver for the Thorlabs PRMZ1Z8 polarizer wheel",
+    "tier": ""
+   },
+   {
+    "category": "motion",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlabs_TDC001",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.TDC001",
+     "required_params": [
+      "name",
+      "serial_number"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.TDC001.Thorlabs_TDC001",
+    "manufacturer": "Thorlabs",
+    "model": "TDC001",
+    "name": "Thorlabs_TDC001",
+    "simulated": false,
+    "summary": "Instrument driver for the Thorlabs TDC001 servo motor controller",
     "tier": ""
    },
    {
@@ -6818,6 +7752,200 @@
     "name": "SR560",
     "simulated": false,
     "summary": "QCoDeS driver for the Stanford Research Systems SR560 Voltage-preamplifier",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Andor-AndorIDus4xx",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Andor.Andor_iDus4xx",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "Andor"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Andor.Andor_iDus4xx.AndorIDus4xx",
+    "manufacturer": "Andor",
+    "model": "IDus4xx",
+    "name": "AndorIDus4xx",
+    "simulated": false,
+    "summary": "Instrument driver for the Andor iDus 4xx family CCDs",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Andor-Andor_DU401",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Andor.DU401",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "Andor"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Andor.DU401.Andor_DU401",
+    "manufacturer": "Andor",
+    "model": "DU401",
+    "name": "Andor_DU401",
+    "simulated": false,
+    "summary": "Instrument driver for the Andor iDus 4xx family CCDs",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Bilt-ITest",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Bilt.ITest",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Bilt"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Bilt.ITest.ITest",
+    "manufacturer": "Bilt",
+    "model": "ITest",
+    "name": "ITest",
+    "simulated": false,
+    "summary": "This is the QCoDeS python driver for the iTest device from Bilt",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-GeneralMicrowave-GM349",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.GeneralMicrowave.GM349",
+     "required_params": [
+      "name",
+      "driver_dev"
+     ],
+     "vendor_package": "GeneralMicrowave"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.GeneralMicrowave.GM349.GM349",
+    "manufacturer": "General Microwave",
+    "model": "GM349",
+    "name": "GM349",
+    "simulated": false,
+    "summary": "_summary_",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-SiglentSDx",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sdx",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sdx.SiglentSDx",
+    "manufacturer": "Siglent",
+    "model": "SDx",
+    "name": "SiglentSDx",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-SingleQuantum-WebSQControlqcode",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.SingleQuantum.SingleQuantum",
+     "required_params": [
+      "name",
+      "address",
+      "port"
+     ],
+     "vendor_package": "SingleQuantum"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.SingleQuantum.SingleQuantum.WebSQControlqcode",
+    "manufacturer": "Single Quantum",
+    "model": "WebSQControlqcode",
+    "name": "WebSQControlqcode",
+    "simulated": false,
+    "summary": "The instrument",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-SwabianInstruments-TimeTagger",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.SwabianInstruments.Swabian_Instruments_Time_Tagger",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "SwabianInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.SwabianInstruments.Swabian_Instruments_Time_Tagger.TimeTagger",
+    "manufacturer": "Swabian Instruments",
+    "model": "TimeTagger",
+    "name": "TimeTagger",
+    "simulated": false,
+    "summary": "QCoDeS driver for Time Tagger devices",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Tektronix-FCA3100",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Tektronix.FCA3100",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Tektronix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Tektronix.FCA3100.FCA3100",
+    "manufacturer": "Tektronix",
+    "model": "FCA3100",
+    "name": "FCA3100",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the FCA3100 counter",
+    "tier": ""
+   },
+   {
+    "category": "other",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Thorlabs-Thorlabs_MFF10x",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Thorlabs.MFF10x",
+     "required_params": [
+      "name",
+      "device_id",
+      "apt"
+     ],
+     "vendor_package": "Thorlabs"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Thorlabs.MFF10x.Thorlabs_MFF10x",
+    "manufacturer": "Thorlabs",
+    "model": "MFF10x",
+    "name": "Thorlabs_MFF10x",
+    "simulated": false,
+    "summary": "Instrument driver for the Thorlabs MFF10x mirror flipper",
     "tier": ""
    },
    {
@@ -7202,6 +8330,408 @@
     "tier": ""
    },
    {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-AimTTi-EL320P",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.AimTTi.EL320P",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "AimTTi"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.AimTTi.EL320P.EL320P",
+    "manufacturer": "Aim-TTi",
+    "model": "EL320P",
+    "name": "EL320P",
+    "simulated": false,
+    "summary": "Qcodes driver for AIM & Thurlby Thandar EL320P power supply (BlueFors 4K warmup heater)",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Aviosys-AviosysIPPower9258S",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Aviosys.IP_Power_9258S",
+     "required_params": [
+      "name",
+      "address",
+      "login_name",
+      "login_password"
+     ],
+     "vendor_package": "Aviosys"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Aviosys.IP_Power_9258S.AviosysIPPower9258S",
+    "manufacturer": "Aviosys",
+    "model": "IPPower9258S",
+    "name": "AviosysIPPower9258S",
+    "simulated": false,
+    "summary": "Instrument driver for the Aviosys IP Power 9258S. The IP Power 9258S is a network power controller",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Aviosys-Aviosys_IP_Power_9258S",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Aviosys.IP_Power_9258S",
+     "required_params": [
+      "name",
+      "address",
+      "login_name",
+      "login_password"
+     ],
+     "vendor_package": "Aviosys"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Aviosys.IP_Power_9258S.Aviosys_IP_Power_9258S",
+    "manufacturer": "Aviosys",
+    "model": "IP_Power_9258S",
+    "name": "Aviosys_IP_Power_9258S",
+    "simulated": false,
+    "summary": "Instrument driver for the Aviosys IP Power 9258S. The IP Power 9258S is a network power controller",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Keysight-E36313A",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Keysight.Keysight_E36313A",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Keysight"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Keysight.Keysight_E36313A.E36313A",
+    "manufacturer": "Keysight",
+    "model": "E36313A",
+    "name": "E36313A",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Keysight E36313A programmable DC power supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Lakeshore-Lakeshore625",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Lakeshore.Model_625",
+     "required_params": [
+      "name",
+      "coil_constant",
+      "field_ramp_rate",
+      "address"
+     ],
+     "vendor_package": "Lakeshore"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Lakeshore.Model_625.Lakeshore625",
+    "manufacturer": "Lake Shore Cryotronics",
+    "model": "625",
+    "name": "Lakeshore625",
+    "simulated": false,
+    "summary": "Driver for the Lakeshore Model 625 superconducting magnet power supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-OxfordInstruments-OxfordInstruments_IPS120",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.OxfordInstruments.IPS120",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "OxfordInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.OxfordInstruments.IPS120.OxfordInstruments_IPS120",
+    "manufacturer": "Oxford Instruments",
+    "model": "IPS120",
+    "name": "OxfordInstruments_IPS120",
+    "simulated": false,
+    "summary": "This is the driver for the Oxford Instruments IPS 120 Magnet Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-OxfordInstruments-OxfordInstruments_Kelvinox_IGH",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.OxfordInstruments.kelvinox",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "OxfordInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.OxfordInstruments.kelvinox.OxfordInstruments_Kelvinox_IGH",
+    "manufacturer": "Oxford Instruments",
+    "model": "Kelvinox_IGH",
+    "name": "OxfordInstruments_Kelvinox_IGH",
+    "simulated": false,
+    "summary": "This is the python driver for the Oxford Instruments Kelvinox IGH Dilution Refrigerator and Intelligent Dilution Refrigerator Power Supply (IDR PS)",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-QDevil-QDac",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.QDevil.QDAC1",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "QDevil"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.QDevil.QDAC1.QDac",
+    "manufacturer": "QDevil",
+    "model": "QDac",
+    "name": "QDac",
+    "simulated": false,
+    "summary": "Channelised driver for the QDevil QDAC voltage source",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Rigol-RigolDP932E",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Rigol.Rigol_DP932",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Rigol"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Rigol.Rigol_DP932.RigolDP932E",
+    "manufacturer": "Rigol",
+    "model": "DP932E",
+    "name": "RigolDP932E",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Rigol DP932E Programmable DC Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMC8041",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMC8041",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMC8041.RohdeSchwarzHMC8041",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMC8041",
+    "name": "RohdeSchwarzHMC8041",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMC8041 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMC8042",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMC8042",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMC8042.RohdeSchwarzHMC8042",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMC8042",
+    "name": "RohdeSchwarzHMC8042",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMC8042 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMC8043",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMC8043",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMC8043.RohdeSchwarzHMC8043",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMC8043",
+    "name": "RohdeSchwarzHMC8043",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMC8043 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMP4040",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP2020",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP2020.RohdeSchwarzHMP4040",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMP4040",
+    "name": "RohdeSchwarzHMP4040",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMP2020 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMP4040",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP2030",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP2030.RohdeSchwarzHMP4040",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMP4040",
+    "name": "RohdeSchwarzHMP4040",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMP2030 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMP4030",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP4030",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP4030.RohdeSchwarzHMP4030",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMP4030",
+    "name": "RohdeSchwarzHMP4030",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMP4030 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarzHMP4040",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP4040",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.HMP4040.RohdeSchwarzHMP4040",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "HMP4040",
+    "name": "RohdeSchwarzHMP4040",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz HMP4040 Power Supply",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-StanfordResearchSystems-CS580",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.CS580",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "StanfordResearchSystems"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.CS580.CS580",
+    "manufacturer": "Stanford Research Systems",
+    "model": "CS580",
+    "name": "CS580",
+    "simulated": false,
+    "summary": "Class to represent an SRS CS580 current source",
+    "tier": ""
+   },
+   {
+    "category": "psu",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-StanfordResearchSystems-SIM928",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.SIM928",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "StanfordResearchSystems"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.StanfordResearchSystems.SIM928.SIM928",
+    "manufacturer": "Stanford Research Systems",
+    "model": "SIM928",
+    "name": "SIM928",
+    "simulated": false,
+    "summary": "A driver for Stanford Research Systems SIM 928 DC source modules installed in a SIM900 mainframe",
+    "tier": ""
+   },
+   {
     "category": "rf",
     "driver_type": "qcodes",
     "extra": {
@@ -7388,6 +8918,467 @@
     "name": "Weinschel8320",
     "simulated": false,
     "summary": "QCodes driver for the Weinschel 8320 stepped attenuator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-ERAInstruments-ERASynth",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.ERAInstruments.erasynth",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "ERAInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.ERAInstruments.erasynth.ERASynth",
+    "manufacturer": "ERA Instruments",
+    "model": "ERASynth",
+    "name": "ERASynth",
+    "simulated": false,
+    "summary": "Driver for the ERASynth model instrument",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-ERAInstruments-ERASynthPlus",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.ERAInstruments.erasynth",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "ERAInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.ERAInstruments.erasynth.ERASynthPlus",
+    "manufacturer": "ERA Instruments",
+    "model": "ERASynthPlus",
+    "name": "ERASynthPlus",
+    "simulated": false,
+    "summary": "Driver for the ERASynth+ model instrument",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-ERAInstruments-ERASynthPlusPlus",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.ERAInstruments.erasynth",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "ERAInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.ERAInstruments.erasynth.ERASynthPlusPlus",
+    "manufacturer": "ERA Instruments",
+    "model": "ERASynthPlusPlus",
+    "name": "ERASynthPlusPlus",
+    "simulated": false,
+    "summary": "Driver for the ERASynth++ model instrument",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Holzworth-HS900",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Holzworth.HS900",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Holzworth"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Holzworth.HS900.HS900",
+    "manufacturer": "Holzworth",
+    "model": "HS900",
+    "name": "HS900",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Holzworth HS900 RF synthesizer",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Holzworth-HS9008B",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Holzworth.HS9008B",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Holzworth"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Holzworth.HS9008B.HS9008B",
+    "manufacturer": "Holzworth",
+    "model": "HS9008B",
+    "name": "HS9008B",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Holzworth HS9008B RF synthesizer",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Keysight-Keysight_E8267D",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Keysight.Keysight_E8267D",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Keysight"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Keysight.Keysight_E8267D.Keysight_E8267D",
+    "manufacturer": "Keysight",
+    "model": "E8267D",
+    "name": "Keysight_E8267D",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Keysight_E8267D signal generator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Keysight-Keysight_J7211",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Keysight.Keysight_J7211",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Keysight"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Keysight.Keysight_J7211.Keysight_J7211",
+    "manufacturer": "Keysight",
+    "model": "J7211",
+    "name": "Keysight_J7211",
+    "simulated": false,
+    "summary": "Qcodes driver for the Keysight J7211 Attenuation Control Unit",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Minicircuits-MiniCircuitsModularSystem",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Minicircuits.ZTM",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Minicircuits"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Minicircuits.ZTM.MiniCircuitsModularSystem",
+    "manufacturer": "Mini-Circuits",
+    "model": "ModularSystem",
+    "name": "MiniCircuitsModularSystem",
+    "simulated": false,
+    "summary": "The `MiniCircuitsModularSystem` class represents a MiniCircuits modular system connected via ethernet",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-NationalInstruments-NI_PXIe_5654",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.NationalInstruments.PXIe_5654",
+     "required_params": [
+      "name",
+      "resource"
+     ],
+     "vendor_package": "NationalInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.NationalInstruments.PXIe_5654.NI_PXIe_5654",
+    "manufacturer": "National Instruments",
+    "model": "NI_PXIe_5654",
+    "name": "NI_PXIe_5654",
+    "simulated": false,
+    "summary": "Device-specific driver for the PXIe-5654 signal generator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-NationalInstruments-NationalInstruments_PXIe_5654",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.NationalInstruments.PXIe_5654",
+     "required_params": [
+      "name",
+      "resource"
+     ],
+     "vendor_package": "NationalInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.NationalInstruments.PXIe_5654.NationalInstruments_PXIe_5654",
+    "manufacturer": "National Instruments",
+    "model": "PXIe_5654",
+    "name": "NationalInstruments_PXIe_5654",
+    "simulated": false,
+    "summary": "Device-specific driver for the PXIe-5654 signal generator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-NationalInstruments-NI_RFSG",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.NationalInstruments.RFSG",
+     "required_params": [
+      "name",
+      "resource"
+     ],
+     "vendor_package": "NationalInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.NationalInstruments.RFSG.NI_RFSG",
+    "manufacturer": "National Instruments",
+    "model": "NI_RFSG",
+    "name": "NI_RFSG",
+    "simulated": false,
+    "summary": "This is the QCoDeS driver for National Instruments RF signal generator devices based on the NI-RFSG driver",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-NationalInstruments-NationalInstruments_RFSG",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.NationalInstruments.RFSG",
+     "required_params": [
+      "name",
+      "resource"
+     ],
+     "vendor_package": "NationalInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.NationalInstruments.RFSG.NationalInstruments_RFSG",
+    "manufacturer": "National Instruments",
+    "model": "RFSG",
+    "name": "NationalInstruments_RFSG",
+    "simulated": false,
+    "summary": "This is the QCoDeS driver for National Instruments RF signal generator devices based on the NI-RFSG driver",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Rigol-RigolDSG3136B",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Rigol.Rigol_DSG3136B",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Rigol"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Rigol.Rigol_DSG3136B.RigolDSG3136B",
+    "manufacturer": "Rigol",
+    "model": "DSG3136B",
+    "name": "RigolDSG3136B",
+    "simulated": false,
+    "summary": "QCoDeS driver for the Rigol DSG3136B signal generator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarz_SMB100A",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.SMB100A",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.SMB100A.RohdeSchwarz_SMB100A",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "SMB100A",
+    "name": "RohdeSchwarz_SMB100A",
+    "simulated": false,
+    "summary": "Class to represent a Rohde & Schwartz SMB100A microwave signal generator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarz_SMR40",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.SMR40",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.SMR40.RohdeSchwarz_SMR40",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "SMR40",
+    "name": "RohdeSchwarz_SMR40",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz SMR40 signal generator Status: beta-version",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RohdeSchwarz_SMW200A",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.SMW200A",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.SMW200A.RohdeSchwarz_SMW200A",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "SMW200A",
+    "name": "RohdeSchwarz_SMW200A",
+    "simulated": false,
+    "summary": "This is the qcodes driver for the Rohde & Schwarz SMW200A vector signal generator",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-SignalCore-SC5521A",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.SignalCore.SignalCore",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "SignalCore"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.SignalCore.SignalCore.SC5521A",
+    "manufacturer": "SignalCore",
+    "model": "SC5521A",
+    "name": "SC5521A",
+    "simulated": false,
+    "summary": "QCoDeS python driver for the Signal Core SC5521A",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Valon-Valon5015",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Valon.Valon_5015",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Valon"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Valon.Valon_5015.Valon5015",
+    "manufacturer": "Valon",
+    "model": "5015",
+    "name": "Valon5015",
+    "simulated": false,
+    "summary": "Driver for Valon 5015 Frequency Synthesizer",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Vaunix-LDA",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Vaunix.LDA",
+     "required_params": [
+      "name",
+      "serial_number"
+     ],
+     "vendor_package": "Vaunix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Vaunix.LDA.LDA",
+    "manufacturer": "Vaunix",
+    "model": "LDA",
+    "name": "LDA",
+    "simulated": false,
+    "summary": "Base class for all QCodes instruments",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Vaunix-Vaunix_LDA",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Vaunix.LDA",
+     "required_params": [
+      "name",
+      "serial_number"
+     ],
+     "vendor_package": "Vaunix"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Vaunix.LDA.Vaunix_LDA",
+    "manufacturer": "Vaunix",
+    "model": "LDA",
+    "name": "Vaunix_LDA",
+    "simulated": false,
+    "summary": "Base class for all QCodes instruments",
+    "tier": ""
+   },
+   {
+    "category": "rf",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Windfreak-WindfreakSynthUSB3",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Windfreak.Windfreak_SynthUSB3",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Windfreak"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Windfreak.Windfreak_SynthUSB3.WindfreakSynthUSB3",
+    "manufacturer": "Windfreak",
+    "model": "SynthUSB3",
+    "name": "WindfreakSynthUSB3",
+    "simulated": false,
+    "summary": "QCodes driver for the Windfreak SynthUSB3 signal generator",
     "tier": ""
    },
    {
@@ -7622,6 +9613,25 @@
     "tier": ""
    },
    {
+    "category": "scope",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Siglent-Siglent_SDS_120NxE",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Siglent.sds",
+     "required_params": [],
+     "vendor_package": "Siglent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Siglent.sds.Siglent_SDS_120NxE",
+    "manufacturer": "Siglent",
+    "model": "SDS_120NxE",
+    "name": "Siglent_SDS_120NxE",
+    "simulated": false,
+    "summary": "Siglent SDS 1202/1204xE",
+    "tier": ""
+   },
+   {
     "category": "spectrum",
     "driver_type": "qcodes",
     "extra": {
@@ -7660,6 +9670,93 @@
     "name": "SignalHoundUSBSA124B",
     "simulated": false,
     "summary": "QCoDeS driver for the SignalHound USB SA124B",
+    "tier": ""
+   },
+   {
+    "category": "spectrum",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Agilent-Agilent_N9000A",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Agilent.Agilent_N9000A",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Agilent"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Agilent.Agilent_N9000A.Agilent_N9000A",
+    "manufacturer": "Agilent",
+    "model": "N9000A",
+    "name": "Agilent_N9000A",
+    "simulated": false,
+    "summary": "This is the QCoDeS python driver for the Agilent CXA N9000A power spectrum analyzer",
+    "tier": ""
+   },
+   {
+    "category": "spectrum",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Rigol-RigolDSA800",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Rigol.Rigol_DSA800",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Rigol"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Rigol.Rigol_DSA800.RigolDSA800",
+    "manufacturer": "Rigol",
+    "model": "DSA800",
+    "name": "RigolDSA800",
+    "simulated": false,
+    "summary": "QCoDeS driver for Rigol DSA800 series spectrum analyzers",
+    "tier": ""
+   },
+   {
+    "category": "spectrum",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-RFSpectrumAnalyzer",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.FSV_3013",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.FSV_3013.RFSpectrumAnalyzer",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "RFSpectrumAnalyzer",
+    "name": "RFSpectrumAnalyzer",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
+    "tier": ""
+   },
+   {
+    "category": "spectrum",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-TinySA-TinySABasic",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.TinySA.basic",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "TinySA"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.TinySA.basic.TinySABasic",
+    "manufacturer": "tinySA",
+    "model": "Basic",
+    "name": "TinySABasic",
+    "simulated": false,
+    "summary": "QCoDeS driver for the tinySA Basic spectrum analyser",
     "tier": ""
    },
    {
@@ -7764,6 +9861,212 @@
     "name": "OxfordTriton",
     "simulated": false,
     "summary": "Triton Driver",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-BlueFors-BlueFors",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.BlueFors.BlueFors",
+     "required_params": [
+      "name",
+      "folder_path",
+      "channel_vacuum_can",
+      "channel_pumping_line",
+      "channel_compressor_outlet",
+      "channel_compressor_inlet",
+      "channel_mixture_tank",
+      "channel_venting_line",
+      "channel_50k_plate",
+      "channel_4k_plate",
+      "channel_still",
+      "channel_mixing_chamber"
+     ],
+     "vendor_package": "BlueFors"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.BlueFors.BlueFors.BlueFors",
+    "manufacturer": "Bluefors",
+    "model": "BlueFors",
+    "name": "BlueFors",
+    "simulated": false,
+    "summary": "This is the QCoDeS python driver to extract the temperature and pressure from a BlueFors fridge",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Cryocon-Cryocon_26",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Cryocon.cryocon_26",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Cryocon"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Cryocon.cryocon_26.Cryocon_26",
+    "manufacturer": "Cryocon",
+    "model": "26",
+    "name": "Cryocon_26",
+    "simulated": false,
+    "summary": "Driver for the Cryo-con Model 26 temperature controller",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Cryogenic-CryogenicSMS120C",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Cryogenic.CryogenicSMS120C",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Cryogenic"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Cryogenic.CryogenicSMS120C.CryogenicSMS120C",
+    "manufacturer": "Cryogenic",
+    "model": "SMS120C",
+    "name": "CryogenicSMS120C",
+    "simulated": false,
+    "summary": "The following hard-coded, default values for Cryogenic magnets are safety limits and should not be modified. - these values should be set using the…",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Lakeshore-Model_331",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Lakeshore.Model_331",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Lakeshore"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Lakeshore.Model_331.Model_331",
+    "manufacturer": "Lake Shore Cryotronics",
+    "model": "Model_331",
+    "name": "Model_331",
+    "simulated": false,
+    "summary": "Instrument class for the Lakeshore 331",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-MontanaInstruments-MontanaInstruments_Cryostation",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.MontanaInstruments.cryostation",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "MontanaInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.MontanaInstruments.cryostation.MontanaInstruments_Cryostation",
+    "manufacturer": "Montana Instruments",
+    "model": "Cryostation",
+    "name": "MontanaInstruments_Cryostation",
+    "simulated": false,
+    "summary": "Class to represent a Montana Instruments Cryostation",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-OxfordInstruments-ITC503",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.OxfordInstruments.ITC503",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "OxfordInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.OxfordInstruments.ITC503.ITC503",
+    "manufacturer": "Oxford Instruments",
+    "model": "ITC503",
+    "name": "ITC503",
+    "simulated": false,
+    "summary": "The qcodes driver for communication with ITC503, \"Oxford Instruments Intelligent Temperature Controller\"",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-OxfordInstruments-Triton",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.OxfordInstruments.Triton",
+     "required_params": [
+      "name",
+      "file_path",
+      "converter_path"
+     ],
+     "vendor_package": "OxfordInstruments"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.OxfordInstruments.Triton.Triton",
+    "manufacturer": "Oxford Instruments",
+    "model": "Triton",
+    "name": "Triton",
+    "simulated": false,
+    "summary": "This is the QCoDeS python driver to extract the temperature and pressure from a Oxford Triton fridge",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-QphoX-CryoSwitchControllerDriver",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.QphoX.CryoSwitchController.qcodes_driver",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "QphoX"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.QphoX.CryoSwitchController.qcodes_driver.CryoSwitchControllerDriver",
+    "manufacturer": "QphoX",
+    "model": "CryoSwitchControllerDriver",
+    "name": "CryoSwitchControllerDriver",
+    "simulated": false,
+    "summary": "CryoSwitchControllerDriver class is used to control the Cryoswitch",
+    "tier": ""
+   },
+   {
+    "category": "temperature",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-QuantumDesign-Opticool",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.QuantumDesign.Opticool",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "QuantumDesign"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.QuantumDesign.Opticool.Opticool",
+    "manufacturer": "Quantum Design",
+    "model": "Opticool",
+    "name": "Opticool",
+    "simulated": false,
+    "summary": "Class to represent an Opticool cryostat",
     "tier": ""
    },
    {
@@ -7953,6 +10256,115 @@
     "name": "RohdeSchwarzZNB8",
     "simulated": false,
     "summary": "QCoDeS driver for Rohde & Schwarz ZNB8",
+    "tier": ""
+   },
+   {
+    "category": "vna",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-CopperMountain-M5180",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.CopperMountain.M5180",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "CopperMountain"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.CopperMountain.M5180.M5180",
+    "manufacturer": "Copper Mountain",
+    "model": "M5180",
+    "name": "M5180",
+    "simulated": false,
+    "summary": "This is the QCoDeS python driver for the VNA M5180 from Copper Mountain",
+    "tier": ""
+   },
+   {
+    "category": "vna",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-CopperMountain-CMTS5048",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.CopperMountain.S5048",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "CopperMountain"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.CopperMountain.S5048.CMTS5048",
+    "manufacturer": "Copper Mountain",
+    "model": "CMTS5048",
+    "name": "CMTS5048",
+    "simulated": false,
+    "summary": "This is the QCoDeS driver for the S5048 Network Analyzer",
+    "tier": ""
+   },
+   {
+    "category": "vna",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-Keysight-KeySight_E5080B",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.Keysight.Keysight_E5080B",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "Keysight"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.Keysight.Keysight_E5080B.KeySight_E5080B",
+    "manufacturer": "Keysight",
+    "model": "E5080B",
+    "name": "KeySight_E5080B",
+    "simulated": false,
+    "summary": "Qcodes driver for the Keysight E5080B Vector Network Analyzer",
+    "tier": ""
+   },
+   {
+    "category": "vna",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-NanoVNA-NanoVNA",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.NanoVNA.H4",
+     "required_params": [
+      "name"
+     ],
+     "vendor_package": "NanoVNA"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.NanoVNA.H4.NanoVNA",
+    "manufacturer": "NanoVNA",
+    "model": "NanoVNA",
+    "name": "NanoVNA",
+    "simulated": false,
+    "summary": "QCoDeS driver for the NanoVNA vector network analyzer using pynanovna backend",
+    "tier": ""
+   },
+   {
+    "category": "vna",
+    "driver_type": "qcodes",
+    "extra": {
+     "contrib": true,
+     "id": "contrib-RohdeSchwarz-ZVL13",
+     "library_version": "0.25.0",
+     "package_import": "qcodes_contrib_drivers.drivers.RohdeSchwarz.ZVL13",
+     "required_params": [
+      "name",
+      "address"
+     ],
+     "vendor_package": "RohdeSchwarz"
+    },
+    "import_path": "qcodes_contrib_drivers.drivers.RohdeSchwarz.ZVL13.ZVL13",
+    "manufacturer": "Rohde & Schwarz",
+    "model": "ZVL13",
+    "name": "ZVL13",
+    "simulated": false,
+    "summary": "Base class for all instruments using visa connections",
     "tier": ""
    }
   ]

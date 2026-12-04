@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import importlib.metadata
 import importlib.util
 import inspect
 import logging
@@ -545,6 +546,28 @@ _QCODES_VENDORS: dict[str, str] = {
 }
 
 
+_CONTRIB_VENDORS: dict[str, str] = {
+    "AimTTi": "Aim-TTi",
+    "BlueFors": "Bluefors",
+    "ERAInstruments": "ERA Instruments",
+    "HP": "HP",
+    "Lakeshore": "Lake Shore Cryotronics",
+    "M2": "M2 Lasers",
+    "Minicircuits": "Mini-Circuits",
+    "NanoVNA": "NanoVNA",
+    "NationalInstruments": "National Instruments",
+    "OxfordInstruments": "Oxford Instruments",
+    "QDevil": "QDevil",
+    "QphoX": "QphoX",
+    "QuTech": "QuTech",
+    "RohdeSchwarz": "Rohde & Schwarz",
+    "SPECS": "SPECS",
+    "SignalCore": "SignalCore",
+    "TinySA": "tinySA",
+    "physik_instrumente": "Physik Instrumente",
+}
+
+
 def qcodes_category(class_name: str, doc: str, overrides: dict[str, str] | None = None) -> str:
     """The category key for a QCoDeS class. QCoDeS has no categories either, so this uses pymeasure's rules."""
     return pymeasure_category(class_name, doc, overrides)
@@ -555,13 +578,22 @@ def _is_qcodes_base(name: str, cls: type) -> bool:
     return inspect.isabstract(cls) or "Base" in name or cls.__module__.rsplit(".", 1)[-1].startswith("_")
 
 
+def _split_camel(name: str) -> str:
+    """``StanfordResearchSystems`` becomes ``Stanford Research Systems``."""
+    return re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+
+
+def _contrib_manufacturer(vendor: str) -> str:
+    return _CONTRIB_VENDORS.get(vendor) or _split_camel(vendor.replace("_", " ")).title().replace("  ", " ")
+
+
 class QcodesSource:
-    """Every QCoDeS instrument class in ``qcodes.instrument_drivers``.
+    """Every QCoDeS instrument class in ``qcodes.instrument_drivers``, and in ``qcodes_contrib_drivers``.
 
     A QCoDeS driver registers its parameters when it connects, so the records carry no parameter lists.
     Category has no field in QCoDeS, so it comes from the same keyword rules as pymeasure;
     ``category_overrides`` (class name to category) corrects the rest. Drivers that need an uninstalled
-    vendor library are skipped.
+    vendor library are skipped. Contrib records have ``extra["contrib"]`` set and ids that start with ``contrib-``.
     """
 
     name = "qcodes"
@@ -572,7 +604,6 @@ class QcodesSource:
     def discover(self) -> Iterator[InstrumentRecord]:
         try:
             import qcodes.instrument_drivers as root
-            from qcodes.instrument import InstrumentBase, InstrumentChannel
         except ImportError:
             logger.warning("instrument_db: qcodes is not installed, skipping its instruments")
             return
@@ -580,47 +611,90 @@ class QcodesSource:
         for vendor in sorted(pkgutil.iter_modules(root.__path__), key=lambda m: m.name):
             if not vendor.ispkg:
                 continue
-            try:
-                package = importlib.import_module(f"qcodes.instrument_drivers.{vendor.name}")
-            except Exception as exc:
-                logger.warning("instrument_db: skipping qcodes.%s (%s)", vendor.name, type(exc).__name__)
+            package = self._import(f"qcodes.instrument_drivers.{vendor.name}")
+            if package is None:
                 continue
+            manufacturer = _QCODES_VENDORS.get(vendor.name) or vendor.name.replace("_", " ").title()
             for name, cls in sorted(vars(package).items()):
-                if not (
-                    inspect.isclass(cls)
-                    and issubclass(cls, InstrumentBase)
-                    and not issubclass(cls, InstrumentChannel)
-                    and cls.__module__.startswith(package.__name__)
-                    and not name.startswith("_")
-                    and not _is_qcodes_base(name, cls)
-                ):
+                if inspect.isclass(cls) and cls.__module__.startswith(package.__name__):
+                    yield from self._record(name, cls, vendor.name, manufacturer, package.__name__, version, False)
+        yield from self._discover_contrib()
+
+    def _discover_contrib(self) -> Iterator[InstrumentRecord]:
+        """Contrib drivers live in modules, not in their vendor package's namespace, so walk every module."""
+        try:
+            import qcodes_contrib_drivers.drivers as root
+        except ImportError:
+            logger.warning("instrument_db: qcodes-contrib-drivers is not installed, skipping its instruments")
+            return
+        version = importlib.metadata.version("qcodes-contrib-drivers")
+        for vendor in sorted(pkgutil.iter_modules(root.__path__), key=lambda m: m.name):
+            names = [f"{root.__name__}.{vendor.name}"]
+            if vendor.ispkg:
+                package = self._import(names[0])
+                if package is None:
                     continue
-                doc = _first_line(inspect.getdoc(cls))
-                manufacturer = _QCODES_VENDORS.get(vendor.name) or vendor.name.replace("_", " ").title()
-                params = [
-                    (p.name, p.default is p.empty)
-                    for p in list(inspect.signature(cls.__init__).parameters.values())[1:]
-                    if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
+                names = [
+                    m.name
+                    for m in pkgutil.walk_packages(package.__path__, f"{package.__name__}.", onerror=lambda _: None)
+                    if not m.ispkg
                 ]
-                if "parent" in _required_params(params):
-                    continue  # a submodule of another instrument, not one you can create on its own
-                yield InstrumentRecord(
-                    driver_type="qcodes",
-                    category=qcodes_category(name, doc, self.category_overrides),
-                    manufacturer=manufacturer,
-                    model=_pymeasure_model(name, vendor.name, manufacturer),
-                    name=name,
-                    import_path=f"{cls.__module__}.{name}",
-                    summary=doc,
-                    simulated=vendor.name == "mock_instruments",
-                    extra={
-                        "id": f"{vendor.name}-{name}",
-                        "vendor_package": vendor.name,
-                        "package_import": package.__name__,
-                        "required_params": _required_params(params),
-                        "library_version": version,
-                    },
-                )
+            manufacturer = _contrib_manufacturer(vendor.name)
+            for module_name in sorted(names):
+                module = self._import(module_name)
+                if module is None:
+                    continue
+                for name, cls in sorted(vars(module).items()):
+                    if inspect.isclass(cls) and cls.__module__ == module_name and not name.startswith("Mock"):
+                        yield from self._record(name, cls, vendor.name, manufacturer, module_name, version, True)
+
+    @staticmethod
+    def _import(module_name: str) -> Any:
+        try:
+            return importlib.import_module(module_name)
+        except Exception as exc:  # a driver whose vendor library isn't installed raises anything on import
+            logger.warning("instrument_db: skipping %s (%s)", module_name, type(exc).__name__)
+            return None
+
+    def _record(
+        self, name: str, cls: Any, vendor: str, manufacturer: str, package: str, version: str, contrib: bool
+    ) -> Iterator[InstrumentRecord]:
+        from qcodes.instrument import InstrumentBase, InstrumentChannel
+
+        if not (
+            inspect.isclass(cls)
+            and issubclass(cls, InstrumentBase)
+            and not issubclass(cls, InstrumentChannel)
+            and not name.startswith("_")
+            and not _is_qcodes_base(name, cls)
+        ):
+            return
+        doc = _first_line(inspect.getdoc(cls))
+        params = [
+            (p.name, p.default is p.empty)
+            for p in list(inspect.signature(cls.__init__).parameters.values())[1:]
+            if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
+        ]
+        if "parent" in _required_params(params):
+            return  # a submodule of another instrument, not one you can create on its own
+        yield InstrumentRecord(
+            driver_type="qcodes",
+            category=qcodes_category(name, doc, self.category_overrides),
+            manufacturer=manufacturer,
+            model=_pymeasure_model(name, vendor, manufacturer),
+            name=name,
+            import_path=f"{cls.__module__}.{name}",
+            summary=doc,
+            simulated=vendor == "mock_instruments",
+            extra={
+                "id": f"{'contrib-' if contrib else ''}{vendor}-{name}",
+                "vendor_package": vendor,
+                "package_import": package,
+                "required_params": _required_params(params),
+                "library_version": version,
+                **({"contrib": True} if contrib else {}),
+            },
+        )
 
 
 SOURCES: dict[str, type] = {"instro": InstroSource, "pymeasure": PymeasureSource, "qcodes": QcodesSource}
