@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from typing import Any, TypeVar
 
 from openhtf.plugs import BasePlug
@@ -17,6 +18,25 @@ class _PlugMixin(BasePlug):
     def tearDown(self) -> None:
         """Close the instrument."""
         self.close()  # type: ignore[attr-defined]
+
+
+def _clone_shared_publishers(
+    cls: type, args: tuple[Any, ...], kwargs: dict[str, Any]
+) -> tuple[tuple[Any, ...], dict[str, Any]]:
+    """Return ``args`` and ``kwargs`` with each `SharedPublisher` in ``publishers`` replaced by a clone.
+
+    ``publishers`` can be positional or keyword, so bind the arguments to the constructor first. If
+    they don't bind, return them unchanged and let the constructor raise the error.
+    """
+    try:
+        bound = inspect.signature(cls).bind(*args, **kwargs)
+    except TypeError:
+        return args, kwargs
+    publishers = bound.arguments.get("publishers")
+    if publishers is None or not any(isinstance(p, SharedPublisher) for p in publishers):
+        return args, kwargs
+    bound.arguments["publishers"] = [p.clone() if isinstance(p, SharedPublisher) else p for p in publishers]
+    return bound.args, bound.kwargs
 
 
 def as_plug(cls: type[T], /, *args: Any, **kwargs: Any) -> type[T]:
@@ -55,10 +75,8 @@ def as_plug(cls: type[T], /, *args: Any, **kwargs: Any) -> type[T]:
     """
 
     def __init__(self: Any) -> None:
-        kw = dict(kwargs)
-        if "publishers" in kw:
-            kw["publishers"] = [p.clone() if isinstance(p, SharedPublisher) else p for p in kw["publishers"]]
-        cls.__init__(self, *args, **kw)
+        run_args, run_kwargs = _clone_shared_publishers(cls, args, kwargs)
+        cls.__init__(self, *run_args, **run_kwargs)
         try:
             self.open()
         except BaseException:

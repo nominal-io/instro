@@ -87,6 +87,33 @@ def test_failed_open_closes_instruments_already_opened() -> None:
     assert events == ["open", "close"]
 
 
+def test_failed_open_closes_the_failing_and_later_instruments() -> None:
+    closed: list[str] = []
+
+    def instrument(name: str, fail: bool = False):
+        class Fake:
+            def __enter__(self):
+                if fail:
+                    raise OSError("no device")
+                return self
+
+            def __exit__(self, *exc):
+                closed.append(f"{name}-exit")
+
+            def close(self):
+                closed.append(f"{name}-close")
+
+        return Fake()
+
+    class Broken(InstroPlug):
+        def build(self):
+            return {"a": instrument("a"), "b": instrument("b", fail=True), "c": instrument("c")}
+
+    with pytest.raises(OSError):
+        Broken()
+    assert closed == ["c-close", "b-close", "a-exit"]
+
+
 def test_reserved_name_rejected() -> None:
     class Clash(InstroPlug):
         def build(self):
@@ -132,6 +159,8 @@ def test_publisher_output_publishes_measurements_and_outcomes() -> None:
     assert vout.tags["phase"] == "good"
     assert vout.tags["units"] == "V"
     assert vout.tags["measurement_outcome"] == "PASS"
+    assert vout.tags["phase_outcome"] == "PASS"
+    assert vout.tags["outcome"] == "FAIL"  # the outcome of the whole test, not of the phase
     assert by_channel["board.label"].channel_data["board.label"] == ["ok"]
     assert (by_channel["board.iout"].tags or {})["measurement_outcome"] == "FAIL"
     assert by_channel["board.good.outcome"].channel_data["board.good.outcome"] == ["PASS"]

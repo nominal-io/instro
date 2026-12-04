@@ -94,3 +94,20 @@ def test_reopens_for_every_execute(tmp_path: Path) -> None:
     assert len(seen) == 2 and seen[0] is not seen[1]
     records = [json.loads(line) for line in (tmp_path / "reopen.jsonl").read_text().splitlines()]
     assert {r["tags"]["dut_id"] for r in records if r.get("tags") and "dut_id" in r["tags"]} == {"SN1", "SN2"}
+
+
+def test_positional_shared_publisher_is_cloned_each_run() -> None:
+    fake = FakePublisher()
+    shared = SharedPublisher(fake)
+    # name, driver, num_channels, publishers: publishers passed positionally
+    cls = as_plug(InstroPSU, "psu", VirtualPSU(num_channels=1), 1, [shared])
+    for _ in range(2):
+        cls().tearDown()
+    assert not fake.closed  # the root handle was never handed to an instrument
+    shared.close()
+    assert fake.closed
+
+
+def test_publishers_none_is_accepted() -> None:
+    psu = make_psu_plug(publishers=None)()
+    psu.tearDown()

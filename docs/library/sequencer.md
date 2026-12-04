@@ -112,7 +112,7 @@ The instruments publish their commands and readings as always, on channels such 
 | `<test>.<phase>.outcome` | `PASS`, `FAIL`, `SKIP` or `ERROR`. |
 | `<test>.outcome` | The outcome of the whole test. |
 
-Every record from `PublisherOutput` has the tags `dut_id`, `station_id`, `test_name` and `outcome`. Measurements also have `phase`, `measurement_outcome`, `units` and `validators`, and phase outcomes have `phase`. To find a unit's results, filter on the `dut_id` tag. OpenHTF measurements that are unset or dimensioned are skipped.
+Every record from `PublisherOutput` has the tags `dut_id`, `station_id`, `test_name` and `outcome`, which is the outcome of the whole test. Measurements also have `phase`, `phase_outcome`, `measurement_outcome`, `units` and `validators`, and phase outcomes have `phase` and `phase_outcome`. To find a unit's results, filter on the `dut_id` tag. OpenHTF measurements that are unset or dimensioned are skipped.
 
 ## Operator prompts
 

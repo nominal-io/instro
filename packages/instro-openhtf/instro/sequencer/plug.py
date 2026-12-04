@@ -58,15 +58,24 @@ class InstroPlug(BasePlug):
         """Build the instruments and open them, closing any already opened if one fails."""
         self._stack = contextlib.ExitStack()
         self._instruments: dict[str, Any] = {}
+        built = self.build()
         try:
-            for name, instrument in self.build().items():
+            for name in built:
                 if name.startswith("_") or hasattr(type(self), name) or hasattr(self, name):
                     raise ValueError(f"Instrument name {name!r} is reserved or already an attribute of the plug")
+            for name, instrument in built.items():
                 self._stack.enter_context(instrument)
                 self._instruments[name] = instrument
                 setattr(self, name, instrument)
         except BaseException:
-            self._stack.close()
+            # Close the instruments that never opened, including the one whose open() failed: they may
+            # hold workers started at construction. Then close the ones that opened.
+            opened = list(self._instruments.values())
+            for instrument in reversed(list(built.values())):
+                if not any(instrument is o for o in opened):
+                    _close_quietly(instrument)
+            with contextlib.suppress(Exception):
+                self._stack.close()
             raise
 
     def build(self) -> dict[str, Any]:
@@ -94,3 +103,11 @@ class InstroPlug(BasePlug):
     def tearDown(self) -> None:
         """Close every instrument in reverse order of opening. Raises the last close error, if any."""
         self._stack.close()
+
+
+def _close_quietly(instrument: Any) -> None:
+    """Close ``instrument`` if it has a ``close`` method, ignoring errors from the close itself."""
+    close = getattr(instrument, "close", None)
+    if callable(close):
+        with contextlib.suppress(Exception):
+            close()

@@ -29,9 +29,10 @@ class PublisherOutput:
       ``SKIP`` or ``ERROR``.
     * one string measurement for the whole test, on ``<test_name>.outcome``.
 
-    Every record carries these tags: ``dut_id``, ``station_id``, ``test_name`` and ``outcome``. Measurement
-    records also carry ``phase``, ``measurement_outcome`` (``PASS``, ``FAIL``, ...), ``units`` (the unit
-    suffix, such as ``V``) and ``validators`` when OpenHTF has them. Phase records carry ``phase``.
+    Every record carries these tags: ``dut_id``, ``station_id``, ``test_name`` and ``outcome``, which is
+    the outcome of the whole test. Measurement records also carry ``phase``, ``phase_outcome``,
+    ``measurement_outcome`` (``PASS``, ``FAIL``, ...), ``units`` (the unit suffix, such as ``V``) and
+    ``validators`` when OpenHTF has them. Phase records carry ``phase`` and ``phase_outcome``.
 
     Measurements that were never set, are ``None``, are dimensioned, or are not a number or string are
     skipped, with a debug log message. The test name is the OpenHTF ``test_name`` metadata, or ``test``
@@ -72,7 +73,7 @@ class PublisherOutput:
 
         for phase in test_record.phases:
             phase_end_ns = _ns(phase.end_time_millis, end_ns)
-            phase_tags = {**base_tags, "phase": phase.name, "outcome": _name(phase.outcome)}
+            phase_tags = {**base_tags, "phase": phase.name, "phase_outcome": _name(phase.outcome)}
             for name, meas in (phase.measurements or {}).items():
                 value = _scalar(meas)
                 if value is None:
@@ -104,7 +105,7 @@ def _name(outcome: Any) -> str:
 
 
 def _ns(millis: int | None, default_ns: int) -> int:
-    return default_ns if millis is None else int(millis) * _NS_PER_MS
+    return int(millis) * _NS_PER_MS if millis else default_ns
 
 
 def _scalar(meas: Any) -> float | str | None:
