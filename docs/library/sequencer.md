@@ -11,7 +11,7 @@ Run [OpenHTF](https://www.openhtf.com/) test sequences on instro instruments. In
 
 Attach a publisher once and every result lands in one place: a capture file, a custom publisher, or any other destination. A publisher you write for instro works here unchanged. Streaming results into the instro-ui app is planned, and will work by adding a publisher.
 
-To upload results to Nominal, see [Send sequence results to Nominal](sequencer-nominal.md).
+To upload results to Nominal, add a {py:class}`~instro.lib.publishers.nominal_core.NominalCorePublisher` to the publishers.
 
 ## Install
 

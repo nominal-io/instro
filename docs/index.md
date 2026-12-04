@@ -118,7 +118,6 @@ By manufacturer <instruments/manufacturer/index>
 library/pymeasure
 library/qcodes
 library/sequencer
-library/sequencer-nominal
 ```
 
 ```{toctree}
