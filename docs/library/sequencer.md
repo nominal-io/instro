@@ -57,23 +57,17 @@ OpenHTF creates the instrument again for every `test.execute`, with the same arg
 
 You can't turn an instrument you already created into a plug. OpenHTF creates plugs itself, with no arguments, and a closed instrument can't reopen with the same publishers. This is why `as_plug` takes the class and its arguments.
 
-### Several instruments in one plug
+### Alternative: one plug for the whole bench
 
-Use `as_plug` for one plug per instrument, which takes the least code. To open a whole bench of instruments through one plug, subclass {py:class}`~instro.sequencer.InstroPlug` and return the instruments by name from `build()`. Phases reach each one as an attribute, such as `bench.psu`, or by name, such as `bench["psu"]`. Give each instrument its own `shared.clone()`.
+`as_plug` gives each instrument its own plug, which takes the least code. To open a whole bench through one plug instead, subclass {py:class}`~instro.sequencer.InstroPlug` and return the instruments by name from `build()`. Phases reach each one as an attribute, such as `bench.psu`, or by name, such as `bench["psu"]`. OpenHTF calls `build()` for every run, so each run gets its own `shared.clone()`.
 
-```python
-class Bench(InstroPlug):
-    def build(self):
-        return {
-            "psu": InstroPSU(name="psu", driver=VirtualPSU(num_channels=1), num_channels=1, publishers=[shared.clone()]),
-            "dmm": InstroDMM(name="dmm", driver=VirtualDMM({MeasurementFunction.DC_VOLTAGE: 5.0}), publishers=[shared.clone()]),
-        }
+This is the same test as the example above.
 
-
-@htf.plug(bench=Bench)
-def check_rail(test, bench):
-    bench.psu.set_voltage(5.0, channel=1)
+```{literalinclude} ../../examples/sequencer/board_bringup_bench.py
+:language: python
 ```
+
+Run it with `python examples/sequencer/board_bringup_bench.py`.
 
 ### pymeasure instruments
 
