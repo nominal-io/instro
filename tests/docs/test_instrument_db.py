@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -393,6 +394,7 @@ def test_qcodes_category_uses_the_shared_rules_and_overrides():
     assert qcodes_category("Foo", "A digital oscilloscope", {"Foo": "rf"}) == "rf"
 
 
+@pytest.mark.skipif(importlib.util.find_spec("qcodes") is None, reason="qcodes isn't installed on this Python version")
 def test_qcodes_source_lists_drivers_not_base_classes_or_channels():
     found = {r.name: r for r in QcodesSource().discover()}
 
