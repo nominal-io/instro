@@ -28,6 +28,7 @@ requires-python = ">=3.11,<4"
 dependencies = [
     "instro>=1.23.0",
     "qcodes>=0.50",
+    "qcodes-contrib-drivers>=0.23",
 ]
 
 [project.urls]

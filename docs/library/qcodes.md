@@ -22,6 +22,8 @@ Setting a parameter publishes a `Command` on `<name>.<channel>.cmd`, and getting
 uv add "instro[qcodes]"
 ```
 
+This also installs [qcodes-contrib-drivers](https://github.com/QCoDeS/Qcodes_contrib_drivers), so community drivers such as `qcodes_contrib_drivers.drivers.Rigol` work the same way. The [instrument database](/instruments/library/qcodes.md) lists them with the built-in QCoDeS drivers.
+
 ## Publish from existing code
 
 `attach()` adds publishing to an instrument you already use, with any list of instro [publishers](publishers.md). In a QCoDeS measurement script, attach before the measurement starts and close the recorder when it ends.
