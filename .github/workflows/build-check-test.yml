@@ -35,10 +35,6 @@ jobs:
       # `rustup` is available by default on GitHub runners
       - name: Install Rust
         run: rustup show
-      - name: Install cargo-nextest
-        uses: taiki-e/install-action@7623a79cdfecb99d681017af368ca353d9f49bb5 # v2.87.19
-        with:
-          tool: cargo-nextest
       # Key the Rust cache on the runner image: a target/ built on one Ubuntu release links against
       # libraries (such as its system libpython) that the next release does not ship.
       - name: Read runner image
@@ -68,9 +64,17 @@ jobs:
       - name: Static type check
         run: |
           just check-types
-      - name: Run unit tests
+      - name: Run Python tests
         run: |
-          just test
+          just test-python
+      - name: Run EtherNet/IP binding tests
+        run: |
+          just eip-bindings-test
+      # The wheel is abi3, so one Python version per OS covers the build and install.
+      - name: Run EtherNet/IP packaging smoke tests
+        if: matrix.python-version == '3.13'
+        run: |
+          just eip-sdist-smoke-test eip-wheel-smoke-test
 
   rust-check:
     runs-on: ${{ matrix.os }}
@@ -108,6 +112,13 @@ jobs:
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           key: ${{ steps.image.outputs.os }}
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@7623a79cdfecb99d681017af368ca353d9f49bb5 # v2.87.19
+        with:
+          tool: cargo-nextest
       - name: Rust format and lint checks
         run: |
           just check-rust
+      - name: Rust tests
+        run: |
+          just test-rust
