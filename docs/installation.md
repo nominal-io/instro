@@ -73,6 +73,7 @@ Here is a table of available packages:
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
 |  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
+|  | `qcodes` | Publish [QCoDeS](https://microsoft.github.io/Qcodes/) instruments through instro |
 
 Install the standalone [OPC UA client](/library/protocols/opcua.md) with `uv add instro-opcua` or `pip install instro-opcua`.
 

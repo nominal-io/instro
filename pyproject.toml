@@ -60,6 +60,7 @@ opcua-explorer = ["instro-opcua-explorer"]
 contrib = ["instro-contrib"]
 unstable = ["instro-unstable"]
 pymeasure = ["instro-pymeasure"]
+qcodes = ["instro-qcodes; python_version < '3.15'"]
 # Plotly publisher; anywidget backs go.FigureWidget for live notebook plots
 plot = ["plotly>=6.0", "anywidget>=0.11"]
 all = [
@@ -72,6 +73,7 @@ all = [
     "instro-contrib",
     "instro-unstable",
     "instro-pymeasure",
+    "instro-qcodes; python_version < '3.15'",
     "plotly>=6.0",
     "anywidget>=0.11",
 ]
@@ -106,6 +108,7 @@ dev = [
     "instro-unstable",
     "instro-contrib",
     "instro-pymeasure",
+    "instro-qcodes; python_version < '3.15'",
 ]
 test = [
     "asyncua>=2,<3",
@@ -149,6 +152,7 @@ instro-opcua-explorer = { workspace = true }
 instro-unstable = { workspace = true }
 instro-contrib = { workspace = true }
 instro-pymeasure = { workspace = true }
+instro-qcodes = { workspace = true }
 
 [tool.uv.workspace]
 members = [
@@ -162,6 +166,7 @@ members = [
     "packages/instro-unstable",
     "packages/instro-contrib",
     "packages/instro-pymeasure",
+    "packages/instro-qcodes",
 ]
 
 [tool.ruff]
@@ -189,8 +194,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-# instro.pymeasure shares pymeasure's name; keep the real package in the third-party block.
-known-third-party = ["pymeasure"]
+# instro.pymeasure and instro.qcodes share their libraries' names; keep the real packages in the third-party block.
+known-third-party = ["pymeasure", "qcodes"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -216,12 +221,18 @@ mypy_path = [
     "packages/instro-unstable",
     "packages/instro-contrib",
     "packages/instro-pymeasure",
+    "packages/instro-qcodes",
 ]
-packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explorer", "instro.pymeasure"]
+packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explorer", "instro.pymeasure", "instro.qcodes"]
 
 [[tool.mypy.overrides]]
 # pymeasure ships no type information
 module = ["pymeasure", "pymeasure.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# qcodes isn't installed on Python 3.15 yet (h5py has no 3.15 wheel); where it is installed, mypy still uses its types
+module = ["qcodes", "qcodes.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
