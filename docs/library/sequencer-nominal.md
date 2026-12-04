@@ -27,7 +27,7 @@ nominal.close()
 
 ## Authenticate
 
-`NominalCorePublisher` reads the `default` Nominal profile from disk. Pass `profile="<name>"` to use another one, or `api_key=` to authenticate with a key. See [Publishers](publishers.md#nominalcorepublisher) for the constructor.
+`NominalCorePublisher` reads the `default` Nominal profile from disk. Pass `profile="<name>"` to use another one, or `api_key=` to authenticate with a key. See {py:class}`~instro.lib.publishers.nominal_core.NominalCorePublisher` for the constructor.
 
 ## What shows up
 
