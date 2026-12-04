@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -10,7 +11,14 @@ import instrument_db  # noqa: E402
 from instrument_db.mock import traces_for, workbook_svg  # noqa: E402
 from instrument_db.records import InstrumentRecord  # noqa: E402
 from instrument_db.render import home_page, library_pages, rel_url, stub_page  # noqa: E402
-from instrument_db.sources import InstroSource, _base_category, _first_line, pymeasure_category  # noqa: E402
+from instrument_db.sources import (  # noqa: E402
+    InstroSource,
+    QcodesSource,
+    _base_category,
+    _first_line,
+    pymeasure_category,
+    qcodes_category,
+)
 
 
 def _scope() -> InstrumentRecord:
@@ -340,3 +348,68 @@ def test_a_short_is_embedded_by_vendor_and_type_not_model(tmp_path):
     assert "youtube-nocookie" not in page  # the player loads on a click, so the page carries only the thumbnail
     assert "abc123" not in stub_page(_tek("awg"), tmp_path)  # another type of instrument
     assert "abc123" not in stub_page(_scope(), tmp_path)  # another vendor
+
+
+def _dac() -> InstrumentRecord:
+    return InstrumentRecord(
+        driver_type="qcodes",
+        category="dmm",
+        manufacturer="Keithley",
+        model="2450",
+        name="Keithley2450",
+        import_path="qcodes.instrument_drivers.Keithley.Keithley_2450.Keithley2450",
+        extra={
+            "id": "Keithley-Keithley2450",
+            "vendor_package": "Keithley",
+            "package_import": "qcodes.instrument_drivers.Keithley",
+            "required_params": ["name", "address"],
+        },
+    )
+
+
+def test_qcodes_stub_shows_both_instro_forms(tmp_path):
+    page = stub_page(_dac(), tmp_path)
+
+    assert "from qcodes.instrument_drivers.Keithley import Keithley2450" in page
+    assert 'instrument=Keithley2450("keithley2450_driver", "<address>")' in page
+    assert "QcodesInstrument(" in page
+    assert 'recorder = attach(keithley2450, "keithley2450"' in page
+    assert "PymeasureInstrument" not in page
+    assert page.count("read or set parameters here") == 2  # both forms say where the measurement code goes
+
+
+def test_qcodes_stub_ends_with_the_code_that_sends_the_data_to_nominal(tmp_path):
+    page = stub_page(_dac(), tmp_path)
+
+    assert page.index("## Send the data to Nominal") > page.index("## Publishing through instro")
+    assert "publishers=[NominalCorePublisher(dataset=dataset)]" in page
+    assert "workbook = run.create_workbook(" in page
+    assert 'class="nbm"' in page
+    pages = library_pages([_dac()], tmp_path)
+    assert "# QCoDeS instruments" in pages["instruments/library/qcodes"]
+    assert "QCoDeS is an open-source Python framework" in pages["instruments/library/qcodes"]
+
+
+def test_qcodes_category_uses_the_shared_rules_and_overrides():
+    assert qcodes_category("Foo", "A digital oscilloscope") == "scope"
+    assert qcodes_category("Foo", "A digital oscilloscope", {"Foo": "rf"}) == "rf"
+
+
+def test_preamplifiers_are_not_lasers():
+    snapshot = json.loads((Path(__file__).parents[2] / "docs" / "_data" / "instrument_snapshot.json").read_text())
+    categories = {r["name"]: r["category"] for r in snapshot["sources"]["qcodes"]}
+    assert categories["SR560"] == categories["Ithaco1211"] == "other"
+
+
+@pytest.mark.skipif(importlib.util.find_spec("qcodes") is None, reason="qcodes isn't installed on this Python version")
+def test_qcodes_source_lists_drivers_not_base_classes_or_channels():
+    found = {r.name: r for r in QcodesSource().discover()}
+
+    assert found["Keithley2450"].manufacturer == "Keithley"
+    assert found["Keithley2450"].extra["required_params"] == ["name", "address"]
+    assert found["DummyInstrument"].simulated
+    assert "KeysightPNABase" not in found  # building block, not an instrument
+    assert "DummyChannel" not in found  # a channel, not an instrument
+    assert "KeysightInfiniiumBoundMeasurement" not in found  # needs a parent instrument
+    paths = [r.import_path for r in found.values()]
+    assert len(paths) == len(set(paths))
