@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.27.0](https://github.com/nominal-io/instro/compare/instro-v1.26.0...instro-v1.27.0) (2026-12-04)
+
+
+### Features
+
+* **docs:** add QCoDeS instruments to the instrument database ([#781](https://github.com/nominal-io/instro/issues/781)) ([6dcce2d](https://github.com/nominal-io/instro/commit/6dcce2d0d4ae13ed83356185ebc3e6a72ac64c65))
+* **qcodes:** publish QCoDeS instruments through instro publishers ([#780](https://github.com/nominal-io/instro/issues/780)) ([a2d6a89](https://github.com/nominal-io/instro/commit/a2d6a8945b0d0a68cf6aa7c501dd9068eedef504))
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+
 ## [1.26.0](https://github.com/nominal-io/instro/compare/instro-v1.25.0...instro-v1.26.0) (2026-12-01)
 
 
