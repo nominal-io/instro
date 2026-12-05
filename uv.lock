@@ -2657,7 +2657,7 @@ wheels = [
 [[package]]
 name = "nominal-sphinx-theme"
 version = "0.1.0"
-source = { git = "https://github.com/nominal-io/nominal-sphinx-theme#eb140cbf544a85ec5b1abc3063b7957d425d82c0" }
+source = { git = "https://github.com/nominal-io/nominal-sphinx-theme#344e6c364b5955278509c85273647bae957bcc12" }
 dependencies = [
     { name = "myst-parser" },
     { name = "shibuya" },
