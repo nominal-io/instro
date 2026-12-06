@@ -59,23 +59,58 @@
     },
     "packages/instro-daq-labjack": {
       "release-type": "python",
-      "component": "instro-daq-labjack"
+      "component": "instro-daq-labjack",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-daq-labjack')].version"
+        }
+      ]
     },
     "packages/instro-daq-mcc": {
       "release-type": "python",
-      "component": "instro-daq-mcc"
+      "component": "instro-daq-mcc",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-daq-mcc')].version"
+        }
+      ]
     },
     "packages/instro-daq-ni": {
       "release-type": "python",
-      "component": "instro-daq-ni"
+      "component": "instro-daq-ni",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-daq-ni')].version"
+        }
+      ]
     },
     "packages/instro-i2c-aardvark": {
       "release-type": "python",
-      "component": "instro-i2c-aardvark"
+      "component": "instro-i2c-aardvark",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-i2c-aardvark')].version"
+        }
+      ]
     },
     "packages/instro-unstable": {
       "release-type": "python",
-      "component": "instro-unstable"
+      "component": "instro-unstable",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-unstable')].version"
+        }
+      ]
     },
     "packages/instro-ethernetip": {
       "release-type": "rust",
@@ -85,6 +120,11 @@
           "type": "toml",
           "path": "pyproject.toml",
           "jsonpath": "project.version"
+        },
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-ethernetip')].version"
         }
       ]
     },
@@ -129,17 +169,38 @@
     },
     "packages/instro-contrib": {
       "release-type": "python",
-      "component": "instro-contrib"
+      "component": "instro-contrib",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-contrib')].version"
+        }
+      ]
     },
     "packages/instro-pymeasure": {
       "release-type": "python",
       "component": "instro-pymeasure",
-      "initial-version": "0.1.0"
+      "initial-version": "0.1.0",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-pymeasure')].version"
+        }
+      ]
     },
     "packages/instro-qcodes": {
       "release-type": "python",
       "component": "instro-qcodes",
-      "initial-version": "0.1.0"
+      "initial-version": "0.1.0",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-qcodes')].version"
+        }
+      ]
     },
     "crates/instro-ethernetip": {
       "release-type": "rust",
