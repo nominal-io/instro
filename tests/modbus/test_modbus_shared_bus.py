@@ -236,3 +236,38 @@ def test_two_devices_share_one_serial_port():
 
         pump.close()
         assert not bus.is_open
+
+
+def test_concurrent_close_releases_a_shared_transport_once():
+    with patch("instro.lib.transports.modbus.ModbusSerialClient") as serial_client:
+        serial_client.return_value.connect.return_value = True
+        bus = ModbusRTUTransport(port="/dev/ttyUSB0", baudrate=19200)
+        flow = ModbusDevice(config=DEVICE_CONFIG, connection=bus, unit_id=FLOW_UNIT, name="flow_meter")
+        pump = ModbusDevice(config=DEVICE_CONFIG, connection=bus, unit_id=PUMP_UNIT, name="pump")
+        flow.open()
+        pump.open()
+        release = bus.close
+
+        def slow_release(holder: object | None = None) -> None:
+            time.sleep(0.1)
+            release(holder)
+
+        errors: list[BaseException] = []
+
+        def close_flow() -> None:
+            try:
+                flow.close()
+            except BaseException as error:
+                errors.append(error)
+
+        with patch.object(bus, "close", side_effect=slow_release):
+            closers = [threading.Thread(target=close_flow) for _ in range(2)]
+            for closer in closers:
+                closer.start()
+            for closer in closers:
+                closer.join(5)
+
+        assert errors == []
+        assert bus.is_open
+        pump.close()
+        assert not bus.is_open
