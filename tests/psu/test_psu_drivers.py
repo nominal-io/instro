@@ -502,3 +502,29 @@ def test_publish_measurement_passes_through_none() -> None:
 
     inst = _Quiet(name="ut", driver=_stub_driver(), num_channels=1)
     assert inst.quiet() is None
+
+
+def test_close_waits_for_an_in_flight_command() -> None:
+    entered, release = threading.Event(), threading.Event()
+    events: list[str] = []
+
+    class _BlockingDriver(_BaseOnlyPSUDriver):
+        def set_voltage(self, voltage: float, channel: int) -> None:
+            entered.set()
+            release.wait(5)
+            events.append("set_voltage")
+
+        def close(self) -> None:
+            events.append("close")
+
+    psu = InstroPSU(name="psu", driver=_BlockingDriver(), num_channels=1)
+    command = threading.Thread(target=psu.set_voltage, kwargs={"voltage": 1.0, "channel": 1})
+    command.start()
+    assert entered.wait(5)
+    closer = threading.Thread(target=psu.close)
+    closer.start()
+    closer.join(0.2)
+    release.set()
+    command.join(5)
+    closer.join(5)
+    assert events == ["set_voltage", "close"]

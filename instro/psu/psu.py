@@ -263,14 +263,16 @@ class InstroPSU(Instrument):
     def open(self):
         """Establish connection to the device."""
         logger.info("Opening PSU '%s'", self.name)
-        self._driver.open()
+        with self._resource_lock:
+            self._driver.open()
         logger.info("Opened PSU '%s'", self.name)
 
     def close(self):
         """Disconnect from the device."""
         logger.info("Closing PSU '%s'", self.name)
         super().close()
-        self._driver.close()
+        with self._resource_lock:
+            self._driver.close()
         logger.info("Closed PSU '%s'", self.name)
 
     def apply(
