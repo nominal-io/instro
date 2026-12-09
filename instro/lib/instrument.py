@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import logging
 import threading
@@ -80,10 +81,74 @@ def publish_measurement(func: Callable) -> Callable:
 
 logger = logging.getLogger(__name__)
 
+_creation_callbacks: list[Callable[[Instrument], None]] = []
+
+
+def on_instrument_created(callback: Callable[[Instrument], None]) -> Callable[[], None]:
+    """Call ``callback`` with every instrument constructed after registration.
+
+    The callback runs once per instance, on the constructing thread, after the outermost
+    ``__init__`` returns, so subclass state such as the driver is in place. It does not run
+    when construction raises. An exception from the callback is logged and does not affect
+    construction or the other callbacks.
+
+    Args:
+        callback: Receives the newly constructed :class:`Instrument`.
+
+    Returns:
+        Callable[[], None]: Removes the registration; calling it again does nothing.
+
+    Example::
+
+        from instro import InstroPSU
+        from instro.drivers import VirtualPSU
+        from instro.lib import on_instrument_created
+
+        created = []
+        remove = on_instrument_created(created.append)
+        psu = InstroPSU(name="bench", driver=VirtualPSU(num_channels=1), num_channels=1)
+        remove()
+        assert created == [psu]
+    """
+    _creation_callbacks.append(callback)
+
+    def remove() -> None:
+        with contextlib.suppress(ValueError):
+            _creation_callbacks.remove(callback)
+
+    return remove
+
+
+def _announce_construction(init: Callable) -> Callable:
+    @functools.wraps(init)
+    def wrapper(self: Instrument, *args, **kwargs) -> None:
+        if self.__dict__.get("_instro_constructing"):
+            init(self, *args, **kwargs)
+            return
+        self.__dict__["_instro_constructing"] = True
+        try:
+            init(self, *args, **kwargs)
+        finally:
+            del self.__dict__["_instro_constructing"]
+        for callback in list(_creation_callbacks):
+            try:
+                callback(self)
+            except Exception:
+                logger.exception("Instrument creation callback %r failed for '%s'", callback, self.name)
+
+    return wrapper
+
 
 class Instrument:
     """Base class for Nominal instrument interfaces. Owns publishing and the background daemon."""
 
+    def __init_subclass__(cls, **kwargs) -> None:
+        """Report construction of subclass instances to :func:`on_instrument_created` callbacks."""
+        super().__init_subclass__(**kwargs)
+        if "__init__" in cls.__dict__:
+            cls.__init__ = _announce_construction(cls.__dict__["__init__"])  # type: ignore[method-assign]
+
+    @_announce_construction
     def __init__(
         self,
         name: str,
