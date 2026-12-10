@@ -78,6 +78,7 @@ The python ecosystem for test and measurement is fragmented and redundant. `inst
 :caption: Overview
 
 Overview <self>
+Supported Instruments <instruments/index>
 quickstart
 installation
 cli
@@ -85,7 +86,7 @@ cli
 
 ```{toctree}
 :hidden:
-:caption: Instruments
+:caption: HAL
 
 protocols
 scope
@@ -115,6 +116,7 @@ By manufacturer <instruments/manufacturer/index>
 :caption: Ext Instruments
 
 library/pymeasure
+library/qcodes
 ```
 
 ```{toctree}
@@ -199,6 +201,7 @@ ref/library/publishers
 ref/library/display
 ref/library/discover
 ref/library/pymeasure
+ref/library/qcodes
 ref/library/transports
 ```
 

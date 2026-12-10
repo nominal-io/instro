@@ -85,9 +85,11 @@ def _script_description(py: Path, title: str) -> str:
     return f"instro Python example: {title}.".replace("`", "")
 
 
-def _front_matter(description: str) -> str:
-    # the page's meta description (conf.py); JSON strings are valid YAML scalars
-    return f"---\nmyst:\n  html_meta:\n    description: {json.dumps(description)}\n---\n\n"
+def _front_matter(description: str, seo_title: str = "") -> str:
+    # the page's meta description and, for a page whose heading is only a name such as "DAQ", its
+    # search-result title (conf.py); JSON strings are valid YAML scalars
+    title = f"seo_title: {json.dumps(f'{seo_title} - instro')}\n" if seo_title else ""
+    return f"---\n{title}myst:\n  html_meta:\n    description: {json.dumps(description)}\n---\n\n"
 
 
 def _notebook_page(text: str, stem: str) -> tuple[str, str]:
@@ -118,7 +120,8 @@ def _index(title: str, entries: list[tuple[str, str]], intro: str = "") -> str:
     links = "".join(f"- [{t}]({name}.md)\n" for t, name in entries)
     toc = "".join(f"{name}\n" for _, name in entries)
     description = f"Runnable instro {title} examples: " + ", ".join(t for t, _ in entries) + "."
-    return _front_matter(description) + f"# {title}\n\n{intro}{links}\n```{{toctree}}\n:hidden:\n\n{toc}```\n"
+    front = _front_matter(description, f"{title} Python examples")
+    return front + f"# {title}\n\n{intro}{links}\n```{{toctree}}\n:hidden:\n\n{toc}```\n"
 
 
 def generate(app: Sphinx) -> None:
@@ -160,7 +163,7 @@ def generate(app: Sphinx) -> None:
             files[out / "packages" / slug / sub / f"{py.stem}.md"] = _page(py, repo, script_title, note)
             _SOURCES[f"examples/packages/{slug}/{sub}/{py.stem}"] = py.relative_to(repo).as_posix()
             sections.setdefault(sub, []).append((script_title, f"{sub}/{py.stem}"))
-        body = _front_matter(f"Runnable examples from the {dist} package.")
+        body = _front_matter(f"Runnable examples from the {dist} package.", f"{dist} Python examples")
         body += f"# {title}\n\n:::{{{kind}}}\n{callout.format(subject='These examples use')}\n:::\n\n"
         body += (
             "".join(

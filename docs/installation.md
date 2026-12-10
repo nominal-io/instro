@@ -11,7 +11,7 @@ Installing instro and Driver Dependencies
 
 ## Basic Install
 
-`instro` is published on [PyPI](https://pypi.org/project/instro/), and can be installed using either [`uv`](https://docs.astral.sh/uv/) or `pip`. `instro` supports Python 3.11-3.14.
+`instro` is published on [PyPI](https://pypi.org/project/instro/), and can be installed using either [`uv`](https://docs.astral.sh/uv/) or `pip`. `instro` supports Python 3.11 and newer; CI tests 3.11-3.15.
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start">
 
@@ -73,6 +73,7 @@ Here is a table of available packages:
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
 |  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
+|  | `qcodes` | Publish [QCoDeS](https://microsoft.github.io/Qcodes/) instruments through instro |
 
 Install the standalone [OPC UA client](/library/protocols/opcua.md) with `uv add instro-opcua` or `pip install instro-opcua`.
 

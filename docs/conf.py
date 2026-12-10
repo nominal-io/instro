@@ -152,6 +152,52 @@ instrument_db_sources = {
             "SQM160": "pressure",
         }
     },
+    # QCoDeS has no instrument categories either: class name -> category for ones the keyword rules miss
+    "qcodes": {
+        "category_overrides": {
+            "AcquisitionController": "daq",
+            "AlazarTechATS9360": "daq",
+            "AlazarTechATS9373": "daq",
+            "AlazarTechATS9440": "daq",
+            "AlazarTechATS9870": "daq",
+            "DemodulationAcquisitionController": "daq",
+            "HP83650A": "rf",
+            "HarvardDecadac": "daq",
+            "Keithley6500": "dmm",
+            "Keithley7510": "dmm",
+            "KeithleyS46": "rf",
+            "KeysightN5222B": "vna",
+            "KeysightN5230C": "vna",
+            "KeysightN5232B": "vna",
+            "KeysightN5245A": "vna",
+            "KeysightP9374A": "vna",
+            "KeysightB2200": "daq",
+            "KeysightB2201": "daq",
+            "KeysightN6705B": "psu",
+            "KeysightN9030B": "spectrum",
+            "KeysightM960x": "dmm",
+            "QDevQDac": "daq",
+            "DynaCool": "temperature",
+            "Agilent34401A": "dmm",
+            "Agilent34410A": "dmm",
+            "Agilent34411A": "dmm",
+            "AMIModel430": "psu",
+            "AMIModel4303D": "psu",
+            "OxfordTriton": "temperature",
+            "RigolDG1062": "awg",
+            "RohdeSchwarzZNB8": "vna",
+            "RohdeSchwarzZNB20": "vna",
+            "RohdeSchwarzZNLE3": "vna",
+            "RohdeSchwarzZNLE4": "vna",
+            "RohdeSchwarzZNLE6": "vna",
+            "RohdeSchwarzZNLE14": "vna",
+            "RohdeSchwarzZNLE18": "vna",
+            "SignalHoundUSBSA124B": "spectrum",
+            "Stahl": "psu",
+            "Ithaco1211": "other",
+            "SR560": "other",
+        }
+    },
 }
 
 # -- driver_docs: names exported by instro.<category>.drivers that skip a check --
@@ -331,10 +377,15 @@ _DRIVER_CATEGORIES = {
 }
 
 
+# Reference pages written by hand, by folder: one per instrument category, protocol, or library module.
+_REFERENCE_FOLDERS = {"ref/instruments", "ref/protocols", "ref/library"}
+
+
 def _add_seo(app, pagename, templatename, context, doctree):
     """Set the page's search-result title (``seo_title``) and meta description.
 
     Front matter wins: ``seo_title:``, and ``myst: html_meta: description:``.
+    A hand-written Reference page's title gains "API reference".
     Shibuya renders the ``description`` metadata as ``<meta name="description">``
     and ``og:description`` but drops docutils ``<meta>`` tags unless
     sphinxext-opengraph is loaded, so html_meta's is copied over. Driver and API
@@ -342,6 +393,7 @@ def _add_seo(app, pagename, templatename, context, doctree):
     with a 40-character floor that skips image- and badge-only paragraphs.
     """
     from docutils import nodes
+    from markupsafe import Markup
 
     meta = context.get("meta") or {}
     if pagename.startswith("_modules/"):
@@ -374,6 +426,9 @@ def _add_seo(app, pagename, templatename, context, doctree):
         title = title or f"{obj} ({module}) - instro"
         description = description or _description(doctree, min_length=0)
         description = description or f"API reference for {obj} in {module}, part of the instro Python library."
+    elif folder in _REFERENCE_FOLDERS and not title:
+        # a guide or an examples page often has the same heading, such as "Modbus" or "Publishers"
+        title = f"{Markup(context['title']).striptags()} API reference - instro"
     description = description or _description(doctree, min_length=40)
 
     if title:

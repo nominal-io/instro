@@ -24,6 +24,7 @@ IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".svg")
 DRIVER_TYPES: dict[str, tuple[str, str]] = {
     "instro": ("instro", ""),
     "pymeasure": ("pymeasure", "https://pymeasure.readthedocs.io"),
+    "qcodes": ("QCoDeS", "https://microsoft.github.io/Qcodes/"),
 }
 
 # driver_type -> what to say about the library on its landing page. A library with no entry still gets a page.
@@ -31,6 +32,8 @@ LIBRARY_BLURBS: dict[str, str] = {
     "instro": "instro is Nominal's open-source Python library for test and measurement: typed instrument classes "
     "that publish their readings to Nominal, a file, or a destination of your own.",
     "pymeasure": "PyMeasure is an open-source Python package of instrument drivers and measurement tools.",
+    "qcodes": "QCoDeS is an open-source Python framework for instrument control and data acquisition in "
+    "physics experiments.",
 }
 
 CATEGORY_NOUN = {
@@ -137,9 +140,32 @@ def _pymeasure_example(r: InstrumentRecord) -> list[tuple[str, str]]:
     return [("python", "\n".join(direct) + "\n"), ("python", "\n".join(publish) + "\n")]
 
 
+def _qcodes_example(r: InstrumentRecord) -> list[tuple[str, str]]:
+    x = r.extra
+    package = x["package_import"]
+    var = slug(r.name).replace("-", "_")
+    args = ", ".join([f'"{var}_driver"', *[_placeholder(p) for p in (x.get("required_params") or ["name"])[1:]]])
+    direct = [f"from {package} import {r.name}", "", f"{var} = {r.name}({args})"]
+    publish = [
+        f"from {package} import {r.name}",
+        "",
+        "from instro.qcodes import QcodesInstrument",
+        "",
+        "with QcodesInstrument(",
+        f'    name="{var}",',
+        f"    instrument={r.name}({args}),",
+        '    dataset_rid="<dataset rid>",',
+        ") as instrument:",
+        "    instrument.start()  # publishes every get and set on instrument.device",
+        "    # read or set parameters here, e.g. instrument.device.<parameter>()",
+    ]
+    return [("python", "\n".join(direct) + "\n"), ("python", "\n".join(publish) + "\n")]
+
+
 EXAMPLES: dict[str, Callable[[InstrumentRecord], list[tuple[str, str]]]] = {
     "instro": _instro_example,
     "pymeasure": _pymeasure_example,
+    "qcodes": _qcodes_example,
 }
 
 
@@ -315,6 +341,42 @@ def _body(r: InstrumentRecord, srcdir: Path) -> str:
                 closing,
             ]
         )
+    if r.driver_type == "qcodes":
+        direct, publish = _qcodes_example(r)
+        var = slug(r.name).replace("-", "_")
+        lines = direct[1].splitlines()
+        at = next(i for i, ln in enumerate(lines) if ln.startswith(f"{var} = "))
+        lines.insert(at + 1, f'recorder = attach({var}, "{var}", [NominalCorePublisher(dataset_rid="<dataset rid>")])')
+        attach_form = "\n".join(
+            [
+                "from instro.lib import NominalCorePublisher",
+                "from instro.qcodes import attach",
+                *lines,
+                f"# read or set parameters here, e.g. {var}.<parameter>()",
+                "recorder.close()  # flush and close the publishers",
+            ]
+        )
+        return "\n".join(
+            [
+                "## Publishing through instro\n",
+                f"instro publishes the commands you send to a {r.name} and the values you read from it, through "
+                "any [publisher](/library/publishers.md). It takes two forms, both described in the "
+                "[QCoDeS guide](/library/qcodes.md). Install with `uv add \"instro[qcodes]\"`.\n",
+                "### With a QcodesInstrument\n",
+                "[`QcodesInstrument`](/library/qcodes.md#write-new-instro-code) wraps the driver in an "
+                "instro instrument, with tags and background polling. The instrument is created inside the "
+                "`with` block, and `.device` is the QCoDeS instrument.\n",
+                _fence(publish[1]),
+                "### With existing QCoDeS code (`attach()`)\n",
+                "[`attach()`](/library/qcodes.md#publish-from-existing-code) adds publishing to QCoDeS "
+                "code you already have. The imports, the `attach()` call after the instrument is created, "
+                "and `recorder.close()` are all that instro adds.\n",
+                _fence(attach_form + "\n"),
+                f"QCoDeS drivers register their parameters when they connect, so this page can't list them. "
+                f"See the [QCoDeS documentation](https://microsoft.github.io/Qcodes/) for `{r.name}`, or run "
+                f"`instro qcodes describe` against the instrument ([CLI](/cli.md#instro-qcodes)).\n",
+            ]
+        )
     return "\n".join(["## Usage\n", f"```python\nfrom {r.import_path.rsplit('.', 1)[0]} import {r.name}\n```\n"])
 
 
@@ -399,6 +461,26 @@ def _nominal_code(r: InstrumentRecord) -> tuple[str, str] | None:
             *poll,
             ")",
             *([f"{var}.start()  # poll in the background, and send each reading to the dataset"] if poll else []),
+            "",
+            *_workbook(r.display_name),
+        ]
+        return "\n".join(lines) + "\n", var
+    if r.driver_type == "qcodes":
+        x = r.extra
+        var = slug(r.name).replace("-", "_")
+        args = ", ".join([f'"{var}_driver"', *[_placeholder(p) for p in (x.get("required_params") or ["name"])[1:]]])
+        lines = [
+            f"from {x['package_import']} import {r.name}",
+            "from instro.lib import NominalCorePublisher",
+            "from instro.qcodes import QcodesInstrument",
+            "",
+            *_registration(),
+            "",
+            f"{var} = QcodesInstrument(",
+            f'    name="{var}",',
+            f"    instrument={r.name}({args}),",
+            "    publishers=[NominalCorePublisher(dataset=dataset)],",
+            ")  # every get and set on the QCoDeS instrument is sent to the dataset",
             "",
             *_workbook(r.display_name),
         ]
@@ -544,8 +626,10 @@ def _link_list(records: list[InstrumentRecord]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _front(description: str) -> str:
-    return f"---\nmyst:\n  html_meta:\n    description: {_yaml_str(description)}\n---\n\n"
+def _front(description: str, seo_title: str = "") -> str:
+    # seo_title is the page's search-result title (conf.py's _add_seo), for a page whose heading is only a name
+    title = f"seo_title: {_yaml_str(f'{seo_title} - instro')}\n" if seo_title else ""
+    return f"---\n{title}myst:\n  html_meta:\n    description: {_yaml_str(description)}\n---\n\n"
 
 
 def category_pages(records: list[InstrumentRecord]) -> dict[str, str]:
@@ -563,7 +647,7 @@ def category_pages(records: list[InstrumentRecord]) -> dict[str, str]:
     items = "\n".join(f"- [{category_title(c)}](/{ROOT}/type/{slug(c)}.md) ({len(groups[c])})" for c in order)
     toc = "\n".join(f"{category_title(c)} <{slug(c)}>" for c in order)
     pages[f"{ROOT}/type/index"] = (
-        _front("Browse the instruments instro supports by type.")
+        _front("Browse the instruments instro supports by type.", "Supported instruments by type")
         + f"# By type\n\n{{.lead}}\nBrowse supported instruments by what they measure or source.\n\n{items}\n\n"
         + f"```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
     )
@@ -578,14 +662,17 @@ def manufacturer_pages(records: list[InstrumentRecord]) -> dict[str, str]:
     for s in order:
         name = names[s]
         pages[f"{ROOT}/manufacturer/{s}"] = (
-            _front(f"{name} instruments supported by instro: {len(groups[s])} drivers.")
+            _front(
+                f"{name} instruments supported by instro: {len(groups[s])} drivers.",
+                f"{name} instruments with Python drivers",
+            )
             + f"# {name}\n\n{{.lead}}\n{len(groups[s])} supported instruments.\n\n"
             + _link_list(groups[s])
         )
     items = "\n".join(f"- [{names[s]}](/{ROOT}/manufacturer/{s}.md) ({len(groups[s])})" for s in order)
     toc = "\n".join(f"{names[s]} <{s}>" for s in order)
     pages[f"{ROOT}/manufacturer/index"] = (
-        _front("Browse the instruments instro supports by manufacturer.")
+        _front("Browse the instruments instro supports by manufacturer.", "Supported instruments by manufacturer")
         + f"# By manufacturer\n\n{{.lead}}\nBrowse supported instruments by manufacturer.\n\n{items}\n\n"
         + f"```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
     )
@@ -697,7 +784,10 @@ def library_pages(records: list[InstrumentRecord], srcdir: Path) -> dict[str, st
     )
     toc = "\n".join(f"{DRIVER_TYPES.get(t, (t,))[0]} <{t}>" for t in order)
     pages[f"{ROOT}/library/index"] = (
-        _front("The Python instrument libraries instro works with, and how many instruments each supports.")
+        _front(
+            "The Python instrument libraries instro works with, and how many instruments each supports.",
+            "Supported instruments by Python library",
+        )
         + "# By library\n\n{.lead}\nThe Python libraries with instrument drivers that instro can publish to Nominal.\n\n"
         + f"{items}\n\n```{{toctree}}\n:hidden:\n\n{toc}\n```\n"
     )
