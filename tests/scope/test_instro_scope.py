@@ -241,6 +241,28 @@ def test_tektronix_check_errors_raises_on_error_codes(
         tektronix.check_errors()
 
 
+@pytest.mark.parametrize(
+    ("x_incr", "expected_step_ns"),
+    [
+        ("4.0E-10", 0.4),  # 2.5 GSa/s: below 1 ns
+        ("2.5E-9", 2.5),  # 400 MSa/s: not a whole number of ns
+        ("1.5E-8", 15),  # int(1.5e-8 * 1e9) == 14
+    ],
+)
+def test_tektronix_fetch_waveform_times_follow_x_increment(
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock, x_incr: str, expected_step_ns: float
+) -> None:
+    # ALLEv? (check_errors), NR_Pt?, XINcr?, XZEro?, YMUlt?, YOFf?, YZEro?
+    tektronix_visa.query.side_effect = ["1", "1000", x_incr, "-2.0E-7", "1.0E-3", "0", "0"]
+    tektronix_visa.query_binary_values.return_value = [0] * 1000
+
+    waveform = tektronix.fetch_waveform(channel=1)
+
+    assert len(waveform.times) == 1000
+    for i, t in enumerate(waveform.times):
+        assert abs(t - (-200 + i * expected_step_ns)) <= 0.5 + 1e-6
+
+
 def test_tektronix_set_trigger_source_caches_channel(tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock) -> None:
     tektronix.set_trigger_source(4)
     assert tektronix._trigger_source == 4

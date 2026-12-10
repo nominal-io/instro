@@ -226,12 +226,11 @@ class Tektronix2SeriesMSO(ScopeDriverBase):
         y_off = float(self._visa.query("WFMOutpre:YOFf?"))  # will always be zero for MS0 devices, per manual
         y_zero = float(self._visa.query("WFMOutpre:YZEro?"))  # the vertical position offset from the scope
 
-        x_incr_ns = int(x_incr * 1e9)  # convert to nanoseconds integer, for greater compatibility with library
-        x_zero_ns = int(x_zero * 1e9)
-
         points = self._visa.query_binary_values("CURVe?", datatype="h", is_big_endian=True, container=list)
 
-        times = [x_zero_ns + i * x_incr_ns for i in range(nr_pt)]
+        # Round each sample's time to integer ns. Truncating the increment first would make it 0 below
+        # 1 ns (1.25 GSa/s and up) and let its error grow with the sample index.
+        times = [round((x_zero + i * x_incr) * 1e9) for i in range(nr_pt)]
         voltages = [(pt - y_off) * y_mult + y_zero for pt in points]
 
         return WaveformData(times=times, voltages=voltages)
