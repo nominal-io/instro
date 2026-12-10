@@ -1,14 +1,15 @@
 {
-  ".": "1.26.0",
-  "packages/instro-daq-labjack": "1.2.0",
-  "packages/instro-daq-mcc": "1.2.0",
-  "packages/instro-daq-ni": "1.2.0",
-  "packages/instro-i2c-aardvark": "1.1.0",
-  "packages/instro-unstable": "1.15.0",
-  "packages/instro-ethernetip": "1.0.3",
-  "packages/instro-contrib": "1.2.0",
+  ".": "1.27.0",
+  "packages/instro-daq-labjack": "1.3.0",
+  "packages/instro-daq-mcc": "1.3.0",
+  "packages/instro-daq-ni": "1.3.0",
+  "packages/instro-i2c-aardvark": "1.2.0",
+  "packages/instro-unstable": "1.16.0",
+  "packages/instro-ethernetip": "1.1.0",
+  "packages/instro-contrib": "1.3.0",
   "crates/instro-ethernetip": "1.0.0",
-  "packages/instro-pymeasure": "0.1.0",
-  "packages/instro-opcua": "1.1.0",
-  "packages/instro-opcua-explorer": "1.0.0"
+  "packages/instro-pymeasure": "0.2.0",
+  "packages/instro-opcua": "1.2.0",
+  "packages/instro-opcua-explorer": "1.1.0",
+  "packages/instro-qcodes": "1.0.0"
 }
