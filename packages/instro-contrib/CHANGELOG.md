@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/nominal-io/instro/compare/instro-contrib-v1.2.0...instro-contrib-v1.3.0) (2026-12-10)
+
+
+### Features
+
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+
 ## [1.2.0](https://github.com/nominal-io/instro/compare/instro-contrib-v1.1.0...instro-contrib-v1.2.0) (2026-11-17)
 
 
