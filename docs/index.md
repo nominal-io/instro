@@ -130,6 +130,7 @@ library/notebook-display
 library/protocols/overview
 library/transports/overview
 library/config-files
+library/driver-catalog
 library/simulated-instruments
 library/custom-instruments
 library/contrib
@@ -196,6 +197,8 @@ ref/library/instrument
 ref/library/types
 ref/library/config
 ref/library/registry
+ref/library/catalog
+ref/library/methods
 ref/library/exceptions
 ref/library/publishers
 ref/library/display

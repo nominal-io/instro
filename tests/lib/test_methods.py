@@ -1,0 +1,88 @@
+import enum
+import time
+
+import pydantic
+import pytest
+
+from instro import InstroPSU
+from instro.drivers import VirtualPSU
+from instro.lib import Command, Instrument, Measurement
+from instro.lib.methods import methods
+
+
+class Range(enum.Enum):
+    LOW = "low"
+    HIGH = "high"
+
+
+class _Meter(Instrument):
+    def __init__(self) -> None:
+        super().__init__("meter")
+        self.calls: list[tuple[Range, float]] = []
+
+    def set_range(self, mode: Range, limit: float = 1.0, **kwargs) -> Command:
+        self.calls.append((mode, limit))
+        return Command({f"{self.name}.range.cmd": mode.value}, time.time_ns())
+
+    def read(self) -> Measurement | None:
+        return Measurement({f"{self.name}.value": [1.5]}, [1])
+
+    def configure(self, mode: Range) -> None:
+        pass
+
+    def untyped(self, value) -> Measurement:
+        raise AssertionError
+
+    def _private(self) -> Measurement:
+        raise AssertionError
+
+
+def test_described_methods_are_typed_public_methods_returning_records() -> None:
+    meter = _Meter()
+    found = methods(meter)
+    assert list(found) == ["read", "set_range"]
+    assert found["set_range"].kind == "write" and found["read"].kind == "read"
+    schema = found["set_range"].arguments_schema
+    assert schema["required"] == ["mode"] and schema["additionalProperties"] is False
+    assert schema["$defs"]["Range"]["enum"] == ["low", "high"]
+    assert found["read"].result_schema["anyOf"][1] == {"type": "null"}
+    assert meter.calls == []
+
+
+def test_invoke_validates_json_arguments_and_returns_json_results() -> None:
+    meter = _Meter()
+    found = methods(meter)
+    result = found["set_range"].invoke({"mode": "high", "limit": 2})
+    assert meter.calls == [(Range.HIGH, 2.0)]
+    assert result["channel_data"] == {"meter.range.cmd": "high"} and isinstance(result["timestamp"], int)
+    for invalid in ({"mode": "HIGH"}, {"mode": "low", "limit": "2"}, {"mode": "low", "unknown": 1}, {}):
+        with pytest.raises(pydantic.ValidationError):
+            found["set_range"].invoke(invalid)
+    assert meter.calls == [(Range.HIGH, 2.0)]
+
+
+def test_native_psu_methods_call_the_instrument() -> None:
+    psu = InstroPSU(name="bench", driver=VirtualPSU(num_channels=2), num_channels=2)
+    psu.open()
+    try:
+        found = methods(psu)
+        assert {"apply", "set_voltage", "get_voltage_setpoint"} <= set(found)
+        found["set_voltage"].invoke({"voltage": 2.5, "channel": 2})
+        reading = found["get_voltage_setpoint"].invoke({"channel": 2})
+        assert reading["channel_data"] == {"bench.ch2.voltage.setpoint": [2.5]}
+    finally:
+        psu.close()
+
+
+class _Odd(_Meter):
+    read = None
+
+    def set_level(self, _raw: float) -> Command:
+        raise AssertionError
+
+    def set_offset(self, offset: float, /) -> Command:
+        raise AssertionError
+
+
+def test_unusable_methods_and_hiding_overrides_are_not_described() -> None:
+    assert list(methods(_Odd())) == ["set_range"]

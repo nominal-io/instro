@@ -1,0 +1,176 @@
+"""Typed descriptions of the methods an instrument offers, with JSON-validated invocation.
+
+A described method is a public method of an :class:`~instro.lib.instrument.Instrument` subclass
+whose parameters are all annotated and whose return annotation names
+:class:`~instro.lib.types.Measurement` or :class:`~instro.lib.types.Command`. Tools such as
+applications and agents use these descriptions to call an instrument's methods without code for
+that instrument.
+"""
+
+from __future__ import annotations
+
+import inspect
+import json
+import weakref
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Literal, get_args, get_type_hints
+
+from pydantic import BaseModel, ConfigDict, TypeAdapter, create_model
+
+from instro.lib.instrument import Instrument
+from instro.lib.types import Command, Measurement
+
+__all__ = ["Method", "methods"]
+
+
+@dataclass(frozen=True)
+class Method:
+    """One instrument method, its typed arguments, and its typed result.
+
+    Attributes:
+        name: The method name.
+        kind: ``"write"`` when the result carries a ``Command``, otherwise ``"read"``.
+        arguments: Strict Pydantic model of the method's parameters.
+        result: Adapter for the method's return annotation.
+        instrument: The instrument the method belongs to.
+    """
+
+    name: str
+    kind: Literal["read", "write"]
+    arguments: type[BaseModel]
+    result: TypeAdapter[Any]
+    instrument: Instrument
+
+    @property
+    def arguments_schema(self) -> dict[str, Any]:
+        """JSON Schema of the arguments object."""
+        return self.arguments.model_json_schema()
+
+    @property
+    def result_schema(self) -> dict[str, Any]:
+        """JSON Schema of the JSON-compatible result."""
+        return self.result.json_schema(mode="serialization")
+
+    def describe(self) -> dict[str, Any]:
+        """Return ``name``, ``kind``, ``arguments_schema`` and ``result_schema`` as JSON data."""
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "arguments_schema": self.arguments_schema,
+            "result_schema": self.result_schema,
+        }
+
+    def invoke(self, arguments: Mapping[str, Any]) -> Any:
+        """Validate JSON-compatible ``arguments``, call the method, and return its result as JSON data.
+
+        Arguments are validated strictly with JSON semantics: enums by value, no string-to-number
+        coercion, no unknown names. The method runs on the calling thread under the instrument's
+        own locking, exactly as a direct call would.
+
+        Args:
+            arguments: Argument names to JSON values.
+
+        Returns:
+            Any: The result, converted to JSON-compatible data matching ``result_schema``.
+
+        Raises:
+            pydantic.ValidationError: The arguments do not match ``arguments_schema``.
+        """
+        checked = self.arguments.model_validate_json(json.dumps(dict(arguments), allow_nan=False))
+        method = getattr(self.instrument, self.name)
+        result = method(**{field: getattr(checked, field) for field in type(checked).model_fields})
+        return self.result.dump_python(result, mode="json")
+
+
+def methods(instrument: Instrument) -> dict[str, Method]:
+    """Describe the methods ``instrument`` offers, keyed by name.
+
+    Discovery reads type annotations only; it never calls the instrument or its driver. Methods
+    defined on :class:`~instro.lib.instrument.Instrument` itself, and methods whose annotations
+    cannot be resolved or expressed as JSON Schema, are not described. Whether the connected
+    hardware supports a method is only known when it is invoked.
+
+    Args:
+        instrument: Any instrument, however it was constructed.
+
+    Returns:
+        dict[str, Method]: Methods bound to ``instrument``, in name order.
+
+    Example::
+
+        from instro import InstroPSU
+        from instro.drivers import VirtualPSU
+        from instro.lib.methods import methods
+
+        psu = InstroPSU(name="bench", driver=VirtualPSU(num_channels=1), num_channels=1)
+        psu.open()
+        command = methods(psu)["set_voltage"].invoke({"voltage": 2.5, "channel": 1})
+    """
+    return {
+        name: Method(name, kind, arguments, result, instrument)
+        for name, (kind, arguments, result) in _class_methods(type(instrument)).items()
+    }
+
+
+_Described = tuple[Literal["read", "write"], type[BaseModel], TypeAdapter]
+_described_classes: weakref.WeakKeyDictionary[type, dict[str, _Described]] = weakref.WeakKeyDictionary()
+
+
+def _class_methods(cls: type[Instrument]) -> dict[str, _Described]:
+    cached = _described_classes.get(cls)
+    if cached is not None:
+        return cached
+    found: dict[str, _Described] = {}
+    seen: set[str] = set()
+    for owner in cls.__mro__[: cls.__mro__.index(Instrument)]:
+        for name, member in vars(owner).items():
+            if name.startswith("_") or name in seen:
+                continue
+            seen.add(name)
+            if not inspect.isfunction(member):
+                continue
+            described = _describe(member)
+            if described is not None:
+                found[name] = described
+    _described_classes[cls] = dict(sorted(found.items()))
+    return _described_classes[cls]
+
+
+def _describe(function: Any) -> _Described | None:
+    try:
+        return _described(function)
+    except Exception:
+        return None
+
+
+def _described(function: Any) -> _Described | None:
+    hints = get_type_hints(function)
+    returned: Any = hints.get("return")
+    if not _names(returned, Measurement) and not _names(returned, Command):
+        return None
+    fields: dict[str, Any] = {}
+    for parameter in list(inspect.signature(function).parameters.values())[1:]:
+        if parameter.kind is inspect.Parameter.VAR_KEYWORD:
+            continue
+        if (
+            parameter.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.POSITIONAL_ONLY)
+            or parameter.name.startswith("_")
+            or parameter.name not in hints
+        ):
+            return None
+        default = ... if parameter.default is inspect.Parameter.empty else parameter.default
+        fields[parameter.name] = (hints[parameter.name], default)
+    arguments = create_model(
+        f"{function.__name__}_arguments",
+        __config__=ConfigDict(extra="forbid", strict=True),
+        **fields,
+    )
+    result: TypeAdapter[Any] = TypeAdapter(returned)
+    arguments.model_json_schema()
+    result.json_schema(mode="serialization")
+    return ("write" if _names(returned, Command) else "read"), arguments, result
+
+
+def _names(annotation: Any, target: type) -> bool:
+    return annotation is target or any(_names(argument, target) for argument in get_args(annotation))
