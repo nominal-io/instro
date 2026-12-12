@@ -53,3 +53,16 @@ def test_type_change_is_rejected_without_consuming_state():
 def test_mixed_values_in_one_channel_are_rejected():
     with pytest.raises(ValueError, match="mixes"):
         RecordingEncoder().encode(Measurement({"a": [1.0, "x"]}, [1, 2]))  # type: ignore[list-item]
+
+
+def test_seed_continues_sequence_and_channel_keys():
+    encoder = RecordingEncoder()
+    encoder.seed(7, [(0, "a", "float64"), (4, "b", "string")])
+
+    batch = encoder.encode(Measurement({"a": [1.0], "c": [2.0]}, [1]))
+
+    assert batch.batch.column("ingest_seq").to_pylist() == [7]
+    assert batch.samples.column("channel_key").to_pylist() == [0, 5]
+    assert batch.channels.column("channel_id").to_pylist() == ["c"]
+    with pytest.raises(ValueError, match="changed value type"):
+        encoder.encode(Measurement({"b": [1.0]}, [2]))

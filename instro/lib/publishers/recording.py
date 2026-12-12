@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 import pyarrow as pa
@@ -87,6 +88,13 @@ class RecordingEncoder:
     _channel_keys: dict[str, int] = field(default_factory=dict)
     _channel_kinds: dict[str, str] = field(default_factory=dict)
 
+    def seed(self, next_seq: int, channels: Iterable[tuple[int, str, str]]) -> None:
+        """Continue an existing recording: start at ``next_seq`` and reuse ``(channel_key, channel_id, value_kind)`` rows."""
+        self._next_seq = next_seq
+        for key, name, value_kind in channels:
+            self._channel_keys[name] = key
+            self._channel_kinds[name] = value_kind
+
     def encode(self, data: Measurement | Command, ingest_time_ns: int | None = None) -> EncodedBatch:
         """Encode one record.
 
@@ -124,7 +132,7 @@ class RecordingEncoder:
             pending_kinds[name] = value_kind
             key = self._channel_keys.get(name)
             if key is None:
-                key = len(self._channel_keys) + len(new_channels)
+                key = max(self._channel_keys.values(), default=-1) + 1 + len(new_channels)
                 new_channels.append((key, name, value_kind))
             for index, (value, stamp) in enumerate(zip(values, timestamps, strict=True)):
                 keys.append(key)
