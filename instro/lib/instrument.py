@@ -117,6 +117,9 @@ class Instrument:
 
         self.publishers = publishers or []
         self.default_tags: dict[str, str] = {}
+        # Serializes driver calls across threads (user calls and the background daemon).
+        # Not re-entrant: never hold it while calling a public method or joining the daemon.
+        self._resource_lock = threading.Lock()
 
         self._add_package_tags()
 
@@ -232,6 +235,16 @@ class Instrument:
             timestamps=[timestamp],
             tags={**self.default_tags},
         )
+
+    def _open_driver(self) -> None:
+        """Open ``self._driver`` under the resource lock, so it waits for in-flight driver calls."""
+        with self._resource_lock:
+            self._driver.open()  # type: ignore[attr-defined]
+
+    def _close_driver(self) -> None:
+        """Close ``self._driver`` under the resource lock; call after ``super().close()`` joins the daemon."""
+        with self._resource_lock:
+            self._driver.close()  # type: ignore[attr-defined]
 
     def open(self) -> None:
         """No-op base hook. Category subclasses override to open their transport."""
