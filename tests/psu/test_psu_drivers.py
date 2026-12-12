@@ -524,6 +524,8 @@ def test_close_waits_for_an_in_flight_command() -> None:
     closer = threading.Thread(target=psu.close)
     closer.start()
     closer.join(0.2)
+    assert closer.is_alive(), "close() should block while a command is in flight"
+    assert events == []
     release.set()
     command.join(5)
     closer.join(5)
