@@ -63,6 +63,8 @@ pymeasure = ["instro-pymeasure"]
 qcodes = ["instro-qcodes; python_version < '3.15'"]
 # Plotly publisher; anywidget backs go.FigureWidget for live notebook plots
 plot = ["plotly>=6.0", "anywidget>=0.11"]
+# DuckDB and Parquet publishers
+storage = ["duckdb>=1.5", "pyarrow>=18"]
 all = [
     "instro-daq-ni",
     "instro-daq-labjack",
@@ -76,6 +78,8 @@ all = [
     "instro-qcodes; python_version < '3.15'",
     "plotly>=6.0",
     "anywidget>=0.11",
+    "duckdb>=1.5",
+    "pyarrow>=18",
 ]
 
 [project.urls]
@@ -115,6 +119,8 @@ test = [
     "anywidget>=0.11",
     "cpppo>=4.0.0",
     "plotly>=6.0",
+    "duckdb>=1.5",
+    "pyarrow>=18",
     "pytest>=9.0.3,<10",
 ]
 # Docs site (docs/). Not a default group: `uv sync --group docs`.
@@ -233,6 +239,11 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 # qcodes isn't installed on Python 3.15 yet (h5py has no 3.15 wheel); where it is installed, mypy still uses its types
 module = ["qcodes", "qcodes.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# pyarrow ships no type information
+module = ["pyarrow", "pyarrow.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
