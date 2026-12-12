@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from instro.lib import Command, Instrument, Measurement
 from instro.lib.config import load_config
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 from instro.psu.config import PSUConfig, resolve_psu_from_config
@@ -20,18 +21,8 @@ from instro.psu.types import OperatingMode
 logger = logging.getLogger(__name__)
 
 
-class PSUDriverBase(abc.ABC):
+class PSUDriverBase(DriverBase):
     """Base class for PSU drivers."""
-
-    @abc.abstractmethod
-    def open(self) -> None:
-        """Open the driver's underlying transport."""
-        raise NotImplementedError(f"open is not implemented for {type(self).__name__}")
-
-    @abc.abstractmethod
-    def close(self) -> None:
-        """Close the driver's underlying transport."""
-        raise NotImplementedError(f"close is not implemented for {type(self).__name__}")
 
     @abc.abstractmethod
     def set_voltage(self, voltage: float, channel: int) -> None:

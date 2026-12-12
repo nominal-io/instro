@@ -13,22 +13,15 @@ from instro.eload.config import ELoadConfig, resolve_eload_from_config
 from instro.eload.types import LoadMode, SlewRateDirection
 from instro.lib import Command, Instrument, Measurement
 from instro.lib.config import load_config
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 
 logger = logging.getLogger(__name__)
 
 
-class ELoadDriverBase(abc.ABC):
+class ELoadDriverBase(DriverBase):
     """Vendor E-Load driver contract. Concrete drivers own their transport and lifecycle."""
-
-    @abc.abstractmethod
-    def open(self) -> None:
-        """Open the underlying transport and put the load in remote mode."""
-
-    @abc.abstractmethod
-    def close(self) -> None:
-        """Close the underlying transport. Idempotent."""
 
     @abc.abstractmethod
     def short_output(self, enable: bool, channel: int) -> None:

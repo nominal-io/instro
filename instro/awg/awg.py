@@ -31,6 +31,7 @@ from instro.awg.types import (
     convert_amplitude,
 )
 from instro.lib.config import load_config
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import Instrument, publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 from instro.lib.types import Command, Measurement
@@ -38,16 +39,8 @@ from instro.lib.types import Command, Measurement
 logger = logging.getLogger(__name__)
 
 
-class AWGDriverBase(abc.ABC):
+class AWGDriverBase(DriverBase):
     """Vendor AWG driver contract. Concrete drivers own their transport and lifecycle."""
-
-    @abc.abstractmethod
-    def open(self) -> None:
-        """Open the underlying transport."""
-
-    @abc.abstractmethod
-    def close(self) -> None:
-        """Close the underlying transport."""
 
     @abc.abstractmethod
     def set_waveform(self, channel: int, waveform: Waveform) -> None:

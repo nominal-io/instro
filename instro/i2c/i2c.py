@@ -10,27 +10,20 @@ from typing import Literal, Optional
 
 from instro.i2c.types import CommandDevice, RegisterDevice, SystemDefinition
 from instro.lib import Command, Instrument, Measurement
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 
 logger = logging.getLogger(__name__)
 
 
-class I2CDriverBase(abc.ABC):
+class I2CDriverBase(DriverBase):
     """Vendor I2C-adapter driver contract. Concrete drivers own their transport and lifecycle.
 
     ``address`` arguments are 7-bit device addresses (the adapter SDK handles
     the R/W bit). Drivers translate this contract to the vendor SDK's master
     primitives.
     """
-
-    @abc.abstractmethod
-    def open(self) -> None:
-        """Open the adapter (typically a USB host adapter) and prepare it for transactions."""
-
-    @abc.abstractmethod
-    def close(self) -> None:
-        """Close the adapter handle. Idempotent."""
 
     @abc.abstractmethod
     def read(self, address: int, length: int) -> bytes:
