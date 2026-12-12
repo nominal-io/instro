@@ -10,6 +10,8 @@ Setting a parameter publishes a command on `<name>.<channel>.cmd`. Getting one p
 pip install "instro[qcodes]"
 ```
 
+This also installs [qcodes-contrib-drivers](https://github.com/QCoDeS/Qcodes_contrib_drivers).
+
 ```python
 from qcodes.instrument_drivers.mock_instruments import DummyInstrument
 

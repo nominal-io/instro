@@ -413,3 +413,15 @@ def test_qcodes_source_lists_drivers_not_base_classes_or_channels():
     assert "KeysightInfiniiumBoundMeasurement" not in found  # needs a parent instrument
     paths = [r.import_path for r in found.values()]
     assert len(paths) == len(set(paths))
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("qcodes_contrib_drivers") is None, reason="qcodes-contrib-drivers isn't installed"
+)
+def test_qcodes_source_lists_contrib_drivers_under_their_own_ids():
+    found = [r for r in QcodesSource().discover() if r.extra.get("contrib")]
+
+    assert found
+    assert all(r.extra["id"].startswith("contrib-") for r in found)
+    assert all(r.import_path.startswith("qcodes_contrib_drivers.drivers.") for r in found)
+    assert not any(r.name.startswith("Mock") for r in found)
