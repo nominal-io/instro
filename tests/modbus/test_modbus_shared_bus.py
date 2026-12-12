@@ -261,12 +261,13 @@ def test_concurrent_close_releases_a_shared_transport_once():
                 errors.append(error)
 
         with patch.object(bus, "close", side_effect=slow_release):
-            closers = [threading.Thread(target=close_flow) for _ in range(2)]
+            closers = [threading.Thread(target=close_flow, daemon=True) for _ in range(2)]
             for closer in closers:
                 closer.start()
             for closer in closers:
                 closer.join(5)
 
+        assert not any(closer.is_alive() for closer in closers), "concurrent close() deadlocked"
         assert errors == []
         assert bus.is_open
         pump.close()
