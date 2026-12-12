@@ -267,8 +267,10 @@ class InstroPSU(Instrument):
     def close(self):
         """Disconnect from the device."""
         logger.info("Closing PSU '%s'", self.name)
-        super().close()
-        self._close_driver()
+        try:
+            super().close()
+        finally:
+            self._close_driver()
         logger.info("Closed PSU '%s'", self.name)
 
     def apply(

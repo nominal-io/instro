@@ -242,10 +242,7 @@ class Instrument:
             self._driver.open()  # type: ignore[attr-defined]
 
     def _close_driver(self) -> None:
-        """Close ``self._driver`` under the resource lock, so it waits for in-flight driver calls.
-
-        Call after ``super().close()``: that joins the daemon, which may itself be waiting on the lock.
-        """
+        """Close ``self._driver`` under the resource lock; call after ``super().close()`` joins the daemon."""
         with self._resource_lock:
             self._driver.close()  # type: ignore[attr-defined]
 
