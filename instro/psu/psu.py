@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import abc
 import logging
-import threading
 import time
 from enum import Enum
 from pathlib import Path
@@ -197,7 +196,6 @@ class InstroPSU(Instrument):
         self._driver = driver
         self._num_channels = num_channels
         self._config = resolved_config
-        self._resource_lock = threading.Lock()
 
         self._define_background_daemon()
 
@@ -209,7 +207,7 @@ class InstroPSU(Instrument):
                 self.open()
                 self.start()
             except Exception:
-                self._driver.close()
+                self._close_driver()
                 for publisher in config_publishers:
                     publisher.close()
                 raise
@@ -263,14 +261,14 @@ class InstroPSU(Instrument):
     def open(self):
         """Establish connection to the device."""
         logger.info("Opening PSU '%s'", self.name)
-        self._driver.open()
+        self._open_driver()
         logger.info("Opened PSU '%s'", self.name)
 
     def close(self):
         """Disconnect from the device."""
         logger.info("Closing PSU '%s'", self.name)
         super().close()
-        self._driver.close()
+        self._close_driver()
         logger.info("Closed PSU '%s'", self.name)
 
     def apply(
