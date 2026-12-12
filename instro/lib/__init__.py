@@ -12,7 +12,8 @@ Publishers send each reading and command to a destination; pass them to any inst
 What's here:
 
 Publishers
-    ``NominalCorePublisher``, ``NominalConnectPublisher``, ``FilePublisher``, ``PlotlyPublisher``, and the
+    ``NominalCorePublisher``, ``NominalConnectPublisher``, ``FilePublisher``, ``DuckDBPublisher``,
+    ``ParquetPublisher``, ``PlotlyPublisher``, and the
     ``Publisher`` protocol for writing your own.
 Transports
     ``VisaConfig`` and ``SerialConfig`` to customize how a driver connects; ``ModbusTCPTransport`` and
@@ -26,6 +27,9 @@ Discovery
 Notebook display
     ``set_display_options`` and ``DisplayOptions`` control how instruments and publishers show in notebooks.
 """
+
+import importlib
+from typing import TYPE_CHECKING, Any
 
 from instro.lib._display import DisplayOptions, get_display_options, set_display_options
 from instro.lib.config import (
@@ -159,3 +163,14 @@ __all__ = [
     "get_display_options",
     "set_display_options",
 ]
+
+if TYPE_CHECKING:
+    from instro.lib.publishers.duckdb_publisher import DuckDBPublisher
+    from instro.lib.publishers.parquet_publisher import ParquetPublisher
+
+
+def __getattr__(name: str) -> Any:
+    # DuckDBPublisher and ParquetPublisher need the optional `storage` extra, so load them on first use.
+    if name in ("DuckDBPublisher", "ParquetPublisher"):
+        return getattr(importlib.import_module("instro.lib.publishers"), name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
