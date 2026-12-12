@@ -162,16 +162,18 @@ class ModbusDevice(Instrument):
     def open(self) -> None:
         """Open the Modbus TCP/RTU connection, registering this device as an owner of the transport."""
         self._background_stop_event.clear()
-        self._transport.open(self)
-        self._opened = True
+        with self._transport.lock():
+            self._transport.open(self)
+            self._opened = True
 
     def close(self) -> None:
         """Release this device's hold on the transport and stop the daemon; the line closes when the last device leaves."""
         self._background_stop_event.set()
         super().close()
-        if self._opened:
-            self._transport.close(self)
-            self._opened = False
+        with self._transport.lock():
+            if self._opened:
+                self._transport.close(self)
+                self._opened = False
 
     # ============ Semantic Access (by alias) ============
 
