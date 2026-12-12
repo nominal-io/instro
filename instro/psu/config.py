@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from instro.lib.config import (
     FilePublisherConfig,
@@ -13,7 +13,6 @@ from instro.lib.config import (
     resolve_publishers_and_poll_interval,
 )
 from instro.lib.registry import DriverEntry, IdnPattern
-from instro.lib.transports.visa import VisaConfig
 from instro.lib.types import DeviceInfo
 
 if TYPE_CHECKING:
