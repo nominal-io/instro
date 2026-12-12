@@ -5,12 +5,15 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal, TypeVar
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from instro.lib.transports.visa import VisaConfig
 
 if TYPE_CHECKING:
     from instro.lib.publishers import Publisher
+    from instro.lib.registry import DriverEntry
 
 __all__ = [
     "FilePublisherConfig",
@@ -85,3 +88,37 @@ def build_publisher(config: NominalCorePublisherConfig | FilePublisherConfig) ->
             profile=config.profile,
         )
     return FilePublisher(directory=config.directory, format=config.format, custom_file_name=config.custom_file_name)
+
+
+def resolve_publishers_and_poll_interval(
+    publishers: list[PublisherConfigType], timing: TimingConfig | None
+) -> tuple[list[Publisher], float | None]:
+    """Build the config publishers and read the poll interval (``None`` when there is no timing block)."""
+    return [build_publisher(p) for p in publishers], timing.poll_interval if timing is not None else None
+
+
+class VisaDriverConfigBase(BaseModel):
+    """Base for a category's ``VisaDriverConfig``.
+
+    Subclasses set ``registry`` and ``virtual_drivers``, and may redeclare ``name`` to give it a description.
+    ``virtual_hint_extra`` adds extra keys to the "use a virtual config" error hint.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    registry: ClassVar[dict[str, DriverEntry]]
+    virtual_drivers: ClassVar[tuple[str, ...]] = ()
+    virtual_hint_extra: ClassVar[str] = ""
+    connection_type: Literal["visa"] = "visa"
+    name: str
+    visa: VisaConfig
+
+    @field_validator("name")
+    @classmethod
+    def name_must_be_registered(cls, v: str) -> str:
+        if v not in cls.registry:
+            raise ValueError(f"unknown driver {v!r}")
+        if v in cls.virtual_drivers:
+            raise ValueError(
+                f'{v} has no connection; use {{"connection_type": "virtual", "name": "{v}"{cls.virtual_hint_extra}}}'
+            )
+        return v

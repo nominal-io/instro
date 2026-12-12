@@ -9,7 +9,8 @@ from instro.lib.config import (
     NominalCorePublisherConfig,
     PublisherConfigType,
     TimingConfig,
-    build_publisher,
+    VisaDriverConfigBase,
+    resolve_publishers_and_poll_interval,
 )
 from instro.lib.registry import DriverEntry, IdnPattern
 from instro.lib.transports.visa import VisaConfig
@@ -70,25 +71,14 @@ PSU_VENDOR_REGISTRY: dict[str, DriverEntry] = {
 _VIRTUAL_DRIVERS = ("VirtualPSU",)
 
 
-class VisaDriverConfig(BaseModel):
+class VisaDriverConfig(VisaDriverConfigBase):
     """Driver config for a VISA-connected PSU."""
 
-    model_config = ConfigDict(extra="forbid")
-    connection_type: Literal["visa"] = "visa"
+    registry = PSU_VENDOR_REGISTRY
+    virtual_drivers = _VIRTUAL_DRIVERS
+    virtual_hint_extra = ', "num_channels": <n>'
     name: str = Field(description="PSU vendor/model key.")
     num_channels: int = Field(ge=1, description="Number of output channels.")
-    visa: VisaConfig
-
-    @field_validator("name")
-    @classmethod
-    def name_must_be_registered(cls, v: str) -> str:
-        if v not in PSU_VENDOR_REGISTRY:
-            raise ValueError(f"unknown driver {v!r}")
-        if v in _VIRTUAL_DRIVERS:
-            raise ValueError(
-                f'{v} has no connection; use {{"connection_type": "virtual", "name": "{v}", "num_channels": <n>}}'
-            )
-        return v
 
 
 _Ohms = Annotated[float, Field(ge=0)]
@@ -130,6 +120,5 @@ def resolve_psu_from_config(
     else:
         driver = driver_cls(config.driver.visa)  # type: ignore[call-arg]
 
-    config_publishers = [build_publisher(p) for p in config.publishers]
-    poll_interval = config.timing.poll_interval if config.timing is not None else None
+    config_publishers, poll_interval = resolve_publishers_and_poll_interval(config.publishers, config.timing)
     return config.device.name, driver, config.driver.num_channels, config_publishers, poll_interval

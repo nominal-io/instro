@@ -10,7 +10,8 @@ from instro.lib.config import (
     NominalCorePublisherConfig,
     PublisherConfigType,
     TimingConfig,
-    build_publisher,
+    VisaDriverConfigBase,
+    resolve_publishers_and_poll_interval,
 )
 from instro.lib.registry import DriverEntry, IdnPattern
 from instro.lib.transports.visa import VisaConfig
@@ -72,22 +73,12 @@ class MeasurementConfig(BaseModel):
         return self
 
 
-class VisaDriverConfig(BaseModel):
+class VisaDriverConfig(VisaDriverConfigBase):
     """Driver config for a VISA-connected DMM."""
 
-    model_config = ConfigDict(extra="forbid")
-    connection_type: Literal["visa"] = "visa"
+    registry = DMM_VENDOR_REGISTRY
+    virtual_drivers = _VIRTUAL_DRIVERS
     name: str = Field(description="DMM vendor/model key.")
-    visa: VisaConfig
-
-    @field_validator("name")
-    @classmethod
-    def name_must_be_registered(cls, v: str) -> str:
-        if v not in DMM_VENDOR_REGISTRY:
-            raise ValueError(f"unknown driver {v!r}")
-        if v in _VIRTUAL_DRIVERS:
-            raise ValueError(f'{v} has no connection; use {{"connection_type": "virtual", "name": "{v}"}}')
-        return v
 
 
 class VirtualDriverConfig(BaseModel):
@@ -129,6 +120,5 @@ def resolve_dmm_from_config(
     else:
         driver = driver_cls(config.driver.visa)  # type: ignore[call-arg]
 
-    config_publishers = [build_publisher(p) for p in config.publishers]
-    poll_interval = config.timing.poll_interval if config.timing is not None else None
+    config_publishers, poll_interval = resolve_publishers_and_poll_interval(config.publishers, config.timing)
     return config.device.name, driver, config_publishers, poll_interval
