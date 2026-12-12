@@ -12,6 +12,7 @@ just check                       # all lints: python (ruff format, mypy, ruff li
 just test                        # all tests: python + Rust; no hardware required
 just check-python / check-rust   # single-language lints (check-rust uses nightly fmt + locked clippy)
 just check-stubs                 # OPC UA type contracts and native stub agreement (included in check-types)
+just check-ty                    # advisory ty type check; non-gating, mypy is the gate
 just test-python / test-rust     # single-language tests
 just test-opcua                  # native OPC UA tests, then pytest with rebuilt bindings
 just build-docs / serve-docs     # docs site (docs/, Sphinx): strict build / live preview; needs the `docs` group, Python >=3.12
