@@ -59,6 +59,28 @@
    ~instro.lib.publishers.plot.PlotlyPublisher
 ```
 
+## DuckDB and Parquet Publishers
+
+```{eval-rst}
+.. autosummary::
+   :toctree: .
+   :nosignatures:
+
+   ~instro.lib.publishers.duckdb_publisher.DuckDBPublisher
+   ~instro.lib.publishers.parquet_publisher.ParquetPublisher
+```
+
+## Recording Format
+
+```{eval-rst}
+.. autosummary::
+   :toctree: .
+   :nosignatures:
+
+   ~instro.lib.publishers.recording.RecordingEncoder
+   ~instro.lib.publishers.recording.EncodedBatch
+```
+
 ## Channel Buffers
 
 ```{eval-rst}

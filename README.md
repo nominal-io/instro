@@ -98,6 +98,7 @@ Available packages:
 | **OPC UA** | `opcua` | OPC UA client and configured devices |
 |  | `opcua-explorer` | TUI for browsing an OPC UA server, backed by `instro-opcua` |
 | **Plotting** | `plot` | Plotly publisher, with `anywidget` for live notebook plots |
+| **Storage** | `storage` | DuckDB and Parquet publishers for local recordings |
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
 |  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
