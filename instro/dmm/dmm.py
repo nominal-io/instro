@@ -14,31 +14,20 @@ from instro.dmm.config import DMMConfig, resolve_dmm_from_config
 from instro.dmm.types import DMMMeasurementConfig, MeasurementFunction, RangeMode
 from instro.lib import Command, Instrument, Measurement
 from instro.lib.config import load_config
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 
 logger = logging.getLogger(__name__)
 
 
-class DMMDriverBase(abc.ABC):
+class DMMDriverBase(DriverBase):
     """Vendor DMM driver contract. Concrete drivers own their transport and lifecycle.
 
     Range and NPLC are split per function (``set_dc_voltage_range``,
     ``set_ac_current_nplc``, …) so the driver never tracks the active
     function — ``InstroDMM`` dispatches based on its own ``_measurement_config``.
     """
-
-    @abc.abstractmethod
-    def open(self) -> None:
-        """Open the underlying transport and put the instrument into a known state.
-
-        Concrete drivers also do one-shot setup here (e.g. ``*CLS`` to clear
-        the error queue, ``SYST:REM`` for remote control).
-        """
-
-    @abc.abstractmethod
-    def close(self) -> None:
-        """Close the underlying transport. Idempotent."""
 
     @abc.abstractmethod
     def set_measurement_function(self, function: MeasurementFunction) -> None:

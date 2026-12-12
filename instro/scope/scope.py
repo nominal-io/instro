@@ -13,6 +13,7 @@ from pathlib import Path
 
 from instro.lib import Command, Instrument, Measurement
 from instro.lib.config import load_config
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 from instro.scope.config import ChannelConfig, ScopeConfig, resolve_scope_from_config
@@ -45,25 +46,13 @@ _AUTOSTART_REQUIRES_MEASUREMENTS = (
 _CHANNEL_SNAP_FIELDS = tuple(f.name for f in dataclasses.fields(ChannelState) if f.name in ChannelConfig.model_fields)
 
 
-class ScopeDriverBase(abc.ABC):
+class ScopeDriverBase(DriverBase):
     """Vendor scope driver contract. Concrete drivers compose a transport (typically ``VisaDriver``).
 
     Channels are 1-indexed analog input numbers throughout — the wrapper
     instrument (``InstroScope``) is responsible for range-checking against the
     declared ``num_channels``.
     """
-
-    @abc.abstractmethod
-    def open(self) -> None:
-        """Open the underlying transport. Idempotent.
-
-        Concrete drivers also perform any one-shot instrument setup here
-        (e.g. ``*CLS``, remote-mode handshake).
-        """
-
-    @abc.abstractmethod
-    def close(self) -> None:
-        """Close the underlying transport. Idempotent."""
 
     @abc.abstractmethod
     def check_errors(self) -> None:
