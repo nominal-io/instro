@@ -1,17 +1,13 @@
 # CAN
 
-CANInterface is a config-driven CAN client. One JSON file names the adapter and a DBC file;
+CanDevice is a config-driven CAN client. One JSON file names the adapter and a DBC file;
 the DBC describes every message and signal (bit layout, scaling, units), so you read and
 write signals by name instead of packing bytes.
 
-```{warning}
-CANInterface is new and is currently available only in the Unstable package.
-```
-
 ```python
-from instro.unstable.canbus import CANInterface
+from instro import CanDevice
 
-bus = CANInterface("bench_can.json", autostart=True)
+bus = CanDevice("bench_can.json", autostart=True)
 bus.read("BMS_Status.pack_voltage")            # latest received value, in volts
 bus.write("Motor_Command.torque_request", 5.0) # sends the whole Motor_Command frame
 bus.close()
@@ -19,7 +15,7 @@ bus.close()
 
 ## Sample Config
 
-```{literalinclude} ../../../packages/instro-unstable/instro/unstable/canbus/examples/bench_can.json
+```{literalinclude} ../../../examples/canbus/bench_can.json
 :language: json
 ```
 
@@ -59,7 +55,7 @@ are covered in the [CAN guide](/library/protocols/can.md).
    :toctree: generated
    :nosignatures:
 
-   ~instro.unstable.canbus.CANInterface
-   ~instro.unstable.canbus.CANConfig
-   ~instro.unstable.canbus.CANConnectionInfo
+   ~instro.canbus.CanDevice
+   ~instro.canbus.CanDeviceConfig
+   ~instro.canbus.CanConnectionInfo
 ```

@@ -7,8 +7,8 @@ from unittest.mock import MagicMock, patch
 import can
 import pytest
 
+from instro.lib.transports.can import CanConfig, CanTransport
 from instro.unstable.motorcontroller.drivers import VESC6
-from instro.unstable.transports import CanConfig, CanTransport
 
 _CONTROLLER_ID = 42
 
@@ -20,8 +20,8 @@ def _status_frame(packet_id: int, payload: bytes, controller_id: int = _CONTROLL
 @pytest.fixture
 def bus_cls() -> Iterator[MagicMock]:
     with (
-        patch("instro.unstable.transports.can._prime_gs_usb_backend", autospec=True),
-        patch("instro.unstable.transports.can.can.Bus", autospec=True) as cls,
+        patch("instro.lib.transports.can._prime_gs_usb_backend", autospec=True),
+        patch("instro.lib.transports.can.can.Bus", autospec=True) as cls,
     ):
         yield cls
 

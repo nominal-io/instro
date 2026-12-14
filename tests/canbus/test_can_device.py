@@ -1,4 +1,4 @@
-"""Tests for CANInterface against python-can's in-process virtual bus (issue #641)."""
+"""Tests for CanDevice against python-can's in-process virtual bus (issue #641)."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -8,8 +8,8 @@ import can
 import cantools
 import pytest
 
-from instro.unstable.canbus import CANInterface
-from instro.unstable.transports import CanConfig, CanTransport
+from instro.canbus import CanDevice
+from instro.lib.transports.can import CanConfig, CanTransport
 
 DBC = Path(__file__).parent / "vehicle.dbc"
 
@@ -28,15 +28,15 @@ def peer(channel: str) -> Iterator[can.BusABC]:
     bus.shutdown()
 
 
-def _interface(connection: str | CanTransport, **overrides: object) -> CANInterface:
+def _interface(connection: str | CanTransport, **overrides: object) -> CanDevice:
     config = {"device": {"name": "vehicle_bus"}, "dbc": DBC, **overrides}
     if isinstance(connection, CanTransport):
-        return CANInterface(config, connection=connection)
-    return CANInterface(config, connection={"interface": "virtual", "channel": connection})
+        return CanDevice(config, connection=connection)
+    return CanDevice(config, connection={"interface": "virtual", "channel": connection})
 
 
 @pytest.fixture
-def interface(channel: str) -> Iterator[CANInterface]:
+def interface(channel: str) -> Iterator[CanDevice]:
     """An open interface receiving every DBC message."""
     bus = _interface(channel)
     bus.open()
@@ -61,7 +61,7 @@ def test_interfaces_sharing_a_transport_keep_the_bus_open_until_the_last_closes(
     assert not transport.is_open
 
 
-def test_read_decodes_the_newest_frame_with_dbc_scaling(interface: CANInterface, peer: can.BusABC) -> None:
+def test_read_decodes_the_newest_frame_with_dbc_scaling(interface: CanDevice, peer: can.BusABC) -> None:
     peer.send(_bms_status(volts_raw=(10_000).to_bytes(2, "little"), amps_raw=bytes(2)))
     # pack_voltage: raw 40000 * 0.01 V; pack_current: raw -125 * 0.1 A
     peer.send(_bms_status(volts_raw=(40_000).to_bytes(2, "little"), amps_raw=(-125).to_bytes(2, "little", signed=True)))
@@ -73,12 +73,12 @@ def test_read_decodes_the_newest_frame_with_dbc_scaling(interface: CANInterface,
     assert current.latest == -12.5
 
 
-def test_frames_match_on_id_and_id_type(interface: CANInterface, peer: can.BusABC) -> None:
+def test_frames_match_on_id_and_id_type(interface: CanDevice, peer: can.BusABC) -> None:
     peer.send(can.Message(arbitration_id=0x123, data=bytes(8), is_extended_id=True))  # not BMS_Status: wrong id type
     peer.send(can.Message(arbitration_id=0x18FF50E5, data=(-1500).to_bytes(2, "little", signed=True) + bytes(6)))
 
     assert interface.read("Motor_Feedback.speed").latest == -1500
-    with pytest.raises(RuntimeError, match="No 'BMS_Status' frame received"):
+    with pytest.raises(RuntimeError, match="No 'BMS_Status.pack_voltage' value received"):
         interface.read("BMS_Status.pack_voltage")
 
 
@@ -92,7 +92,7 @@ def test_read_rejects_messages_outside_rx_messages(channel: str) -> None:
         bus.close()
 
 
-def test_poll_publishes_each_message_with_a_new_frame_once(interface: CANInterface, peer: can.BusABC) -> None:
+def test_poll_publishes_each_message_with_a_new_frame_once(interface: CanDevice, peer: can.BusABC) -> None:
     peer.send(_bms_status(volts_raw=(40_000).to_bytes(2, "little"), amps_raw=bytes(2)))
 
     [measurement] = interface.poll()
@@ -105,7 +105,7 @@ def test_poll_publishes_each_message_with_a_new_frame_once(interface: CANInterfa
 
 
 @pytest.fixture
-def tx_interface(channel: str) -> Iterator[CANInterface]:
+def tx_interface(channel: str) -> Iterator[CanDevice]:
     """An open interface allowed to send Motor_Command."""
     bus = _interface(channel, tx_messages=["Motor_Command"])
     bus.open()
@@ -113,9 +113,7 @@ def tx_interface(channel: str) -> Iterator[CANInterface]:
     bus.close()
 
 
-def test_write_sends_the_whole_frame_keeping_earlier_signal_values(
-    tx_interface: CANInterface, peer: can.BusABC
-) -> None:
+def test_write_sends_the_whole_frame_keeping_earlier_signal_values(tx_interface: CanDevice, peer: can.BusABC) -> None:
     tx_interface.write("Motor_Command.torque_request", 12.5)
     command = tx_interface.write("Motor_Command.enable", 1)
 
@@ -128,26 +126,31 @@ def test_write_sends_the_whole_frame_keeping_earlier_signal_values(
     assert command.channel_data == {"vehicle_bus.Motor_Command.enable.cmd": 1}
 
 
-def test_write_outside_the_dbc_range_sends_nothing(tx_interface: CANInterface, peer: can.BusABC) -> None:
+def test_write_outside_the_dbc_range_sends_nothing(tx_interface: CanDevice, peer: can.BusABC) -> None:
     with pytest.raises(cantools.database.EncodeError, match="torque_request"):
         tx_interface.write("Motor_Command.torque_request", 999)
 
     assert peer.recv(timeout=0.05) is None
 
 
-def test_frames_without_decodable_signal_data_are_skipped(interface: CANInterface, peer: can.BusABC) -> None:
+def test_remote_frames_are_skipped_and_truncated_frames_decode_the_signals_that_fit(
+    interface: CanDevice, peer: can.BusABC
+) -> None:
     peer.send(_bms_status(volts_raw=(40_000).to_bytes(2, "little"), amps_raw=bytes(2)))
     peer.send(can.Message(arbitration_id=0x123, is_extended_id=False, is_remote_frame=True, dlc=8))
     peer.send(can.Message(arbitration_id=0x123, is_extended_id=False, data=b"\x01\x02"))  # DLC 2, DBC says 8
     peer.send(can.Message(arbitration_id=0x18FF50E5, data=(-1500).to_bytes(2, "little", signed=True) + bytes(6)))
 
-    published = {name: values for m in interface.poll() for name, values in m.channel_data.items()}
+    published = [m.channel_data for m in interface.poll()]
 
-    assert published["vehicle_bus.BMS_Status.pack_voltage"] == [400.0]
-    assert published["vehicle_bus.Motor_Feedback.speed"] == [-1500]
+    assert published == [
+        {"vehicle_bus.BMS_Status.pack_voltage": [400.0], "vehicle_bus.BMS_Status.pack_current": [0.0]},
+        {"vehicle_bus.BMS_Status.pack_voltage": [5.13]},  # raw 0x0201 * 0.01 V; pack_current does not fit
+        {"vehicle_bus.Motor_Feedback.speed": [-1500]},
+    ]
 
 
-def test_send_frame_sends_raw_bytes_outside_the_dbc(interface: CANInterface, peer: can.BusABC) -> None:
+def test_send_frame_sends_raw_bytes_outside_the_dbc(interface: CanDevice, peer: can.BusABC) -> None:
     interface.send_frame(0x7DF, b"\x02\x01\x0d", is_extended_id=False)
 
     frame = peer.recv(timeout=1.0)

@@ -16,7 +16,8 @@ Publishers
     ``Publisher`` protocol for writing your own.
 Transports
     ``VisaConfig`` and ``SerialConfig`` to customize how a driver connects; ``ModbusTCPTransport`` and
-    ``ModbusRTUTransport`` to share one Modbus connection between devices.
+    ``ModbusRTUTransport`` to share one Modbus connection between devices; ``CanTransport`` to share one CAN
+    adapter.
 Data
     ``Measurement`` and ``Command``, the records instruments return and publish.
 Errors
@@ -71,6 +72,9 @@ from instro.lib.registry import (
     iter_driver_entries,
 )
 from instro.lib.transports import (
+    CanConfig,
+    CanSubscription,
+    CanTransport,
     ControlFlow,
     DataType,
     ModbusRTUTransport,
@@ -116,6 +120,9 @@ __all__ = [
     # Logging
     "install_nominal_core_log_handler",
     # Transports
+    "CanConfig",
+    "CanSubscription",
+    "CanTransport",
     "ControlFlow",
     "DataType",
     "ModbusRTUTransport",

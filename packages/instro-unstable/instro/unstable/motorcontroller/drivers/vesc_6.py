@@ -9,9 +9,9 @@ from typing import Any, cast
 
 import can
 
+from instro.lib.transports.can import CanConfig, CanSubscription, CanTransport
 from instro.unstable.motorcontroller.motorcontroller import MotorControllerDriverBase
 from instro.unstable.motorcontroller.types import MotorTelemetry
-from instro.unstable.transports.can import CanConfig, CanSubscription, CanTransport
 
 logger = logging.getLogger(__name__)
 

@@ -69,7 +69,9 @@ class CanTransport(TransportBase):
     holder to :meth:`open`/:meth:`close`; the bus closes when the last owner leaves. Receiving
     goes through :meth:`subscribe`: any subscriber's drain routes pending frames to every
     matching subscription, so one driver's read never consumes another driver's frames.
-    Send is fire-and-forget; there is no request/response helper.
+    Send is fire-and-forget, one frame or periodic; there is no request/response helper.
+    Every send and receive holds the transport lock, periodic sends included, so the adapter's
+    driver never runs two calls at the same time.
     """
 
     def __init__(self, config: CanConfig) -> None:
@@ -77,6 +79,7 @@ class CanTransport(TransportBase):
         self._config = config
         self._bus: can.BusABC | None = None
         self._subscriptions: list[CanSubscription] = []
+        self._periodic_tasks: list[can.broadcastmanager.ThreadBasedCyclicSendTask] = []
 
     @property
     def is_open(self) -> bool:
@@ -104,10 +107,17 @@ class CanTransport(TransportBase):
                 ) from exc
 
     def _teardown_session(self) -> None:
-        """Shut down the python-can bus and drop buffered frames, so a reopen never replays the previous session."""
+        """Shut down the python-can bus and drop buffered frames, so a reopen never replays the previous session.
+
+        Stops every periodic send first. A caller that needs a quiet bus before the close stops
+        and joins its own tasks; this runs under the transport lock and cannot wait for them.
+        """
         if self._bus is None:
             return
         try:
+            for task in self._periodic_tasks:
+                task.stop()
+            self._periodic_tasks.clear()
             self._bus.shutdown()
             if self._config.interface == "gs_usb":
                 _release_gs_usb_device(self._bus)
@@ -116,11 +126,53 @@ class CanTransport(TransportBase):
             for subscription in self._subscriptions:
                 subscription._frames.clear()
 
-    def send(self, arbitration_id: int, data: bytes, is_extended_id: bool = True) -> None:
-        """Send one frame; the caller owns payload encoding."""
+    def send(self, arbitration_id: int, data: bytes, is_extended_id: bool = True, is_fd: bool = False) -> None:
+        """Send one frame; the caller owns payload encoding. ``is_fd`` sends a CAN FD frame with bit rate switching."""
         with self._lock:
             bus = self._require_open_locked()
-            bus.send(can.Message(arbitration_id=arbitration_id, data=data, is_extended_id=is_extended_id))
+            bus.send(
+                can.Message(
+                    arbitration_id=arbitration_id,
+                    data=data,
+                    is_extended_id=is_extended_id,
+                    is_fd=is_fd,
+                    bitrate_switch=is_fd,
+                )
+            )
+
+    def send_periodic(
+        self, arbitration_id: int, data: bytes, period: float, is_extended_id: bool = True, is_fd: bool = False
+    ) -> can.broadcastmanager.ThreadBasedCyclicSendTask:
+        """Send one frame every ``period`` seconds until the task stops or the bus closes.
+
+        The task's thread sends under this transport's lock. python-can's ``bus.send_periodic``
+        gives its tasks a separate lock, so their sends can overlap this transport's sends and
+        receives, which vendor drivers such as Vector's do not promise to allow.
+
+        Args:
+            arbitration_id (int): CAN identifier of the frame.
+            data (bytes): Payload; the caller owns payload encoding.
+            period (float): Time between frames, in seconds.
+            is_extended_id (bool): Use a 29-bit identifier.
+            is_fd (bool): Send a CAN FD frame with bit rate switching.
+
+        Returns:
+            can.broadcastmanager.ThreadBasedCyclicSendTask: The running task. Call ``stop()`` to end it
+            and ``modify_data()`` to change its payload.
+        """
+        with self._lock:
+            bus = self._require_open_locked()
+            message = can.Message(
+                arbitration_id=arbitration_id,
+                data=data,
+                is_extended_id=is_extended_id,
+                is_fd=is_fd,
+                bitrate_switch=is_fd,
+            )
+            # python-can types the lock as threading.Lock but only enters and exits it, which an RLock supports
+            task = can.broadcastmanager.ThreadBasedCyclicSendTask(bus, self._lock, message, period)  # type: ignore[arg-type]
+            self._periodic_tasks = [*(t for t in self._periodic_tasks if not t.stopped), task]
+            return task
 
     def subscribe(
         self,

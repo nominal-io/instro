@@ -1,21 +1,21 @@
-"""Example: read and write DBC signals with CANInterface, configured from one JSON file.
+"""Example: read and write DBC signals with CanDevice, configured from one JSON file.
 
 bench_can.json names the adapter (a candleLight/gs_usb USB-CAN adapter on channel 0
 at 500 kbit/s), the DBC sitting next to it, and the messages to receive and send.
 The background daemon publishes every received message each poll_interval.
 
 Run:
-    uv run python packages/instro-unstable/instro/unstable/canbus/examples/can_interface.py
+    uv run python examples/canbus/can_device.py
 """
 
 import time
 from pathlib import Path
 
-from instro.unstable.canbus import CANInterface
+from instro import CanDevice
 
 CONFIG = Path(__file__).parent / "bench_can.json"
 
-bus = CANInterface(CONFIG, autostart=True)
+bus = CanDevice(CONFIG, autostart=True)
 try:
     time.sleep(1.0)  # let a few BMS_Status frames arrive
 

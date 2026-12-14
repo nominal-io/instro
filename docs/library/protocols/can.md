@@ -2,21 +2,17 @@
 orphan: true
 myst:
   html_meta:
-    description: "Using CANInterface to read and write CAN bus signals described by a DBC file"
+    description: "Using CanDevice to read and write CAN bus signals described by a DBC file"
 ---
 
 # CAN
 
 {.lead}
-Using CANInterface to read and write CAN bus signals described by a DBC file
+Using CanDevice to read and write CAN bus signals described by a DBC file
 
-```{warning}
-CANInterface is new and is currently available only in the Unstable package (`instro.unstable.canbus`).
-```
+## CanDevice
 
-## CANInterface
-
-CANInterface is a config-driven CAN client. One JSON file names the adapter and a DBC file. The
+CanDevice is a config-driven CAN client. One JSON file names the adapter and a DBC file. The
 DBC describes every message and signal (bit layout, scaling, units), so you read and write signals
 by name, as `"Message.signal"`, instead of packing bytes. Signals are defined only in the DBC; the
 JSON config never redefines them.
@@ -24,10 +20,10 @@ JSON config never redefines them.
 ### Quickstart
 
 ```python
-from instro.unstable.canbus import CANInterface
+from instro import CanDevice
 
 # autostart opens the bus and starts the background daemon; it requires a `timing` section.
-bus = CANInterface("bench_can.json", autostart=True)
+bus = CanDevice("bench_can.json", autostart=True)
 
 bus.read("BMS_Status.pack_voltage")             # latest received value, in volts
 bus.write("Motor_Command.torque_request", 5.0)  # sends the whole Motor_Command frame
@@ -36,7 +32,7 @@ bus.close()
 
 `bench_can.json` sits next to the DBC it names:
 
-```{literalinclude} ../../../packages/instro-unstable/instro/unstable/canbus/examples/bench_can.json
+```{literalinclude} ../../../examples/canbus/bench_can.json
 :language: json
 ```
 
@@ -77,15 +73,15 @@ is_extended_id=...)` sends a raw frame, bypassing the DBC.
 #### Sharing an Adapter
 
 To put several interfaces on one adapter, pass the same
-{py:class}`~instro.unstable.transports.can.CanTransport` to each. The bus stays open until the
+{py:class}`~instro.lib.transports.can.CanTransport` to each. The bus stays open until the
 last one closes, and each interface receives only its own `rx_messages`:
 
 ```python
-from instro.unstable.transports import CanConfig, CanTransport
+from instro.lib import CanConfig, CanTransport
 
 transport = CanTransport(CanConfig(channel=0, interface="gs_usb"))
-bms = CANInterface("bms.json", connection=transport)
-inverter = CANInterface("inverter.json", connection=transport)
+bms = CanDevice("bms.json", connection=transport)
+inverter = CanDevice("inverter.json", connection=transport)
 ```
 
 ### Limitations

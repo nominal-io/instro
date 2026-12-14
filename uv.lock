@@ -1507,13 +1507,17 @@ version = "1.26.0"
 source = { editable = "." }
 default-groups = ["dev", "test"]
 dependencies = [
+    { name = "cantools" },
     { name = "fastavro", extra = ["snappy"] },
+    { name = "gs-usb" },
+    { name = "libusb-package" },
     { name = "nominal" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
     { name = "pymodbus" },
     { name = "pyserial" },
+    { name = "python-can" },
     { name = "pyvisa" },
     { name = "pyvisa-py", extra = ["gpib-ctypes", "hislip-discovery", "psutil", "usb-full", "vicp"] },
     { name = "textual" },
@@ -1621,7 +1625,9 @@ test = [
 requires-dist = [
     { name = "anywidget", marker = "extra == 'all'", specifier = ">=0.11" },
     { name = "anywidget", marker = "extra == 'plot'", specifier = ">=0.11" },
+    { name = "cantools", specifier = ">=39.4" },
     { name = "fastavro", extras = ["snappy"], specifier = ">=1.12.1" },
+    { name = "gs-usb", specifier = ">=0.3" },
     { name = "instro-contrib", marker = "extra == 'all'", editable = "packages/instro-contrib" },
     { name = "instro-contrib", marker = "extra == 'contrib'", editable = "packages/instro-contrib" },
     { name = "instro-daq-labjack", marker = "extra == 'all'", editable = "packages/instro-daq-labjack" },
@@ -1647,6 +1653,7 @@ requires-dist = [
     { name = "instro-qcodes", marker = "python_full_version < '3.15' and extra == 'qcodes'", editable = "packages/instro-qcodes" },
     { name = "instro-unstable", marker = "extra == 'all'", editable = "packages/instro-unstable" },
     { name = "instro-unstable", marker = "extra == 'unstable'", editable = "packages/instro-unstable" },
+    { name = "libusb-package", specifier = ">=1.0.26" },
     { name = "nominal", specifier = ">=1.180.0,<2.0.0" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "plotly", marker = "extra == 'all'", specifier = ">=6.0" },
@@ -1654,6 +1661,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.0" },
     { name = "pymodbus", specifier = ">=3.10,<3.13" },
     { name = "pyserial", specifier = ">=3.5" },
+    { name = "python-can", specifier = ">=4.3" },
     { name = "pyvisa", specifier = ">=1.15" },
     { name = "pyvisa-py", extras = ["usb-full", "gpib-ctypes", "psutil", "hislip-discovery", "vicp"], specifier = ">=0.8.1,<0.9" },
     { name = "textual", specifier = ">=0.80" },
@@ -1847,10 +1855,7 @@ name = "instro-unstable"
 version = "1.15.0"
 source = { editable = "packages/instro-unstable" }
 dependencies = [
-    { name = "cantools" },
-    { name = "gs-usb" },
     { name = "instro" },
-    { name = "libusb-package" },
     { name = "pyserial" },
     { name = "python-can" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
@@ -1859,10 +1864,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cantools", specifier = ">=39.4" },
-    { name = "gs-usb", specifier = ">=0.3" },
     { name = "instro", editable = "." },
-    { name = "libusb-package", specifier = ">=1.0.26" },
     { name = "pyserial", specifier = ">=3.5" },
     { name = "python-can", specifier = ">=4.3" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=306" },
