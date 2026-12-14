@@ -44,8 +44,9 @@ def test_unknown_message_name_fails_at_load_with_the_closest_match() -> None:
         _config(rx_messages=["BMS_Stats"])
 
 
-def test_multiplexed_tx_message_loads_and_is_rejected_at_write() -> None:
+def test_multiplexed_tx_message_loads_and_is_not_an_output() -> None:
     bus = CanDevice(_config(tx_messages=["Diagnostics"]), connection={"interface": "virtual", "channel": "unused"})
 
-    with pytest.raises(ValueError, match="multiplexed"):
+    assert bus.get_output_signals() == []
+    with pytest.raises(KeyError, match="is not an output signal"):
         bus.write("Diagnostics.page", 1)

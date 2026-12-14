@@ -5,15 +5,16 @@ from __future__ import annotations
 import collections
 import copy
 import dataclasses
+import difflib
 import logging
 import threading
 import time
-from collections.abc import Iterable
 from pathlib import Path
 from typing import cast
 
 import can
 import cantools
+from cantools import j1939
 from cantools.database.can import Message, Signal
 
 from instro.lib import Command, Instrument, Measurement
@@ -49,7 +50,13 @@ class _ReceivedFrame:
 
 
 class CanDevice(Instrument):
-    """DBC-driven CAN client. Reads and writes DBC signals by ``"Message.signal"`` name."""
+    """DBC-driven CAN client. Reads and writes DBC signals by name.
+
+    Each input and output signal has a name. By default every DBC signal is available under its
+    DBC name, ``"Message.signal"``. Define names with ``define_input_signal()`` and
+    ``define_output_signal()``, or ``input_signals`` and ``output_signals`` in the config; after
+    that, only the defined signals of that direction are read, written, and published.
+    """
 
     def __init__(
         self,
@@ -94,9 +101,12 @@ class CanDevice(Instrument):
             ...     connection={"interface": "vector", "serial": 12345, "channel": 0, "bitrate": 500_000},
             ...     autostart=True,
             ... )  # doctest: +SKIP
-            >>> bus.send("Motor_Command", {"torque_request": 5.0, "enable": 1})  # doctest: +SKIP
-            >>> bus.start_periodic("Motor_Command", period=0.02)  # doctest: +SKIP
-            >>> bus.read("BMS_Status.pack_voltage").latest  # doctest: +SKIP
+            >>> bus.define_input_signal("pack_voltage", "BMS_Status.pack_voltage")  # doctest: +SKIP
+            >>> bus.define_output_signal("torque", "Motor_Command.torque_request")  # doctest: +SKIP
+            >>> bus.define_output_signal("enable", "Motor_Command.enable")  # doctest: +SKIP
+            >>> bus.send({"torque": 5.0, "enable": 1})  # doctest: +SKIP
+            >>> bus.start_periodic("enable", period=0.02)  # doctest: +SKIP
+            >>> bus.read("pack_voltage").latest  # doctest: +SKIP
             400.0
             >>> bus.close()  # doctest: +SKIP
         """
@@ -118,8 +128,19 @@ class CanDevice(Instrument):
         self._transport = _resolve_connection(connection, self._config)
         self._subscription: CanSubscription | None = None
 
-        self._rx_messages_by_name = {m.name: m for m in self._config.rx_dbc_messages}
         self._rx_messages_by_frame_id = {(m.frame_id, m.is_extended_frame): m for m in self._config.rx_dbc_messages}
+        # A J1939 message also matches on its PGN alone, so any priority, source address, and destination matches.
+        self._rx_j1939_by_pgn = {
+            j1939.pgn_from_frame_id(m.frame_id): m for m in self._config.rx_dbc_messages if m.protocol == "j1939"
+        }
+        # The frame ID each tx message is sent with; a J1939 message carries the configured source address.
+        source_address = self._config.j1939_source_address
+        self._tx_frame_ids = {
+            m.name: m.frame_id
+            if source_address is None or m.protocol != "j1939"
+            else (m.frame_id & ~0xFF) | source_address
+            for m in self._config.tx_dbc_messages
+        }
         self._tx_messages_by_name = {m.name: m for m in self._config.tx_dbc_messages}
 
         # The last value written to every tx signal; a frame carries all of its message's signals. Set by open().
@@ -132,6 +153,23 @@ class CanDevice(Instrument):
         self._periodic: dict[
             str, can.broadcastmanager.ThreadBasedCyclicSendTask
         ] = {}  # running periodic sends, by message name
+
+        # Every DBC signal under its DBC name, used while no signal of that direction is defined
+        self._raw_inputs = {f"{m.name}.{s.name}": (m, s.name) for m in self._config.rx_dbc_messages for s in m.signals}
+        self._raw_outputs = {
+            f"{m.name}.{s.name}": (m, s.name)
+            for m in self._config.tx_dbc_messages
+            if not m.is_multiplexed()
+            for s in m.signals
+        }
+
+        # The defined signals: name to (DBC message, signal name). Replaced, never changed in place, so readers need no lock.
+        self._inputs: dict[str, tuple[Message, str]] = {}
+        self._outputs: dict[str, tuple[Message, str]] = {}
+        for input_name, signal in self._config.input_signals.items():
+            self.define_input_signal(input_name, signal)
+        for output_name, signal in self._config.output_signals.items():
+            self.define_output_signal(output_name, signal)
 
         self.add_background_daemon_function(self.poll)
         self.background_interval = self._config.timing.poll_interval
@@ -179,35 +217,81 @@ class CanDevice(Instrument):
 
     # ============ Signals ============
 
+    def define_input_signal(self, name: str, signal: str) -> None:
+        """Read and publish the DBC signal ``signal`` under ``name``.
+
+        The first input defined ends the default, in which every received signal is an input under
+        its DBC name. From then on, only defined inputs are read and published.
+
+        Args:
+            name (str): Name for ``read()``. Published on channel ``"<device name>.<name>"``.
+            signal (str): DBC signal, ``"Message.signal"``, of a message this device receives.
+
+        Raises:
+            KeyError: ``signal`` is not a signal of a message this device receives.
+            ValueError: ``name`` or ``signal`` is already an input.
+        """
+        # Find the DBC signal among the ones this device receives
+        target = _find_signal(signal, self._raw_inputs, "a DBC signal this device receives")
+
+        # Add the name; one name per DBC signal, so each sample publishes once
+        with self._lock:
+            if name in self._inputs:
+                raise ValueError(f"'{name}' is already an input.")
+            if target in self._inputs.values():
+                raise ValueError(f"'{signal}' is already an input.")
+            self._inputs = {**self._inputs, name: target}
+
+    def define_output_signal(self, name: str, signal: str) -> None:
+        """Write the DBC signal ``signal`` under ``name``.
+
+        The first output defined ends the default, in which every signal this device can send is
+        an output under its DBC name. From then on, only defined outputs can be written.
+
+        Args:
+            name (str): Name for ``write()``, ``send()``, ``start_periodic()``, and ``stop_periodic()``.
+                Commands publish on channel ``"<device name>.<name>.cmd"``.
+            signal (str): DBC signal, ``"Message.signal"``, of a message this device sends.
+                Multiplexed messages cannot be sent.
+
+        Raises:
+            KeyError: ``signal`` is not a signal of a message this device sends.
+            ValueError: ``name`` or ``signal`` is already an output.
+        """
+        # Find the DBC signal among the ones this device sends
+        target = _find_signal(signal, self._raw_outputs, "a DBC signal this device sends")
+
+        # Add the name; one name per DBC signal
+        with self._lock:
+            if name in self._outputs:
+                raise ValueError(f"'{name}' is already an output.")
+            if target in self._outputs.values():
+                raise ValueError(f"'{signal}' is already an output.")
+            self._outputs = {**self._outputs, name: target}
+
     def get_input_signals(self) -> list[str]:
-        """Return the signals this device can read.
+        """Return the names of the signals this device can read.
 
         Returns:
-            list[str]: ``"Message.signal"`` names, as ``read()`` takes them. With a ``node``, the
-            signals of every message that node does not transmit.
+            list[str]: The defined input names, or, with none defined, the DBC name
+            (``"Message.signal"``) of every signal this device receives.
         """
-        return [f"{m.name}.{s.name}" for m in self._rx_messages_by_name.values() for s in m.signals]
+        return list(self._inputs or self._raw_inputs)
 
     def get_output_signals(self) -> list[str]:
-        """Return the signals this device can write.
+        """Return the names of the signals this device can write.
 
         Returns:
-            list[str]: ``"Message.signal"`` names, as ``write()`` takes them. With a ``node``, the
-            signals of every message that node transmits. Multiplexed messages are left out,
-            because they cannot be written.
+            list[str]: The defined output names, or, with none defined, the DBC name
+            (``"Message.signal"``) of every signal this device sends.
         """
-        return [
-            f"{m.name}.{s.name}"
-            for m in self._tx_messages_by_name.values()
-            if not m.is_multiplexed()
-            for s in m.signals
-        ]
+        return list(self._outputs or self._raw_outputs)
 
     # ============ Reading ============
 
     @publish_measurement
     def read(self, signal: str, **kwargs) -> Measurement:
-        """Return the latest received value of ``signal``, named ``"Message.signal"``.
+        """Return the latest received value of the input ``signal``.
 
         CAN devices broadcast, so nothing is requested from the bus: the value comes from
         the newest frame that carries it since ``open()``. Its timestamp is the adapter's receive
@@ -215,21 +299,20 @@ class CanDevice(Instrument):
         was drained from the bus (by a ``read()`` or ``poll()``).
 
         Args:
-            signal (str): ``"Message.signal"``, e.g. ``"BMS_Status.pack_voltage"``.
+            signal (str): An input name from ``get_input_signals()``, e.g. ``"BMS_Status.pack_voltage"``.
             **kwargs (str): Extra tags for this Measurement.
 
         Returns:
-            Measurement: One sample on channel ``"<name>.<Message>.<signal>"``, in the DBC's units.
+            Measurement: One sample on channel ``"<device name>.<signal>"``, in the DBC's units.
 
         Raises:
-            KeyError: The message is not in ``rx_messages``, or has no such signal.
+            KeyError: ``signal`` is not an input.
             RuntimeError: Not open, or no frame that carries the signal has been received yet.
         """
-        message_name, _, signal_name = signal.partition(".")
-        _find_message(message_name, [signal_name], self._rx_messages_by_name, "rx_messages")
+        message, signal_name = _find_signal(signal, self._inputs or self._raw_inputs, "an input signal")
         with self._lock:
             self._drain_locked()
-            latest = self._latest.get(signal)
+            latest = self._latest.get(f"{message.name}.{signal_name}")
         if latest is None:
             raise RuntimeError(f"No '{signal}' value received since open().")
         return Measurement(
@@ -252,10 +335,9 @@ class CanDevice(Instrument):
 
         Returns:
             list[Measurement]: One per run of a message's frames that have the same channels,
-            samples in arrival order. A channel per signal
-            (``"<name>.<Message>.<signal>"``, in the DBC's units), plus
-            ``"<name>.<Message>.<signal>.state"`` with the value-table label when the DBC
-            names the signal's value.
+            samples in arrival order. A channel per input signal (``"<device name>.<signal>"``,
+            in the DBC's units), plus ``"<device name>.<signal>.state"`` with the value-table
+            label when the DBC names the signal's value.
 
         Raises:
             RuntimeError: Not open.
@@ -266,10 +348,23 @@ class CanDevice(Instrument):
             frames = list(self._unpublished)
             self._unpublished.clear()
 
+        # Rename each frame's signals to their input names; signals that are not inputs are dropped
+        names = {(m.name, signal): name for name, (m, signal) in (self._inputs or self._raw_inputs).items()}
+        inputs: list[_ReceivedFrame] = []
+        for frame in frames:
+            values: dict[str, float | str] = {}
+            for key, value in frame.values.items():
+                signal, _, state = key.partition(".")  # DBC names have no dots, so this splits off ".state"
+                name = names.get((frame.message, signal))
+                if name is not None:
+                    values[f"{name}.{state}" if state else name] = value
+            if values:
+                inputs.append(_ReceivedFrame(frame.message, values, frame.timestamp))
+
         # Group each message's frames; a change of channels starts a new group, so a channel's samples stay in order
         groups: list[list[_ReceivedFrame]] = []
         current: dict[str, list[_ReceivedFrame]] = {}
-        for frame in frames:
+        for frame in inputs:
             group = current.get(frame.message)
             if group is None or group[0].values.keys() != frame.values.keys():
                 group = current[frame.message] = []
@@ -280,9 +375,7 @@ class CanDevice(Instrument):
         return [
             Measurement(
                 channel_data={
-                    f"{self.name}.{group[0].message}.{channel}": cast(
-                        list[float] | list[str], [frame.values[channel] for frame in group]
-                    )
+                    f"{self.name}.{channel}": cast(list[float] | list[str], [frame.values[channel] for frame in group])
                     for channel in group[0].values
                 },
                 timestamps=[frame.timestamp for frame in group],
@@ -295,7 +388,7 @@ class CanDevice(Instrument):
 
     @publish_command
     def write(self, signal: str, value: float | str, **kwargs) -> Command:
-        """Send ``signal``'s message with ``signal`` set to ``value``, in the DBC's units.
+        """Send the frame that carries the output ``signal``, with ``signal`` set to ``value``, in the DBC's units.
 
         A CAN frame carries every signal in its message, so the others are sent with the
         last value written to them (the DBC's initial value until then). Writing one
@@ -303,101 +396,102 @@ class CanDevice(Instrument):
         periodic send takes the new value and no extra frame is sent.
 
         Args:
-            signal (str): ``"Message.signal"``, e.g. ``"Motor_Command.torque_request"``.
+            signal (str): An output name from ``get_output_signals()``, e.g. ``"Motor_Command.torque_request"``.
             value (float | str): Physical value, which the DBC's scaling converts to raw bits, or a label
                 from the signal's DBC value table.
             **kwargs (str): Extra tags for this Command.
 
         Returns:
-            Command: ``value`` on channel ``"<name>.<Message>.<signal>.cmd"``.
+            Command: ``value`` on channel ``"<device name>.<signal>.cmd"``.
 
         Raises:
-            KeyError: The message is not in ``tx_messages``, or has no such signal, or
-                ``value`` is a label that is not in the signal's value table. Nothing is sent.
-            ValueError: The message is multiplexed.
+            KeyError: ``signal`` is not an output, or ``value`` is a label that is not in the
+                signal's value table. Nothing is sent.
             cantools.database.EncodeError: ``value`` is outside the signal's DBC range. Nothing is sent.
             RuntimeError: Not open, or the message's periodic send stopped after a bus error.
         """
-        message_name, _, signal_name = signal.partition(".")
-        return self._send_signals(message_name, {signal_name: value}, kwargs)
+        return self._send_signals({signal: value}, kwargs)
 
     @publish_command
-    def send(self, message: str, signals: dict[str, float | str], **kwargs) -> Command:
-        """Send one frame of ``message`` with several signals set, in the DBC's units.
+    def send(self, signals: dict[str, float | str], **kwargs) -> Command:
+        """Set several output signals at once, in the DBC's units: one frame per DBC message they are in.
 
-        Signals not in ``signals`` keep the last value written to them (the DBC's initial
-        value until then). If the message is periodic, the running periodic send takes the
-        new values and no extra frame is sent.
+        Signals of those messages that are not in ``signals`` keep the last value written to them
+        (the DBC's initial value until then). A periodic message takes the new values in its
+        running periodic send, and no extra frame is sent for it.
 
         Args:
-            message (str): DBC message name, e.g. ``"Motor_Command"``.
-            signals (dict[str, float | str]): Signal name to physical value or DBC value-table label,
-                e.g. ``{"torque_request": 5.0, "enable": 1}``.
+            signals (dict[str, float | str]): Output name to physical value or DBC value-table label,
+                e.g. ``{"Motor_Command.torque_request": 5.0, "Motor_Command.enable": 1}``.
             **kwargs (str): Extra tags for this Command.
 
         Returns:
-            Command: One channel ``"<name>.<Message>.<signal>.cmd"`` per signal in ``signals``.
+            Command: One channel ``"<device name>.<signal>.cmd"`` per signal in ``signals``.
 
         Raises:
-            KeyError: The message is not in ``tx_messages``, or has no such signal, or a
-                value is a label that is not in the signal's value table. Nothing is sent.
-            ValueError: The message is multiplexed.
+            KeyError: A signal is not an output, or a value is a label that is not in the
+                signal's value table. Nothing is sent.
             cantools.database.EncodeError: A value is outside its signal's DBC range. Nothing is sent.
-            RuntimeError: Not open, or the message's periodic send stopped after a bus error.
+            RuntimeError: Not open, or a message's periodic send stopped after a bus error.
         """
-        return self._send_signals(message, signals, kwargs)
+        return self._send_signals(signals, kwargs)
 
-    def start_periodic(self, message: str, period: float | None = None) -> None:
-        """Send ``message`` every ``period`` seconds until ``stop_periodic()`` or ``close()``.
+    def start_periodic(self, signal: str, period: float | None = None) -> None:
+        """Send the frame that carries the output ``signal`` every ``period`` seconds, until ``stop_periodic()`` or ``close()``.
 
-        The frames carry the last value written to each signal; a later ``write()`` or
-        ``send()`` changes them without a restart of the cycle. A message that is already
-        periodic restarts with the new period. Nothing is published for the repeated frames.
+        The frame carries every signal of its DBC message, each at the last value written to it.
+        A later ``write()`` or ``send()`` changes them without a restart of the cycle. A message
+        that is already periodic restarts with the new period. Nothing is published for the
+        repeated frames.
 
         Args:
-            message (str): DBC message name, e.g. ``"Motor_Command"``.
+            signal (str): An output name from ``get_output_signals()``.
             period (float | None): Time between frames, in seconds. Omit to use the message's DBC cycle time.
 
         Raises:
-            KeyError: The message is not in ``tx_messages``.
-            ValueError: The message is multiplexed, ``period`` is not more than 0, or ``period``
-                is omitted and the DBC gives the message no cycle time.
+            KeyError: ``signal`` is not an output.
+            ValueError: ``period`` is not more than 0, or ``period`` is omitted and the DBC gives
+                the message no cycle time.
             RuntimeError: Not open.
         """
-        # Find the message and its period
-        tx_message = _find_message(message, [], self._tx_messages_by_name, "tx_messages")
-        if tx_message.is_multiplexed():
-            raise ValueError(f"'{message}' is multiplexed; writing multiplexed messages is not supported.")
+        # Find the signal's message and its period
+        message, _ = _find_signal(signal, self._outputs or self._raw_outputs, "an output signal")
         if period is None:
-            if not tx_message.cycle_time:
-                raise ValueError(f"'{message}' has no cycle time in the DBC. Pass 'period'.")
-            period = tx_message.cycle_time / 1000  # the DBC gives milliseconds
+            if not message.cycle_time:
+                raise ValueError(
+                    f"'{message.name}', the message of '{signal}', has no cycle time in the DBC. Pass 'period'."
+                )
+            period = message.cycle_time / 1000  # the DBC gives milliseconds
         if period <= 0:
             raise ValueError(f"'period' must be more than 0 s, got {period}.")
 
         # Replace any running task with one that sends the current values
         with self._lock:
             self._require_open_locked()
-            data = tx_message.encode(self._tx_values[message])
-            self._stop_periodic_locked(message)
-            self._periodic[message] = self._transport.send_periodic(
-                tx_message.frame_id, data, period, is_extended_id=tx_message.is_extended_frame, is_fd=tx_message.is_fd
+            data = message.encode(self._tx_values[message.name])
+            self._stop_periodic_locked(message.name)
+            self._periodic[message.name] = self._transport.send_periodic(
+                self._tx_frame_ids[message.name],
+                data,
+                period,
+                is_extended_id=message.is_extended_frame,
+                is_fd=message.is_fd,
             )
 
-    def stop_periodic(self, message: str) -> None:
-        """Stop the periodic send of ``message``. Does nothing if the message is not periodic.
+    def stop_periodic(self, signal: str) -> None:
+        """Stop the periodic send of the frame that carries the output ``signal``. Does nothing if it is not periodic.
 
         Returns after the last periodic frame is out, so a frame sent next is the last one on the bus.
 
         Args:
-            message (str): DBC message name, e.g. ``"Motor_Command"``.
+            signal (str): An output name from ``get_output_signals()``.
 
         Raises:
-            KeyError: The message is not in ``tx_messages``.
+            KeyError: ``signal`` is not an output.
         """
-        _find_message(message, [], self._tx_messages_by_name, "tx_messages")
+        message, _ = _find_signal(signal, self._outputs or self._raw_outputs, "an output signal")
         with self._lock:
-            self._stop_periodic_locked(message)
+            self._stop_periodic_locked(message.name)
 
     def send_frame(self, arbitration_id: int, data: bytes, *, is_extended_id: bool, is_fd: bool = False) -> None:
         """Send one raw frame, bypassing the DBC. Nothing is published.
@@ -417,44 +511,55 @@ class CanDevice(Instrument):
 
     # ============ Internal Helpers ============
 
-    def _send_signals(self, message_name: str, signals: dict[str, float | str], tags: dict[str, str]) -> Command:
-        """Apply ``signals`` over the last written values of ``message_name`` and put the frame on the bus.
+    def _send_signals(self, signals: dict[str, float | str], tags: dict[str, str]) -> Command:
+        """Apply the output ``signals`` over the last written values and put one frame per message on the bus.
 
-        Sends one frame, or changes the payload of the message's periodic send when it has one.
+        A periodic message gets the new payload in its periodic send instead of an extra frame.
         """
-        # Find the message and check that this device can write it
-        message = _find_message(message_name, signals, self._tx_messages_by_name, "tx_messages")
-        if message.is_multiplexed():
-            raise ValueError(f"'{message_name}' is multiplexed; writing multiplexed messages is not supported.")
+        # Find each signal's DBC message, and collect the new values per message
+        outputs = self._outputs or self._raw_outputs
+        updates: dict[str, dict[str, float | str]] = {}
+        for name, value in signals.items():
+            message, signal_name = _find_signal(name, outputs, "an output signal")
+            updates.setdefault(message.name, {})[signal_name] = value
 
         with self._lock:
             self._require_open_locked()
-            # Encode the frame; cantools raises here on a bad value, before anything is sent
-            values = {**self._tx_values[message_name], **signals}
-            data = message.encode(values)
+            # Encode every frame before any is sent; cantools raises here on a bad value
+            values = {message_name: {**self._tx_values[message_name], **new} for message_name, new in updates.items()}
+            data = {
+                message_name: self._tx_messages_by_name[message_name].encode(v) for message_name, v in values.items()
+            }
 
             # python-can stops a periodic task for good when one of its sends fails
-            task = self._periodic.get(message_name)
-            if task is not None and task.stopped:
-                self._stop_periodic_locked(message_name)
-                raise RuntimeError(
-                    f"The periodic send of '{message_name}' stopped after a bus error. Call start_periodic() again."
-                )
+            for message_name in updates:
+                task = self._periodic.get(message_name)
+                if task is not None and task.stopped:
+                    self._stop_periodic_locked(message_name)
+                    raise RuntimeError(
+                        f"The periodic send of '{message_name}' stopped after a bus error. Call start_periodic() again."
+                    )
 
-            # Send one frame, or give the new payload to the running periodic task
-            if task is None:
-                self._transport.send(
-                    message.frame_id, data, is_extended_id=message.is_extended_frame, is_fd=message.is_fd
-                )
-            else:
-                frame = copy.copy(task.messages[0])
-                frame.data = bytearray(data)
-                task.modify_data(frame)
-            self._tx_values[message_name] = values
+            # Send each frame, or give the new payload to the message's running periodic task
+            for message_name, payload in data.items():
+                message = self._tx_messages_by_name[message_name]
+                task = self._periodic.get(message_name)
+                if task is None:
+                    self._transport.send(
+                        self._tx_frame_ids[message_name],
+                        payload,
+                        is_extended_id=message.is_extended_frame,
+                        is_fd=message.is_fd,
+                    )
+                else:
+                    frame = copy.copy(task.messages[0])
+                    frame.data = bytearray(payload)
+                    task.modify_data(frame)
+                self._tx_values[message_name] = values[message_name]
 
         # Report the signals the caller set
         return Command(
-            channel_data={f"{self.name}.{message_name}.{name}.cmd": value for name, value in signals.items()},
+            channel_data={f"{self.name}.{name}.cmd": value for name, value in signals.items()},
             timestamp=time.time_ns(),
             tags={**self.default_tags, **tags},
         )
@@ -473,14 +578,18 @@ class CanDevice(Instrument):
         # Remote requests and error frames reuse message IDs but carry no signal data.
         if frame.is_remote_frame or frame.is_error_frame:
             return False
-        return (frame.arbitration_id, frame.is_extended_id) in self._rx_messages_by_frame_id
+        if (frame.arbitration_id, frame.is_extended_id) in self._rx_messages_by_frame_id:
+            return True
+        return frame.is_extended_id and j1939.pgn_from_frame_id(frame.arbitration_id) in self._rx_j1939_by_pgn
 
     def _drain_locked(self) -> None:
         """Move pending frames off the bus into the latest-value and unpublished stores. Caller holds ``self._lock``."""
         subscription = self._require_open_locked()
         drained_at = time.time_ns()
         for frame in subscription.drain():
-            message = self._rx_messages_by_frame_id[(frame.arbitration_id, frame.is_extended_id)]
+            message = self._rx_messages_by_frame_id.get((frame.arbitration_id, frame.is_extended_id))
+            if message is None:
+                message = self._rx_j1939_by_pgn[j1939.pgn_from_frame_id(frame.arbitration_id)]
             try:
                 values = _decode(message, bytes(frame.data))
             except cantools.database.DecodeError as exc:
@@ -531,22 +640,17 @@ def _initial_value(signal: Signal) -> float:
     return value
 
 
-def _find_message(
-    message_name: str, signal_names: Iterable[str], messages: dict[str, Message], config_field: str
-) -> Message:
-    """Return the message called ``message_name`` from ``messages``, one of the configured lists.
+def _find_signal(name: str, signals: dict[str, tuple[Message, str]], kind: str) -> tuple[Message, str]:
+    """Return the DBC message and signal name that ``name`` maps to in ``signals``.
 
     Raises:
-        KeyError: ``messages`` has no such message, or the message lacks one of ``signal_names``.
+        KeyError: ``name`` is not in ``signals``. The message says it is not ``kind`` and names the closest match.
     """
-    message = messages.get(message_name)
-    if message is None:
-        raise KeyError(f"'{message_name}' is not in {config_field}: {sorted(messages)}")
-    known = [s.name for s in message.signals]
-    for signal_name in signal_names:
-        if signal_name not in known:
-            raise KeyError(f"'{message_name}' has no signal '{signal_name}': {known}")
-    return message
+    if name not in signals:
+        hint = difflib.get_close_matches(name, signals, n=1)
+        suggestion = f" Did you mean '{hint[0]}'?" if hint else ""
+        raise KeyError(f"'{name}' is not {kind}.{suggestion}")
+    return signals[name]
 
 
 def _resolve_connection(connection: CanTransport | dict | None, config: CanDeviceConfig) -> CanTransport:

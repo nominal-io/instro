@@ -86,7 +86,7 @@ def test_read_rejects_messages_outside_rx_messages(channel: str) -> None:
     bus = _interface(channel, rx_messages=["BMS_Status"])
     bus.open()
     try:
-        with pytest.raises(KeyError, match="'Motor_Feedback' is not in rx_messages"):
+        with pytest.raises(KeyError, match="'Motor_Feedback.speed' is not an input signal"):
             bus.read("Motor_Feedback.speed")
     finally:
         bus.close()

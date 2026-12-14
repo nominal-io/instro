@@ -15,6 +15,18 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SUBSCRIPTION_DEPTH = 512
 
+# CAN FD bit timing is built from this clock: the only one Vector and Kvaser take, and one PEAK FD adapters run at.
+FD_CLOCK_HZ = 80_000_000
+FD_TIMING_INTERFACES = ("vector", "kvaser", "pcan", "slcan")
+
+# The python-can arguments that open each interface listen-only. Other interfaces cannot be opened listen-only.
+LISTEN_ONLY_KWARGS: dict[str, dict[str, Any]] = {
+    "vector": {"listen_only": True},
+    "slcan": {"listen_only": True},
+    "kvaser": {"driver_mode": False},
+    "pcan": {"state": can.BusState.PASSIVE},
+}
+
 
 def _prime_gs_usb_backend() -> None:
     """Load the bundled libusb into pyusb's backend cache; hosts without a system libusb (notably Windows) find no backend otherwise."""
@@ -40,12 +52,35 @@ class CanConfig:
     ``interface`` is required because a CAN channel alone does not identify the
     adapter type (``"gs_usb"``, ``"slcan"``, ``"socketcan"``, ...), unlike a
     VISA resource string.
+
+    Attributes:
+        channel (str | int): Adapter channel.
+        interface (str): python-can interface name.
+        bitrate (int): Bit rate in bit/s; the nominal (arbitration) rate for CAN FD.
+        bus_kwargs (dict[str, Any]): Other ``can.Bus`` arguments, passed as given.
+        data_bitrate (int | None): CAN FD data-phase bit rate in bit/s. Set to use CAN FD with bit rate switching.
+        sample_point (float): CAN FD nominal sample point, in percent.
+        data_sample_point (float): CAN FD data-phase sample point, in percent.
+        listen_only (bool): Receive only: the adapter does not acknowledge frames, and ``send`` raises.
+        receive_own_messages (bool): The adapter also reports the frames it sends.
     """
 
     channel: str | int
     interface: str
     bitrate: int = 500_000
     bus_kwargs: dict[str, Any] = dataclasses.field(default_factory=dict)
+    data_bitrate: int | None = None
+    sample_point: float = 80.0
+    data_sample_point: float = 80.0
+    listen_only: bool = False
+    receive_own_messages: bool = False
+
+    def __post_init__(self) -> None:
+        """Reject listen-only on an interface that python-can cannot open that way, before any hardware is touched."""
+        if self.listen_only and self.interface not in LISTEN_ONLY_KWARGS:
+            raise ValueError(
+                f"python-can cannot open {self.interface} adapters listen-only. Use one of: {sorted(LISTEN_ONLY_KWARGS)}."
+            )
 
 
 class CanSubscription:
@@ -95,8 +130,28 @@ class CanTransport(TransportBase):
             logger.info("Opening CAN bus %s on interface %s at %d bit/s", cfg.channel, cfg.interface, cfg.bitrate)
             if cfg.interface == "gs_usb":
                 _prime_gs_usb_backend()
+
+            # Build the bus arguments. CAN FD on adapters that take whole bit timing gets it from the sample points;
+            # other adapters get python-can's generic fd and data_bitrate arguments.
+            kwargs: dict[str, Any] = {"bitrate": cfg.bitrate, **cfg.bus_kwargs}
+            if cfg.data_bitrate is not None and cfg.interface in FD_TIMING_INTERFACES:
+                del kwargs["bitrate"]
+                kwargs["timing"] = can.BitTimingFd.from_sample_point(
+                    f_clock=FD_CLOCK_HZ,
+                    nom_bitrate=cfg.bitrate,
+                    nom_sample_point=cfg.sample_point,
+                    data_bitrate=cfg.data_bitrate,
+                    data_sample_point=cfg.data_sample_point,
+                )
+            elif cfg.data_bitrate is not None:
+                kwargs.update(fd=True, data_bitrate=cfg.data_bitrate)
+            if cfg.listen_only:
+                kwargs.update(LISTEN_ONLY_KWARGS[cfg.interface])
+            if cfg.receive_own_messages:
+                kwargs["receive_own_messages"] = True
+
             try:
-                self._bus = can.Bus(interface=cfg.interface, channel=cfg.channel, bitrate=cfg.bitrate, **cfg.bus_kwargs)
+                self._bus = can.Bus(interface=cfg.interface, channel=cfg.channel, **kwargs)
             except can.exceptions.CanInitializationError as exc:
                 if cfg.interface != "gs_usb":
                     raise
@@ -127,7 +182,13 @@ class CanTransport(TransportBase):
                 subscription._frames.clear()
 
     def send(self, arbitration_id: int, data: bytes, is_extended_id: bool = True, is_fd: bool = False) -> None:
-        """Send one frame; the caller owns payload encoding. ``is_fd`` sends a CAN FD frame with bit rate switching."""
+        """Send one frame; the caller owns payload encoding. ``is_fd`` sends a CAN FD frame with bit rate switching.
+
+        Raises:
+            RuntimeError: Not open, or the bus is listen-only.
+        """
+        if self._config.listen_only:
+            raise RuntimeError(f"CAN bus {self._config.channel} is listen-only; it cannot send.")
         with self._lock:
             bus = self._require_open_locked()
             bus.send(
@@ -159,7 +220,12 @@ class CanTransport(TransportBase):
         Returns:
             can.broadcastmanager.ThreadBasedCyclicSendTask: The running task. Call ``stop()`` to end it
             and ``modify_data()`` to change its payload.
+
+        Raises:
+            RuntimeError: Not open, or the bus is listen-only.
         """
+        if self._config.listen_only:
+            raise RuntimeError(f"CAN bus {self._config.channel} is listen-only; it cannot send.")
         with self._lock:
             bus = self._require_open_locked()
             message = can.Message(

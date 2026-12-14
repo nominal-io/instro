@@ -20,8 +20,7 @@ from instro.lib.types import DeviceInfo
 class CanConnectionInfo(BaseModel):
     """The CAN adapter to open. ``build()`` maps the fields onto the transport's `CanConfig`.
 
-    ``serial``, ``listen_only`` and ``data_bitrate`` become python-can bus arguments and win over
-    the same key in ``bus_kwargs``.
+    ``serial`` becomes a python-can bus argument and wins over the same key in ``bus_kwargs``.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -33,25 +32,37 @@ class CanConnectionInfo(BaseModel):
         default=None,
         description="Adapter serial number. With it, channel is the channel on that adapter (Vector: no Hardware Config setup).",
     )
-    listen_only: bool = Field(default=False, description="Receive only; do not acknowledge or send frames.")
+    listen_only: bool = Field(
+        default=False,
+        description="Receive only: do not acknowledge or send frames. Vector, Kvaser, PEAK and slcan adapters only.",
+    )
+    receive_own_messages: bool = Field(default=False, description="The adapter also reports the frames it sends.")
     data_bitrate: int | None = Field(default=None, description="CAN FD data-phase bit rate in bit/s. Enables CAN FD.")
+    sample_point: float = Field(default=80.0, gt=0, lt=100, description="CAN FD nominal sample point, in percent.")
+    data_sample_point: float = Field(
+        default=80.0, gt=0, lt=100, description="CAN FD data-phase sample point, in percent."
+    )
     bus_kwargs: dict[str, Any] = Field(default_factory=dict)
 
     def build(self) -> CanTransport:
-        """Build a private `CanTransport` for this adapter."""
-        # Fold the named fields into a copy of bus_kwargs.
-        bus_kwargs = dict(self.bus_kwargs)
-        if self.serial is not None:
-            bus_kwargs["serial"] = self.serial
-        if self.listen_only:
-            bus_kwargs["listen_only"] = True
-        if self.data_bitrate is not None:
-            bus_kwargs["fd"] = True
-            bus_kwargs["data_bitrate"] = self.data_bitrate
+        """Build a private `CanTransport` for this adapter.
 
-        # Build the transport.
+        Raises:
+            ValueError: ``listen_only`` on an adapter that python-can cannot open listen-only.
+        """
+        bus_kwargs = self.bus_kwargs if self.serial is None else {**self.bus_kwargs, "serial": self.serial}
         return CanTransport(
-            CanConfig(channel=self.channel, interface=self.interface, bitrate=self.bitrate, bus_kwargs=bus_kwargs)
+            CanConfig(
+                channel=self.channel,
+                interface=self.interface,
+                bitrate=self.bitrate,
+                bus_kwargs=bus_kwargs,
+                data_bitrate=self.data_bitrate,
+                sample_point=self.sample_point,
+                data_sample_point=self.data_sample_point,
+                listen_only=self.listen_only,
+                receive_own_messages=self.receive_own_messages,
+            )
         )
 
 
@@ -83,6 +94,13 @@ class CanDeviceConfig(BaseModel):
     )
     connection: CanConnectionInfo | None = None
     dbc: Path = Field(description="DBC file. Relative paths resolve against the JSON file when loaded with from_json.")
+    j1939_source_address: int | None = Field(
+        default=None,
+        ge=0,
+        le=253,
+        description="J1939 source address this device sends from. Replaces the source address in the frame ID "
+        "of every J1939 message it sends. Omit to send the DBC's frame IDs as they are.",
+    )
     node: str | None = Field(
         default=None,
         description="DBC node this device acts as: it sends the messages that node transmits and receives the others.",
@@ -94,6 +112,16 @@ class CanDeviceConfig(BaseModel):
     tx_messages: list[str] | None = Field(
         default=None,
         description="Messages this device may send. Omit for every DBC message, or with node, every message it transmits.",
+    )
+
+    input_signals: dict[str, str] = Field(
+        default_factory=dict,
+        description="Input name to DBC signal ('Message.signal'). Empty: every received signal, under its DBC name.",
+    )
+    output_signals: dict[str, str] = Field(
+        default_factory=dict,
+        description="Output name to DBC signal ('Message.signal'). Empty: every signal this device can send, "
+        "under its DBC name.",
     )
 
     _database: Database = PrivateAttr()
