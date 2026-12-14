@@ -39,6 +39,19 @@ class TerminalConfig(Enum):
     RSE = "RSE"
 
 
+class ADCTimingMode(Enum):
+    AUTOMATIC = "AUTOMATIC"
+    HIGH_RESOLUTION = "HIGH_RESOLUTION"
+    HIGH_SPEED = "HIGH_SPEED"
+    BEST_50_HZ_REJECTION = "BEST_50_HZ_REJECTION"
+    BEST_60_HZ_REJECTION = "BEST_60_HZ_REJECTION"
+
+
+class ShuntLocation(Enum):
+    INTERNAL = "INTERNAL"
+    EXTERNAL = "EXTERNAL"
+
+
 class CJCSource(Enum):
     INTERNAL = "INTERNAL"
     CONSTANT = "CONSTANT"
@@ -77,6 +90,8 @@ class AnalogVoltageChannel(DAQChannel):
     range_min: float
     scaler: Scaler | None
     terminal_config: TerminalConfig | None = None
+    # Input only. Trade-off between conversion speed and resolution; None uses the driver default.
+    adc_timing_mode: ADCTimingMode | None = None
 
 
 @dataclass(frozen=True)
@@ -84,6 +99,10 @@ class AnalogCurrentChannel(DAQChannel):
     range_max: float
     range_min: float
     scaler: Scaler | None
+    # Input only. None lets the driver choose the shunt location.
+    shunt_location: ShuntLocation | None = None
+    # Resistance of an external shunt, in ohms.
+    shunt_resistance: float | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +148,52 @@ class DigitalPortChannel(DigitalChannel):
 @dataclass(frozen=True)
 class DigitalLineChannel(DigitalChannel):
     bit_position: int | None = None
+
+
+# ========  Counter Channel Types  ===========
+
+
+class CounterMeasurement(Enum):
+    PULSE_COUNT = "PULSE_COUNT"  # counts
+    FREQUENCY = "FREQUENCY"  # Hz
+    PERIOD = "PERIOD"  # seconds
+    PULSE_WIDTH = "PULSE_WIDTH"  # seconds
+
+
+class Edge(Enum):
+    RISING = "RISING"
+    FALLING = "FALLING"
+
+
+class CounterMeasurementMethod(Enum):
+    LOW_FREQUENCY_1_COUNTER = "LOW_FREQUENCY_1_COUNTER"
+    HIGH_FREQUENCY_2_COUNTERS = "HIGH_FREQUENCY_2_COUNTERS"
+    LARGE_RANGE_2_COUNTERS = "LARGE_RANGE_2_COUNTERS"
+    DYNAMIC_AVERAGING = "DYNAMIC_AVERAGING"
+
+
+@dataclass(frozen=True)
+class CounterInputChannel(DAQChannel):
+    """A counter input. ``physical_channel`` is the terminal the measured signal arrives on."""
+
+    edge_type: Edge
+    # Sets the unit of the value read back: counts, Hz, or seconds.
+    measurement: CounterMeasurement
+    # Counter that takes the measurement, e.g. "Dev1/ctr0". Required on NI, where a counter routes to a terminal.
+    counter_source: str | None = None
+    # PULSE_COUNT only.
+    count_up: bool = True
+    # Expected range of the measured value, in the measurement's own unit. PULSE_COUNT has no range.
+    range_min: float | None = None
+    range_max: float | None = None
+    # FREQUENCY and PERIOD only. How the counter measures the signal; None uses the driver default.
+    measurement_method: CounterMeasurementMethod | None = None
+    # PULSE_COUNT, FREQUENCY, and PERIOD only. Input threshold and its hysteresis, in volts; None uses the driver default.
+    threshold: float | None = None
+    hysteresis: float | None = None
+
+
+# ========  Relay Channel Types  ===========
 
 
 @dataclass(frozen=True)

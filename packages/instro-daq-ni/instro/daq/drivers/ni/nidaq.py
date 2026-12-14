@@ -4,7 +4,7 @@ from itertools import count
 from typing import Mapping
 
 import nidaqmx
-from nidaqmx.constants import AcquisitionType, LineGrouping
+from nidaqmx.constants import AcquisitionType, CurrentShuntResistorLocation, LineGrouping
 from nidaqmx.system import PhysicalChannel
 from nidaqmx.system import System as niSystem
 
@@ -182,12 +182,15 @@ class NIDAQDriver(DAQDriverBase):
         task = self._get_task(ChannelType.ANALOG_INPUT)
         terminal_config = self._get_terminal_config(channel.terminal_config)
 
-        task.ai_channels.add_ai_voltage_chan(
+        ai_channel = task.ai_channels.add_ai_voltage_chan(
             physical_channel=channel.physical_channel,
             min_val=channel.range_min,
             max_val=channel.range_max,
             terminal_config=terminal_config,
         )
+        if channel.adc_timing_mode:
+            # Member names are identical.
+            ai_channel.ai_adc_timing_mode = nidaqmx.constants.ADCTimingMode[channel.adc_timing_mode.name]
 
         self._ai_channels[channel.alias] = channel
 
@@ -200,6 +203,11 @@ class NIDAQDriver(DAQDriverBase):
             physical_channel=channel.physical_channel,
             min_val=channel.range_min,
             max_val=channel.range_max,
+            # Member names are identical; DAQmx ignores the resistance for an internal shunt and defaults to 249 ohms.
+            shunt_resistor_loc=CurrentShuntResistorLocation[channel.shunt_location.name]
+            if channel.shunt_location
+            else CurrentShuntResistorLocation.LET_DRIVER_CHOOSE,
+            ext_shunt_resistor_val=channel.shunt_resistance if channel.shunt_resistance is not None else 249.0,
         )
 
         self._ai_channels[channel.alias] = channel

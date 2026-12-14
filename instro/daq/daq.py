@@ -13,20 +13,26 @@ from typing import Any, ClassVar, Mapping, TypeVar, cast
 from instro.daq.scaling.scaling import Scaler
 from instro.daq.scaling.thermocouple import TC_TYPE, TC_UNIT
 from instro.daq.types import (
+    ADCTimingMode,
     AnalogChannel,
     AnalogChannelUnion,
     AnalogCurrentChannel,
     AnalogThermocoupleChannel,
     AnalogVoltageChannel,
     CJCSource,
+    CounterInputChannel,
+    CounterMeasurement,
+    CounterMeasurementMethod,
     DAQChannel,
     DigitalChannel,
     DigitalPortChannel,
     DigitalPortWidth,
     Direction,
+    Edge,
     HWTimingConfig,
     Logic,
     RelayChannel,
+    ShuntLocation,
     TerminalConfig,
 )
 from instro.lib import InstroError, Instrument, InstrumentNotOpenError, Measurement
@@ -95,6 +101,7 @@ class DAQDriverBase(abc.ABC):
     _ao_channels: dict[str, AnalogChannelUnion]
     _di_channels: dict[str, DigitalChannel]
     _do_channels: dict[str, DigitalChannel]
+    _ci_channels: dict[str, CounterInputChannel]
     _relay_channels: dict[str, RelayChannel]
 
     _ai_hw_timing_config: HWTimingConfig | None
@@ -109,6 +116,7 @@ class DAQDriverBase(abc.ABC):
         self._ao_channels = {}
         self._di_channels = {}
         self._do_channels = {}
+        self._ci_channels = {}
         self._relay_channels = {}
 
         self._ai_hw_timing_config = None
@@ -118,12 +126,13 @@ class DAQDriverBase(abc.ABC):
 
     @property
     def channels(self) -> tuple[DAQChannel, ...]:
-        """Frozen snapshot of all configured AI/AO/DI/DO channels (excludes relays)."""
+        """Frozen snapshot of all configured AI/AO/DI/DO/CI channels (excludes relays)."""
         return (
             *self._ai_channels.values(),
             *self._ao_channels.values(),
             *self._di_channels.values(),
             *self._do_channels.values(),
+            *self._ci_channels.values(),
         )
 
     @property
@@ -145,6 +154,11 @@ class DAQDriverBase(abc.ABC):
     def do_channels(self) -> Mapping[str, DigitalChannel]:
         """Frozen snapshot of configured DO channels, keyed by alias."""
         return MappingProxyType(dict(self._do_channels))
+
+    @property
+    def ci_channels(self) -> Mapping[str, CounterInputChannel]:
+        """Frozen snapshot of configured counter input channels, keyed by alias."""
+        return MappingProxyType(dict(self._ci_channels))
 
     @property
     def relay_channels(self) -> Mapping[str, RelayChannel]:
@@ -268,7 +282,10 @@ class DAQDriverBase(abc.ABC):
         raise NotImplementedError("Digital Output port mode has not been configured for this driver")
 
     # ========  Counter Channels  ===========
-    # TODO: Add counter support
+
+    def configure_ci_channel(self, channel: CounterInputChannel):
+        """Register a counter input channel. Override if the driver supports counter input."""
+        raise NotImplementedError("Counter input has not been configured for this driver")
 
     # ========  Relay Channels  ===========
 
@@ -368,6 +385,10 @@ class DAQDriverBase(abc.ABC):
         """Sample a multi-line DI port. Returns an N-bit integer; bit ``i`` reflects line ``i``."""
         ...
 
+    def read_counters(self) -> list[float]:
+        """Read every configured counter input once (counts, Hz, or seconds), in configuration order. Override if supported."""
+        raise NotImplementedError("Counter input has not been configured for this driver")
+
     @abc.abstractmethod
     def _read_to_measurements(
         self,
@@ -423,6 +444,8 @@ def _channel_kind(channel: DAQChannel) -> str:
             return f"current_{direction}"
         case DigitalChannel():
             return f"digital_{direction}"
+        case CounterInputChannel():
+            return "counter_input"
         case AnalogChannel():
             return f"analog_{direction}"
         case _:
@@ -463,7 +486,7 @@ class InstroDAQ(Instrument):
         self._is_sw_timing_configured = False
         self._running = False
 
-        # The daemon's latest analog acquisition. Readers wait on the count, so a reader always
+        # The daemon's latest analog or counter acquisition. Readers wait on the count, so a reader always
         # holds one whole acquisition, never a mix of two.
         self._acquisition_ready = threading.Condition()
         self._acquisition: list[Measurement] = []
@@ -476,7 +499,7 @@ class InstroDAQ(Instrument):
 
     @property
     def channels(self) -> tuple[DAQChannel, ...]:
-        """Frozen snapshot of all configured AI/AO/DI/DO channels (excludes relays)."""
+        """Frozen snapshot of all configured AI/AO/DI/DO/CI channels (excludes relays)."""
         return self._driver.channels
 
     @property
@@ -498,6 +521,11 @@ class InstroDAQ(Instrument):
     def do_channels(self) -> Mapping[str, DigitalChannel]:
         """Frozen snapshot of configured DO channels, keyed by alias."""
         return self._driver.do_channels
+
+    @property
+    def ci_channels(self) -> Mapping[str, CounterInputChannel]:
+        """Frozen snapshot of configured counter input channels, keyed by alias."""
+        return self._driver.ci_channels
 
     @property
     def relay_channels(self) -> Mapping[str, RelayChannel]:
@@ -585,6 +613,10 @@ class InstroDAQ(Instrument):
         With no AI timing configured, ``background=True`` falls back to software timing at
         1 Hz.
 
+        With counter inputs configured, ``start()`` starts the driver's counter tasks, and the daemon
+        reads every counter at the software-timed rate (1 Hz when none is configured). With
+        ``background=False`` no daemon runs; read the counters yourself with ``read()``.
+
         Args:
             background: When True (default), spin the daemon thread to continuously
                 fetch the buffer. When False, begin hardware acquisition only and
@@ -595,6 +627,17 @@ class InstroDAQ(Instrument):
                 which DAQmx task to start; drivers ignore keys they don't use.
         """
         self._require_open()
+        # Counter inputs measure in hardware from start() to stop(); software only paces the reads.
+        if self.ci_channels:
+            self._driver.start(**kwargs)
+            self._running = True
+            if background:
+                if not self.is_sw_timing_configured:
+                    self.configure_ai_sw_sample_rate(sample_rate=self.DEFAULT_SW_SAMPLE_RATE)
+                self._define_background_daemon()
+                super().start()
+            return
+
         if not self.is_hw_timing_configured and not self.is_sw_timing_configured:
             if not background:
                 # Nothing would pace the reads, so start nothing
@@ -651,7 +694,8 @@ class InstroDAQ(Instrument):
         if not self._is_open:
             return
         # Software-timed acquisition never started the device, so there is nothing to stop.
-        if self.is_sw_timing_configured:
+        # Counter inputs did start it, whatever the timing mode.
+        if self.is_sw_timing_configured and not self.ci_channels:
             self._running = False
             return
         channel_type = kwargs.pop("channel_type", None)
@@ -669,6 +713,7 @@ class InstroDAQ(Instrument):
         range_max: float = 10.0,
         scaler: Scaler | None = None,
         terminal_config: str | TerminalConfig | None = None,
+        adc_timing_mode: str | ADCTimingMode | None = None,
     ):
         """Configure an analog voltage input channel.
 
@@ -679,10 +724,14 @@ class InstroDAQ(Instrument):
             range_max: Upper voltage range (volts).
             scaler: Optional ``Scaler`` applied to AI samples after read.
             terminal_config: Terminal wiring (RSE / NRSE / DIFF) for the channel.
+            adc_timing_mode: Trade-off between conversion speed and resolution (e.g. ``"HIGH_SPEED"``);
+                ``None`` uses the driver default. The device decides which modes it supports.
         """
         self._require_open()
         if terminal_config is not None:
             terminal_config = _coerce_enum(terminal_config, TerminalConfig, "terminal_config")
+        if adc_timing_mode is not None:
+            adc_timing_mode = _coerce_enum(adc_timing_mode, ADCTimingMode, "adc_timing_mode")
         alias = alias if alias else physical_channel
         # Channel validation
         self._reject_duplicate_channel(alias)
@@ -695,6 +744,7 @@ class InstroDAQ(Instrument):
             range_max=range_max,
             scaler=scaler,
             terminal_config=terminal_config,
+            adc_timing_mode=adc_timing_mode,
         )
         self._driver.configure_ai_voltage_channel(channel)
         logger.info("Configured voltage input channel '%s' (%s) on DAQ '%s'", alias, physical_channel, self.name)
@@ -743,6 +793,8 @@ class InstroDAQ(Instrument):
         range_min: float = 0.0,
         range_max: float = 0.02,
         scaler: Scaler | None = None,
+        shunt_location: str | ShuntLocation | None = None,
+        shunt_resistance: float | None = None,
     ):
         """Configure an analog current input channel.
 
@@ -752,8 +804,14 @@ class InstroDAQ(Instrument):
             range_min: Lower current range (amps).
             range_max: Upper current range (amps).
             scaler: Optional ``Scaler`` applied to AI samples after read.
+            shunt_location: Where the shunt resistor is (INTERNAL / EXTERNAL); ``None`` lets the driver choose.
+            shunt_resistance: Resistance of an external shunt (ohms); required when ``shunt_location`` is EXTERNAL.
         """
         self._require_open()
+        if shunt_location is not None:
+            shunt_location = _coerce_enum(shunt_location, ShuntLocation, "shunt_location")
+        if shunt_location is ShuntLocation.EXTERNAL and shunt_resistance is None:
+            raise ValueError("shunt_resistance is required when shunt_location is EXTERNAL.")
         alias = alias if alias else physical_channel
         # Channel validation
         self._reject_duplicate_channel(alias)
@@ -765,6 +823,8 @@ class InstroDAQ(Instrument):
             range_min=range_min,
             range_max=range_max,
             scaler=scaler,
+            shunt_location=shunt_location,
+            shunt_resistance=shunt_resistance,
         )
         self._driver.configure_ai_current_channel(channel)
         logger.info("Configured current input channel '%s' (%s) on DAQ '%s'", alias, physical_channel, self.name)
@@ -967,7 +1027,198 @@ class InstroDAQ(Instrument):
         logger.info("Configured digital port channel on DAQ '%s'", self.name)
 
     # ========  Counter Channels  ===========
-    # TODO: Add counter support
+
+    def configure_pulse_count_counter_input(
+        self,
+        physical_channel: str,
+        *,
+        edge_type: str | Edge = Edge.RISING,
+        count_up: bool = True,
+        counter_source: str | None = None,
+        threshold: float | None = None,
+        hysteresis: float | None = None,
+        alias: str | None = None,
+    ):
+        """Configure a counter input channel that counts edges, reported in counts.
+
+        Args:
+            physical_channel: Terminal the measured signal arrives on (e.g. ``"/Dev1/PFI8"`` on NI).
+            edge_type: Edge the counter responds to.
+            count_up: Count up from zero; count down when ``False``.
+            counter_source: Counter that takes the measurement (e.g. ``"Dev1/ctr0"``); required on NI.
+            threshold: Input voltage at which an edge is detected (volts). ``None`` uses the driver default.
+            hysteresis: Hysteresis on the input threshold (volts): the signal must go back past the threshold
+                by this amount before the next edge is detected. ``None`` uses the driver default.
+            alias: Friendly name; defaults to ``physical_channel``.
+        """
+        self._configure_counter_input(
+            CounterMeasurement.PULSE_COUNT,
+            physical_channel,
+            edge_type,
+            counter_source,
+            alias,
+            count_up=count_up,
+            threshold=threshold,
+            hysteresis=hysteresis,
+        )
+
+    def configure_frequency_counter_input(
+        self,
+        physical_channel: str,
+        *,
+        edge_type: str | Edge = Edge.RISING,
+        counter_source: str | None = None,
+        range_min: float = 2.0,
+        range_max: float = 100.0,
+        measurement_method: str | CounterMeasurementMethod | None = None,
+        threshold: float | None = None,
+        hysteresis: float | None = None,
+        alias: str | None = None,
+    ):
+        """Configure a counter input channel that measures frequency, reported in Hz.
+
+        Args:
+            physical_channel: Terminal the measured signal arrives on (e.g. ``"/Dev1/PFI8"`` on NI).
+            edge_type: Edge the counter responds to.
+            counter_source: Counter that takes the measurement (e.g. ``"Dev1/ctr0"``); required on NI.
+            range_min: Smallest value to expect (Hz).
+            range_max: Largest value to expect (Hz).
+            measurement_method: How the counter measures the signal (e.g. ``"DYNAMIC_AVERAGING"``); ``None``
+                uses the driver default. The device decides which methods it supports.
+            threshold: Input voltage at which an edge is detected (volts). ``None`` uses the driver default.
+            hysteresis: Hysteresis on the input threshold (volts): the signal must go back past the threshold
+                by this amount before the next edge is detected. ``None`` uses the driver default.
+            alias: Friendly name; defaults to ``physical_channel``.
+        """
+        self._configure_counter_input(
+            CounterMeasurement.FREQUENCY,
+            physical_channel,
+            edge_type,
+            counter_source,
+            alias,
+            range_min=range_min,
+            range_max=range_max,
+            measurement_method=measurement_method,
+            threshold=threshold,
+            hysteresis=hysteresis,
+        )
+
+    def configure_period_counter_input(
+        self,
+        physical_channel: str,
+        *,
+        edge_type: str | Edge = Edge.RISING,
+        counter_source: str | None = None,
+        range_min: float = 1e-6,
+        range_max: float = 0.1,
+        measurement_method: str | CounterMeasurementMethod | None = None,
+        threshold: float | None = None,
+        hysteresis: float | None = None,
+        alias: str | None = None,
+    ):
+        """Configure a counter input channel that measures period, reported in seconds.
+
+        Args:
+            physical_channel: Terminal the measured signal arrives on (e.g. ``"/Dev1/PFI8"`` on NI).
+            edge_type: Edge the counter responds to.
+            counter_source: Counter that takes the measurement (e.g. ``"Dev1/ctr0"``); required on NI.
+            range_min: Smallest value to expect (seconds).
+            range_max: Largest value to expect (seconds).
+            measurement_method: How the counter measures the signal (e.g. ``"DYNAMIC_AVERAGING"``); ``None``
+                uses the driver default. The device decides which methods it supports.
+            threshold: Input voltage at which an edge is detected (volts). ``None`` uses the driver default.
+            hysteresis: Hysteresis on the input threshold (volts): the signal must go back past the threshold
+                by this amount before the next edge is detected. ``None`` uses the driver default.
+            alias: Friendly name; defaults to ``physical_channel``.
+        """
+        self._configure_counter_input(
+            CounterMeasurement.PERIOD,
+            physical_channel,
+            edge_type,
+            counter_source,
+            alias,
+            range_min=range_min,
+            range_max=range_max,
+            measurement_method=measurement_method,
+            threshold=threshold,
+            hysteresis=hysteresis,
+        )
+
+    def configure_pulse_width_counter_input(
+        self,
+        physical_channel: str,
+        *,
+        edge_type: str | Edge = Edge.RISING,
+        counter_source: str | None = None,
+        range_min: float = 1e-6,
+        range_max: float = 0.1,
+        alias: str | None = None,
+    ):
+        """Configure a counter input channel that measures pulse width, reported in seconds.
+
+        Args:
+            physical_channel: Terminal the measured signal arrives on (e.g. ``"/Dev1/PFI8"`` on NI).
+            edge_type: Edge the pulse starts on.
+            counter_source: Counter that takes the measurement (e.g. ``"Dev1/ctr0"``); required on NI.
+            range_min: Smallest value to expect (seconds).
+            range_max: Largest value to expect (seconds).
+            alias: Friendly name; defaults to ``physical_channel``.
+        """
+        self._configure_counter_input(
+            CounterMeasurement.PULSE_WIDTH,
+            physical_channel,
+            edge_type,
+            counter_source,
+            alias,
+            range_min=range_min,
+            range_max=range_max,
+        )
+
+    def _configure_counter_input(
+        self,
+        measurement: CounterMeasurement,
+        physical_channel: str,
+        edge_type: str | Edge,
+        counter_source: str | None,
+        alias: str | None,
+        count_up: bool = True,
+        range_min: float | None = None,
+        range_max: float | None = None,
+        measurement_method: str | CounterMeasurementMethod | None = None,
+        threshold: float | None = None,
+        hysteresis: float | None = None,
+    ):
+        """Validate, build, and register one counter input channel for the ``configure_*_counter_input`` methods."""
+        self._require_open()
+        edge_type = _coerce_enum(edge_type, Edge, "edge_type")
+        if measurement_method is not None:
+            measurement_method = _coerce_enum(measurement_method, CounterMeasurementMethod, "measurement_method")
+        alias = alias if alias else physical_channel
+        # Channel validation
+        self._reject_duplicate_channel(alias)
+        self._verify_not_running(alias)
+        channel = CounterInputChannel(
+            physical_channel=physical_channel,
+            alias=alias,
+            direction=Direction.INPUT,
+            edge_type=edge_type,
+            measurement=measurement,
+            counter_source=counter_source,
+            count_up=count_up,
+            range_min=range_min,
+            range_max=range_max,
+            measurement_method=measurement_method,
+            threshold=threshold,
+            hysteresis=hysteresis,
+        )
+        self._driver.configure_ci_channel(channel)
+        logger.info(
+            "Configured %s counter input channel '%s' (%s) on DAQ '%s'",
+            measurement.value.lower(),
+            alias,
+            physical_channel,
+            self.name,
+        )
 
     # ========  Relay Channels  ===========
 
@@ -1123,10 +1374,10 @@ class InstroDAQ(Instrument):
         self,
         sample_rate: float,
     ):
-        """Configure the software-timed polling rate for AI channels.
+        """Configure the software-timed polling rate for AI and counter input channels.
 
         Args:
-            sample_rate: Rate (Hz) at which the background daemon polls AI channels.
+            sample_rate: Rate (Hz) at which the background daemon polls AI and counter input channels.
         """
         self._require_open()
         if self.is_hw_timing_configured:
@@ -1178,7 +1429,7 @@ class InstroDAQ(Instrument):
     # ========  DAQ Reads  ===========
 
     def read(self, channel: str, **kwargs) -> Measurement:
-        """Read one AI/DI channel by alias; returns its Measurement."""
+        """Read one AI/DI/CI channel by alias; returns its Measurement."""
         if channel is None:
             raise ValueError("read() requires a channel alias; use read_batch() to read all configured inputs.")
         return self.read_batch([channel], **kwargs)[channel]
@@ -1188,20 +1439,21 @@ class InstroDAQ(Instrument):
         channels: list[str] | None = None,
         **kwargs,
     ) -> dict[str, Measurement]:
-        """Read AI/DI channels by alias (``None`` = all inputs); returns ``{alias: Measurement}``, analog via ``read_analog`` (or the daemon buffer while it runs), digital per line/port."""
+        """Read AI/DI/CI channels by alias (``None`` = all inputs); returns ``{alias: Measurement}``, analog via ``read_analog`` (or the daemon buffer while it runs), digital per line/port, counters per channel (or from the daemon while it runs)."""
         self._require_open()
-        ai, di = self.ai_channels, self.di_channels
+        ai, di, ci = self.ai_channels, self.di_channels, self.ci_channels
         daemon_running = bool(self._background_thread and self._background_thread.is_alive())
 
         if channels is None:
-            aliases = [*ai, *di]
-        elif unknown := [a for a in channels if a not in ai and a not in di]:
-            raise KeyError(f"Input channel(s) {unknown} not configured. Configured input channels: {[*ai, *di]}.")
+            aliases = [*ai, *di, *ci]
+        elif unknown := [a for a in channels if a not in ai and a not in di and a not in ci]:
+            raise KeyError(f"Input channel(s) {unknown} not configured. Configured input channels: {[*ai, *di, *ci]}.")
         else:
             aliases = list(channels)
 
         analog_aliases = [alias for alias in aliases if alias in ai]
         digital_aliases = [alias for alias in aliases if alias in di]
+        counter_aliases = [alias for alias in aliases if alias in ci]
 
         # Analog pass
         analog: dict[str, Measurement] = {}
@@ -1227,7 +1479,15 @@ class InstroDAQ(Instrument):
             for alias in digital_aliases
         }
 
-        measurements = analog | digital
+        # Counter pass
+        counter: dict[str, Measurement] = {}
+        if counter_aliases:
+            source = self._wait_for_acquisition()[0] if daemon_running else self.read_counters(**kwargs)
+            for alias in counter_aliases:
+                key = f"{self.name}.{alias}"
+                counter[alias] = Measurement({key: source.channel_data[key]}, source.timestamps, source.tags)
+
+        measurements = analog | digital | counter
         return {alias: measurements[alias] for alias in aliases}
 
     def read_analog(
@@ -1291,6 +1551,18 @@ class InstroDAQ(Instrument):
                 tags={**self.default_tags, **kwargs},
             )
         return self._package_measurement(digital_channel.alias, response, timestamp, **kwargs)
+
+    @publish_measurement
+    def read_counters(self, **kwargs) -> Measurement:
+        """Read every counter input in one driver read; the values share one timestamp. Call ``start()`` first."""
+        self._require_open()
+        values = self._driver.read_counters()
+        timestamp = time.time_ns()
+        return Measurement(
+            channel_data={f"{self.name}.{alias}": [value] for alias, value in zip(self.ci_channels, values)},
+            timestamps=[timestamp],
+            tags={**self.default_tags, **kwargs},
+        )
 
     @publish_measurement
     def get_points_in_buffer(self, **kwargs) -> Measurement:
@@ -1549,14 +1821,24 @@ class InstroDAQ(Instrument):
     # ========  Background Daemon Management  ===========
 
     def _define_background_daemon(self):
-        """Register the AI fetch when AI channels exist."""
-        already_registered = any(method == self._daemon_analog_fetch for method, _, _ in self._background_methods)
-        if self.ai_channels and not already_registered:
+        """Register the AI fetch when AI channels exist, and the counter read when counter inputs exist."""
+        registered = [method for method, _, _ in self._background_methods]
+        if self.ai_channels and self._daemon_analog_fetch not in registered:
             self.add_background_daemon_function(self._daemon_analog_fetch)
+        if self.ci_channels and self._daemon_counter_read not in registered:
+            self.add_background_daemon_function(self._daemon_counter_read)
 
     def _daemon_analog_fetch(self):
         """Run the configured fetch, then hand the whole acquisition to waiting readers."""
         measurements = self._acquire_analog()
+        with self._acquisition_ready:
+            self._acquisition = measurements
+            self._acquisition_count += 1
+            self._acquisition_ready.notify_all()
+
+    def _daemon_counter_read(self):
+        """Read every counter input, then hand the whole acquisition to waiting readers."""
+        measurements = [self.read_counters()]
         with self._acquisition_ready:
             self._acquisition = measurements
             self._acquisition_count += 1
@@ -1576,7 +1858,7 @@ class InstroDAQ(Instrument):
             )
             if self._acquisition_count == seen:
                 raise ChannelValueTimeoutError(
-                    f"InstroDAQ '{self.name}' published no new analog acquisition; the daemon stopped "
+                    f"InstroDAQ '{self.name}' published no new acquisition; the daemon stopped "
                     f"or did not complete one within {timeout} seconds."
                 )
             return self._acquisition

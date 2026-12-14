@@ -57,6 +57,7 @@ from instro.scope.drivers import (
 if TYPE_CHECKING:
     from instro.daq.drivers.labjack import LabJackTSeriesDriver as LabJackTSeriesDriver
     from instro.daq.drivers.mcc import MCCDriver as MCCDriver
+    from instro.daq.drivers.ni import NIDAQCounterDriver as NIDAQCounterDriver
     from instro.daq.drivers.ni import NIDAQDriver as NIDAQDriver
     from instro.i2c.drivers.totalphase import Aardvark as Aardvark
 
@@ -66,6 +67,7 @@ _VENDOR_DRIVERS: dict[str, tuple[str, str]] = {
     "Aardvark": ("instro.i2c.drivers.totalphase", "aardvark"),
     "LabJackTSeriesDriver": ("instro.daq.drivers.labjack", "labjack"),
     "MCCDriver": ("instro.daq.drivers.mcc", "mccdaq"),
+    "NIDAQCounterDriver": ("instro.daq.drivers.ni", "nidaq"),
     "NIDAQDriver": ("instro.daq.drivers.ni", "nidaq"),
 }
 
