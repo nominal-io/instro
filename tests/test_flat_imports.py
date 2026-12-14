@@ -19,7 +19,7 @@ import instro
 import instro.drivers
 import instro.lib
 
-_CATEGORIES = ("awg", "daq", "daq.scaling", "dmm", "eload", "i2c", "modbus", "psu", "scope")
+_CATEGORIES = ("awg", "canbus", "daq", "daq.scaling", "dmm", "eload", "i2c", "modbus", "psu", "scope")
 # Ambiguous at the top level (modbus TimingConfig, i2c RegisterDef vs modbus RegisterDef) or already in instro.lib.
 _TOP_LEVEL_EXCLUDED = {"modbus": {"TimingConfig", "DeviceInfo", "LinearScale"}, "i2c": {"RegisterDef"}}
 _DRIVER_CATEGORIES = ("awg", "daq", "dmm", "eload", "i2c", "psu", "scope")

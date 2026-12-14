@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import can
 import pytest
 
-from instro.unstable.transports import CanConfig, CanTransport
+from instro.lib.transports.can import CanConfig, CanTransport
 
 
 def _frame(arbitration_id: int, data: bytes = b"\x00", extended: bool = True) -> can.Message:
@@ -15,13 +15,13 @@ def _frame(arbitration_id: int, data: bytes = b"\x00", extended: bool = True) ->
 
 @pytest.fixture
 def prime_backend() -> Iterator[MagicMock]:
-    with patch("instro.unstable.transports.can._prime_gs_usb_backend", autospec=True) as fn:
+    with patch("instro.lib.transports.can._prime_gs_usb_backend", autospec=True) as fn:
         yield fn
 
 
 @pytest.fixture
 def bus_cls(prime_backend: MagicMock) -> Iterator[MagicMock]:
-    with patch("instro.unstable.transports.can.can.Bus", autospec=True) as cls:
+    with patch("instro.lib.transports.can.can.Bus", autospec=True) as cls:
         yield cls
 
 

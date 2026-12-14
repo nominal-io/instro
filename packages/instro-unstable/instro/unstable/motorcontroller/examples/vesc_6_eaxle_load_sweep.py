@@ -24,9 +24,9 @@ import statistics
 import time
 
 from instro.lib.publishers import NominalCorePublisher
+from instro.lib.transports.can import CanConfig, CanTransport
 from instro.unstable.motorcontroller import InstroMotorController
 from instro.unstable.motorcontroller.drivers import VESC6
-from instro.unstable.transports import CanConfig, CanTransport
 
 DATASET_RID = "ri.catalog.main.dataset.00000000-0000-0000-0000-000000000000"  # replace with the stand's dataset RID
 

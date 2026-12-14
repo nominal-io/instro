@@ -36,6 +36,7 @@ CATEGORIES = {
     "i2c": ("I2C", "cpu"),
     "publishers": ("Publishers", "rocket"),
     "modbus": ("Modbus", "globe"),
+    "canbus": ("CAN", "globe"),
     "ethernetip": ("EtherNet/IP", "globe"),
     "test_rack_example": ("Test Rack", "server"),
     "flowcontroller": ("Flow Controller", "meter"),

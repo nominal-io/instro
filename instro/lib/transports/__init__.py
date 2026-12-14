@@ -1,5 +1,6 @@
-"""Transport drivers (VISA and Modbus today; EtherNet/IP, OPC-UA, raw socket as they graduate from ``unstable``)."""
+"""Transport drivers (VISA, Modbus, and CAN today; EtherNet/IP, OPC-UA, raw socket as they graduate from ``unstable``)."""
 
+from instro.lib.transports.can import CanConfig, CanSubscription, CanTransport
 from instro.lib.transports.modbus import (
     DataType,
     ModbusRTUTransport,
@@ -20,6 +21,9 @@ from instro.lib.transports.visa import (
 )
 
 __all__ = [
+    "CanConfig",
+    "CanSubscription",
+    "CanTransport",
     "ControlFlow",
     "DataType",
     "ModbusRTUTransport",

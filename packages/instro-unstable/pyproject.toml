@@ -30,8 +30,6 @@ dependencies = [
     "instro>=1.10.0",
     "scikit-rf>=2.1.0",
     "python-can>=4.3",
-    "gs-usb>=0.3",
-    "libusb-package>=1.0.26",
     "pyserial>=3.5",
     "pywin32>=306; sys_platform == 'win32'",
 ]

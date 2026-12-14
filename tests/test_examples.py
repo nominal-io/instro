@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from instro.canbus import CanDeviceConfig
 from instro.dmm.config import DMMConfig
 from instro.eload.config import ELoadConfig
 from instro.ethernetip import EtherNetIPConfig
@@ -26,11 +27,12 @@ ETHERNETIP_MYPY_PATHS = [
     REPO_ROOT / "packages/instro-ethernetip",
 ]
 
-# Protocol-style configs (Modbus, EtherNet/IP) declare a top-level "protocol" string and
+# Protocol-style configs (CAN, Modbus, EtherNet/IP) declare a top-level "protocol" string and
 # have their own from_json(path) classmethod. Instrument-style configs (PSU, DMM) declare
 # "instrument" instead and are validated straight from the parsed dict, since those configs
 # are built via Instro<Category>(config=...) at the HAL level, not their own from_json.
 CONFIG_LOADERS = {
+    "can": CanDeviceConfig,
     "modbus": ModbusConfig,
     "ethernetip": EtherNetIPConfig,
 }

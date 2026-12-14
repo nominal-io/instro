@@ -41,6 +41,8 @@ The instrument classes, all in ``instro``:
     I2C buses.
 ``ModbusDevice``
     Modbus devices.
+``CanDevice``
+    CAN buses, with signals from a DBC file.
 
 Two protocol-specific names live in their category instead: Modbus ``TimingConfig`` in ``instro.modbus``, and
 the I2C ``RegisterDef`` in ``instro.i2c`` (``instro.RegisterDef`` is the Modbus one).
@@ -84,6 +86,11 @@ if TYPE_CHECKING:
         SweepType as SweepType,
         Triangle as Triangle,
         Waveform as Waveform,
+    )
+    from instro.canbus import (
+        CanConnectionInfo as CanConnectionInfo,
+        CanDevice as CanDevice,
+        CanDeviceConfig as CanDeviceConfig,
     )
     from instro.daq import (
         ADCTimingMode as ADCTimingMode,
@@ -213,6 +220,10 @@ _EXPORTS: dict[str, str] = {
     "SweepType": "instro.awg",
     "Triangle": "instro.awg",
     "Waveform": "instro.awg",
+    # instro.canbus
+    "CanConnectionInfo": "instro.canbus",
+    "CanDevice": "instro.canbus",
+    "CanDeviceConfig": "instro.canbus",
     # instro.daq
     "ADCTimingMode": "instro.daq",
     "AnalogChannel": "instro.daq",
@@ -312,7 +323,7 @@ _EXPORTS: dict[str, str] = {
 
 # Subpackages reachable as attributes (``instro.psu``) without an explicit ``import instro.psu``.
 _SUBMODULES: frozenset[str] = frozenset(
-    {"awg", "cli", "daq", "dmm", "drivers", "eload", "i2c", "lib", "modbus", "psu", "scope"}
+    {"awg", "canbus", "cli", "daq", "dmm", "drivers", "eload", "i2c", "lib", "modbus", "psu", "scope"}
 )
 
 __all__ = sorted(_EXPORTS)
