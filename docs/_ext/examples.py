@@ -37,6 +37,7 @@ CATEGORIES = {
     "publishers": ("Publishers", "rocket"),
     "modbus": ("Modbus", "globe"),
     "ethernetip": ("EtherNet/IP", "globe"),
+    "canbus": ("CAN", "globe"),
     "test_rack_example": ("Test Rack", "server"),
     "flowcontroller": ("Flow Controller", "meter"),
     "motorcontroller": ("Motor Controller", "gear"),

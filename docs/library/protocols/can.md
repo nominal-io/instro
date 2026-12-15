@@ -50,7 +50,8 @@ The full field reference is on the [CAN SDK page](/ref/protocols/can.md).
 By default every DBC signal is available under its DBC name, `"Message.signal"`. To use your own
 names, set `input_signals` and `output_signals` in the config, or call `define_input_signal()` and
 `define_output_signal()`. Once a direction has a defined signal, only the defined signals of that
-direction are read, written, and published.
+direction are read, written, and published. An input name cannot end in `.state`, which is kept
+for value-table labels (see [Polling](#polling)).
 
 #### Reading
 
@@ -62,6 +63,10 @@ for one, report a device counter instead.
 
 Frames that carry no signal data are skipped: remote requests, error frames, and frames that do not
 match the DBC. A skipped frame never replaces the last good value.
+
+A message that the DBC marks as J1939 is received at any priority. It is also received from any
+source address when no other received message has the same PGN; messages that share a PGN are told
+apart by their source address.
 
 #### Polling
 
@@ -82,6 +87,9 @@ signals at once, one frame per message. Each write publishes a Command on `<chan
 `start_periodic(name, period)` sends a message's frame every `period` seconds (the DBC cycle time
 when omitted) until `stop_periodic()` or `close()`; later writes change the payload in place.
 `send_frame(arbitration_id, data, is_extended_id=...)` sends a raw frame, bypassing the DBC.
+
+Set `j1939_source_address` in the config to send every J1939 message from your own source address
+instead of the one in the DBC.
 
 #### Sharing an Adapter
 

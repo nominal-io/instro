@@ -67,7 +67,7 @@ are covered in the [CAN guide](/library/protocols/can.md).
 
 ```{eval-rst}
 .. autosummary::
-   :toctree: generated
+   :toctree: .
    :nosignatures:
 
    ~instro.unstable.canbus.CanDevice
@@ -75,4 +75,6 @@ are covered in the [CAN guide](/library/protocols/can.md).
    ~instro.unstable.canbus.CanConnectionInfo
    ~instro.unstable.transports.can.CanTransport
    ~instro.unstable.transports.can.CanConfig
+   ~instro.unstable.transports.can.CanSubscription
+   ~instro.unstable.transports.can.CanPeriodicSend
 ```
