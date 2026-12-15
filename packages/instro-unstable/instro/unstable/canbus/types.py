@@ -80,7 +80,7 @@ class CanDeviceConfig(BaseModel):
         ...     dbc=Path("vehicle.dbc"),
         ...     rx_messages=["BMS_Status"],
         ...     tx_messages=["Motor_Command"],
-        ... )  # doctest: +SKIP
+        ... )
     """
 
     model_config = ConfigDict(extra="forbid")

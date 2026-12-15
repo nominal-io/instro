@@ -103,15 +103,15 @@ class CanDevice(Instrument):
             ...     dbc="vehicle.dbc",
             ...     connection={"interface": "vector", "serial": 12345, "channel": 0, "bitrate": 500_000},
             ...     autostart=True,
-            ... )  # doctest: +SKIP
-            >>> bus.define_input_signal("pack_voltage", "BMS_Status.pack_voltage")  # doctest: +SKIP
-            >>> bus.define_output_signal("torque", "Motor_Command.torque_request")  # doctest: +SKIP
-            >>> bus.define_output_signal("enable", "Motor_Command.enable")  # doctest: +SKIP
-            >>> bus.send({"torque": 5.0, "enable": 1})  # doctest: +SKIP
-            >>> bus.start_periodic("enable", period=0.02)  # doctest: +SKIP
-            >>> bus.read("pack_voltage").latest  # doctest: +SKIP
+            ... )
+            >>> bus.define_input_signal("pack_voltage", "BMS_Status.pack_voltage")
+            >>> bus.define_output_signal("torque", "Motor_Command.torque_request")
+            >>> bus.define_output_signal("enable", "Motor_Command.enable")
+            >>> bus.send({"torque": 5.0, "enable": 1})
+            >>> bus.start_periodic("enable", period=0.02)
+            >>> bus.read("pack_voltage").latest
             400.0
-            >>> bus.close()  # doctest: +SKIP
+            >>> bus.close()
         """
         if (config is None) == (dbc is None):
             raise ValueError("Give exactly one of 'config' or 'dbc'.")
