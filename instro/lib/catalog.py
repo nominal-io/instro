@@ -233,10 +233,11 @@ def _channel_names(instrument: Instrument) -> list[str]:
 
 
 def _declared(loaded: object) -> list[Driver]:
-    declared = [loaded] if isinstance(loaded, Driver) else list(cast(Iterable[object], loaded))
-    if not all(isinstance(driver, Driver) for driver in declared):
+    items: list[object] = [loaded] if isinstance(loaded, Driver) else list(cast(Iterable[object], loaded))
+    drivers = [item for item in items if isinstance(item, Driver)]
+    if len(drivers) != len(items):
         raise TypeError("Entry point must provide a Driver or a list of Driver values")
-    return cast(list[Driver], declared)
+    return drivers
 
 
 def _implementation(instrument: Instrument) -> str:
