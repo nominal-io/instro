@@ -118,7 +118,7 @@ Install the standalone [OPC UA client](https://instro.nominal.io/library/protoco
 | Electronic Load | `InstroELoad` | B&K Precision (85xxB-series), EA Elektro-Automatik (PSB 10000-series), Rigol (DL3000-series) |
 | Oscilloscope | `InstroScope` | Keysight (1200X-series, 3000T X-series (unstable)), Tektronix (2-series), Siglent (SDS1000X-E) |
 | Flow Controller | `InstroFlowController` | Alicat MC-series |
-| DAQ | `InstroDAQ` | Keysight 34980A, NI-DAQmx, LabJack T-series, MCC USB-series, DewesoftX (unstable) |
+| DAQ | `InstroDAQ` | Keysight 34980A, NI-DAQmx, LabJack T-series, MCC USB-series, DewesoftX (unstable), NI-DAQmx counters (unstable) |
 | I2C | `I2CInterface` | Total Phase Aardvark |
 | Modbus | `ModbusDevice` | Any Modbus TCP / RTU device |
 | Motor Controller | `InstroMotorController` | VESC 6 over CAN via python-can (unstable) |

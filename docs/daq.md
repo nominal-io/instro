@@ -543,6 +543,48 @@ print(f"Port value: {int(measurement.latest)}")
 Port-based I/O is implemented for **MCC**, **NI DAQmx**, and **Keysight** devices. On **LabJack**, `write_digital_port()` and `read_digital_port()` raise `NotImplementedError`; use `write_digital_line()` / `read_digital_line()` to address individual lines instead. Keysight groups a single port into one channel of at most 32 bits, so `DigitalPortWidth.WIDTH_64` is rejected — configure a 64-bit span as two channels. On **NI DAQmx**, `port_width` is checked against the port's physical line count and a mismatch raises `ValueError` — pass the `DigitalPortWidth` that matches the hardware port.
 :::
 
+## Counter Inputs (unstable)
+
+:::{warning}
+Counter inputs are currently available only in the Unstable package, whose API may change without notice.
+:::
+
+{py:class}`~instro.unstable.daq.CounterDAQ` is `InstroDAQ` with counter inputs: pulse counts (counts),
+frequency (Hz), period (seconds), and pulse width (seconds). Give it a driver that supports counters,
+such as {py:class}`~instro.unstable.daq.drivers.nidaq_counter.NIDAQCounterDriver`, which needs the
+`nidaq` extra (`pip install 'instro-unstable[nidaq]'`).
+
+```python
+from instro.unstable.daq import CounterDAQ
+from instro.unstable.daq.drivers import NIDAQCounterDriver
+
+daq = CounterDAQ(name="counter", driver=NIDAQCounterDriver(device_id="cDAQ1Mod3"))
+daq.open()
+daq.configure_frequency_counter_input(
+    physical_channel="/cDAQ1Mod3/PFI0",  # terminal the measured signal arrives on
+    counter_source="cDAQ1Mod3/ctr0",  # counter that takes the measurement
+    alias="speed",
+    threshold=2.5,  # V
+    hysteresis=0.5,  # V
+    range_min=2,
+    range_max=10_000,
+    measurement_method="DYNAMIC_AVERAGING",
+)
+daq.start(background=False)
+daq.read_counters()  # every counter once, one shared timestamp
+daq.read("speed")
+daq.stop()
+daq.close()
+```
+
+- `start()` starts the counter task. With `background=True` (the default) the daemon reads every
+  counter at the software-timed rate, 1 Hz unless `configure_ai_sw_sample_rate()` sets another.
+  With `background=False`, read with `read()`, `read_batch()`, or `read_counters()`.
+- Counter aliases work in `read()` and `read_batch()` alongside analog and digital ones.
+- `NIDAQCounterDriver` holds every counter channel of one driver in one DAQmx task, because some
+  modules (the NI 9326, for one) allow one task per module. That task reads one measurement type,
+  so configure pulse counts and frequencies on separate drivers.
+
 ## Unified Read and Write
 
 ### Reading by Alias

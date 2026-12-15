@@ -27,7 +27,7 @@ classifiers = [
 ]
 requires-python = ">=3.11,<4"
 dependencies = [
-    "instro>=1.10.0",
+    "instro>=1.26.0",
     "scikit-rf>=2.1.0",
     "python-can>=4.3",
     "gs-usb>=0.3",
@@ -35,6 +35,10 @@ dependencies = [
     "pyserial>=3.5",
     "pywin32>=306; sys_platform == 'win32'",
 ]
+
+[project.optional-dependencies]
+# NI-DAQmx counter driver (NIDAQCounterDriver)
+nidaq = ["nidaqmx>=1.2.0"]
 
 [project.urls]
 Homepage = "https://github.com/nominal-io/instro"

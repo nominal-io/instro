@@ -1737,16 +1737,23 @@ dependencies = [
     { name = "scikit-rf" },
 ]
 
+[package.optional-dependencies]
+nidaq = [
+    { name = "nidaqmx" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "gs-usb", specifier = ">=0.3" },
     { name = "instro", editable = "." },
     { name = "libusb-package", specifier = ">=1.0.26" },
+    { name = "nidaqmx", marker = "extra == 'nidaq'", specifier = ">=1.2.0" },
     { name = "pyserial", specifier = ">=3.5" },
     { name = "python-can", specifier = ">=4.3" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=306" },
     { name = "scikit-rf", specifier = ">=2.1.0" },
 ]
+provides-extras = ["nidaq"]
 
 [[package]]
 name = "ipykernel"
