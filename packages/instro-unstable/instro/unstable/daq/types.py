@@ -41,6 +41,8 @@ class CounterInputChannel(DAQChannel):
     counter_source: str | None = None
     # PULSE_COUNT only.
     count_up: bool = True
+    # PULSE_COUNT only. Count at the start of the acquisition.
+    initial_count: int = 0
     # Expected range of the measured value, in the measurement's own unit. PULSE_COUNT has no range.
     range_min: float | None = None
     range_max: float | None = None

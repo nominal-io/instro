@@ -64,7 +64,7 @@ class DAQmxCounterInputModule(Instrument):
         self._ci_channels: dict[str, CounterInputChannel] = {}
         self._task: nidaqmx.Task | None = None
         self._sample_period_ns = 0
-        self._next_timestamp: int | None = None
+        self._next_timestamp = 0
 
     def open(self) -> None:
         """Verify that the module is connected. NI-DAQmx has no explicit connect.
@@ -87,6 +87,7 @@ class DAQmxCounterInputModule(Instrument):
         alias: str | None = None,
         edge_type: str | Edge = Edge.RISING,
         count_up: bool = True,
+        initial_count: int = 0,
         range_min: float | None = None,
         range_max: float | None = None,
         measurement_method: str | CounterMeasurementMethod | None = None,
@@ -103,7 +104,9 @@ class DAQmxCounterInputModule(Instrument):
                 (e.g. ``"/cDAQ1Mod3/PFI0"``). ``None`` uses the DAQmx default terminal of the counter.
             alias (str | None): Friendly name; defaults to ``physical_channel``, then to ``counter_source``.
             edge_type (str | Edge): Edge the counter responds to. For ``PULSE_WIDTH``, the edge the pulse starts on.
-            count_up (bool): ``PULSE_COUNT`` only. Count up from zero; count down when ``False``.
+            count_up (bool): ``PULSE_COUNT`` only. Count up from ``initial_count``. When ``False``, count down
+                from it and continue below zero: 1, 0, -1.
+            initial_count (int): ``PULSE_COUNT`` only. Count at the start of the acquisition (counts).
             range_min (float | None): Smallest value to expect (Hz or seconds). ``PULSE_COUNT`` has no range.
             range_max (float | None): Largest value to expect (Hz or seconds). ``PULSE_COUNT`` has no range.
             measurement_method (str | CounterMeasurementMethod | None): ``FREQUENCY`` and ``PERIOD`` only.
@@ -115,8 +118,10 @@ class DAQmxCounterInputModule(Instrument):
 
         Raises:
             RuntimeError: The acquisition is running.
-            ValueError: The alias is in use, a range is missing, the measurement differs from the
-                other channels, or ``physical_channel`` is not a PFI terminal on the device.
+            ValueError: The alias, the counter, or the terminal is in use, a name is a DAQmx range or list,
+                ``initial_count`` does not fit the 32-bit counter (31 bits for a down-count), a range is
+                missing, the measurement differs from the other channels, or ``physical_channel`` is not a
+                PFI terminal on the device.
         """
         from nidaqmx.system import Device  # type: ignore[import-not-found]
 
@@ -129,6 +134,7 @@ class DAQmxCounterInputModule(Instrument):
             measurement=CounterMeasurement(measurement),
             counter_source=counter_source,
             count_up=count_up,
+            initial_count=initial_count,
             range_min=range_min,
             range_max=range_max,
             measurement_method=CounterMeasurementMethod(measurement_method) if measurement_method else None,
@@ -141,6 +147,21 @@ class DAQmxCounterInputModule(Instrument):
             raise RuntimeError("The acquisition is running. Call stop() before you configure a channel.")
         if channel.alias in self._ci_channels:
             raise ValueError(f"Channel '{channel.alias}' is already configured.")
+        for field, value in (("counter_source", counter_source), ("physical_channel", channel.physical_channel)):
+            if ":" in value or "," in value:
+                raise ValueError(
+                    f"{field} must name a single channel. NI-DAQmx range and list syntax is not supported; "
+                    f"configure each channel with its own call. Received {value}."
+                )
+        for existing in self._ci_channels.values():
+            if existing.counter_source == counter_source:
+                raise ValueError(f"Counter {counter_source} is already in use by channel '{existing.alias}'.")
+            if channel.physical_channel and existing.physical_channel == channel.physical_channel:
+                raise ValueError(
+                    f"Terminal {channel.physical_channel} is already in use by channel '{existing.alias}'."
+                )
+        if not 0 <= initial_count < (2**32 if count_up else 2**31):
+            raise ValueError(f"initial_count must be from 0 to {2**32 - 1}, or to {2**31 - 1} for a down-count.")
         if channel.measurement is not CounterMeasurement.PULSE_COUNT and (range_min is None or range_max is None):
             raise ValueError(f"range_min and range_max are required for a {channel.measurement.value} channel.")
         if any(existing.measurement is not channel.measurement for existing in self._ci_channels.values()):
@@ -190,6 +211,7 @@ class DAQmxCounterInputModule(Instrument):
                         ci_channel = task.ci_channels.add_ci_count_edges_chan(
                             counter=channel.counter_source,
                             edge=edge,
+                            initial_count=channel.initial_count,
                             count_direction=CountDirection.COUNT_UP if channel.count_up else CountDirection.COUNT_DOWN,
                         )
                         if channel.physical_channel:
@@ -239,15 +261,16 @@ class DAQmxCounterInputModule(Instrument):
             # Sample every channel into the hardware buffer at the sample rate until stop().
             task.timing.cfg_samp_clk_timing(rate=self._sample_rate, sample_mode=AcquisitionType.CONTINUOUS)
             task.start()
+            started_at = time.time_ns()
         except Exception:
             # A task that stays open would hold the module's counters.
             task.close()
             raise
 
-        # Keep the task and the rate the hardware gave, which sets the spacing of the timestamps.
+        # Keep the task, the start time, and the rate the hardware gave. They set every timestamp.
         self._task = task
         self._sample_period_ns = round(1e9 / task.timing.samp_clk_rate)
-        self._next_timestamp = None
+        self._next_timestamp = started_at
         logger.info("Started counter module '%s' at %s Hz", self.name, task.timing.samp_clk_rate)
 
     def stop(self) -> None:
@@ -265,8 +288,8 @@ class DAQmxCounterInputModule(Instrument):
 
         Returns:
             Measurement: ``channel_data`` maps ``"<name>.<alias>"`` to that channel's samples (counts, Hz,
-            or seconds), and ``timestamps`` has one entry per sample, spaced by the sample period (ns since
-            the Unix epoch). Both are empty when the buffer holds no new samples.
+            or seconds), and ``timestamps`` has one entry per sample, spaced by the sample period from the time
+            of ``start()`` (ns since the Unix epoch). Both are empty when the buffer holds no new samples.
 
         Raises:
             RuntimeError: The acquisition is not running.
@@ -282,11 +305,14 @@ class DAQmxCounterInputModule(Instrument):
         samples = [data] if len(self._ci_channels) == 1 else data
         length = len(samples[0])
 
-        # Stamp the samples. The first read sets the last sample to now; later reads continue from there.
-        if self._next_timestamp is None:
-            self._next_timestamp = time.time_ns() - self._sample_period_ns * (length - 1)
+        # Stamp the samples. The first sample is at the time of start(); each later sample is one period on.
         timestamps = [self._next_timestamp + i * self._sample_period_ns for i in range(length)]
         self._next_timestamp += self._sample_period_ns * length
+
+        # Make a down-count signed. The 32-bit counter wraps from 0 to 4294967295.
+        for channel, values in zip(self._ci_channels.values(), samples):
+            if channel.measurement is CounterMeasurement.PULSE_COUNT and not channel.count_up:
+                values[:] = [value - 2**32 if value > 2**31 else value for value in values]
 
         return Measurement(
             channel_data={
