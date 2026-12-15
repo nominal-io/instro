@@ -229,8 +229,12 @@ class CanDevice(Instrument):
 
         Raises:
             KeyError: ``signal`` is not a signal of a message this device receives.
-            ValueError: ``name`` or ``signal`` is already an input.
+            ValueError: ``name`` or ``signal`` is already an input, or ``name`` ends in ``.state``.
         """
+        # poll() publishes a value-table label on "<input>.state", so such a name could collide with one
+        if name.endswith(".state"):
+            raise ValueError(f"'{name}' ends in '.state', which is kept for value-table labels.")
+
         # Find the DBC signal among the ones this device receives
         target = _find_signal(signal, self._raw_inputs, "a DBC signal this device receives")
 

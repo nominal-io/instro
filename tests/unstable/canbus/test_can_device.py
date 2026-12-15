@@ -183,3 +183,10 @@ def test_periodic_send_repeats_the_frame_and_takes_later_writes(tx_interface: Ca
 
     assert first is not None and first.data[0] == 10  # 1.0 Nm / 0.1
     assert any(frame is not None and frame.data[0] == 20 for frame in later)
+
+
+def test_input_names_ending_in_state_are_rejected(channel: str) -> None:
+    bus = _interface(channel)
+
+    with pytest.raises(ValueError, match=r"\.state"):
+        bus.define_input_signal("pack_voltage.state", "BMS_Status.pack_voltage")
