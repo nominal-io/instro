@@ -23,7 +23,6 @@ Data acquisition systems.
 | LabJack | {py:class}`T-series <instro.daq.drivers.labjack.t_series.LabJackTSeriesDriver>` | {pysummary}`instro.daq.drivers.labjack.t_series.LabJackTSeriesDriver` |
 | Measurement Computing | {py:class}`USB-series <instro.daq.drivers.mcc.mccdaq.MCCDriver>` | {pysummary}`instro.daq.drivers.mcc.mccdaq.MCCDriver` |
 | Dewesoft | {py:class}`DewesoftX (unstable) <instro.unstable.daq.drivers.dewesoftx.DewesoftX>` | {pysummary}`instro.unstable.daq.drivers.dewesoftx.DewesoftX` |
-| National Instruments | {py:class}`NI-DAQmx counters (unstable) <instro.unstable.daq.drivers.nidaq_counter.NIDAQCounterDriver>` | {pysummary}`instro.unstable.daq.drivers.nidaq_counter.NIDAQCounterDriver` |
 
 <!-- The vendor table is laid out by hand for its Vendor/Model columns; its
 descriptions still come from the docstrings via {pysummary}. autosummary needs to
@@ -42,7 +41,6 @@ regardless, so the pages still appear in the sidebar. -->
       instro.daq.drivers.labjack.t_series.LabJackTSeriesDriver
       instro.daq.drivers.mcc.mccdaq.MCCDriver
       instro.unstable.daq.drivers.dewesoftx.DewesoftX
-      instro.unstable.daq.drivers.nidaq_counter.NIDAQCounterDriver
 ```
 
 ## Types & Configuration

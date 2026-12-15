@@ -37,7 +37,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# NI-DAQmx counter driver (NIDAQCounterDriver)
+# NI-DAQmx counter input module (DAQmxCounterInputModule)
 nidaq = ["nidaqmx>=1.2.0"]
 
 [project.urls]
