@@ -32,7 +32,7 @@ class CounterMeasurementMethod(Enum):
 
 @dataclass(frozen=True)
 class CounterInputChannel(DAQChannel):
-    """A counter input. ``physical_channel`` is the terminal the measured signal arrives on."""
+    """A counter input. ``physical_channel`` is the terminal the measured signal arrives on; ``""`` is the driver default."""
 
     edge_type: Edge
     # Sets the unit of the value read back: counts, Hz, or seconds.

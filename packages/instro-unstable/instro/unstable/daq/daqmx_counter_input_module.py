@@ -48,7 +48,6 @@ class DAQmxCounterInputModule(Instrument):
             with module:
                 module.configure_counter_input(
                     "FREQUENCY",
-                    physical_channel="/cDAQ1Mod3/PFI0",
                     counter_source="cDAQ1Mod3/ctr0",
                     alias="speed",
                     range_min=2.0,
@@ -82,8 +81,8 @@ class DAQmxCounterInputModule(Instrument):
     def configure_counter_input(
         self,
         measurement: str | CounterMeasurement,
-        physical_channel: str,
         counter_source: str,
+        physical_channel: str | None = None,
         *,
         alias: str | None = None,
         edge_type: str | Edge = Edge.RISING,
@@ -99,9 +98,10 @@ class DAQmxCounterInputModule(Instrument):
         Args:
             measurement (str | CounterMeasurement): ``PULSE_COUNT`` (counts), ``FREQUENCY`` (Hz),
                 ``PERIOD`` (seconds), or ``PULSE_WIDTH`` (seconds).
-            physical_channel (str): PFI terminal the measured signal arrives on (e.g. ``"/cDAQ1Mod3/PFI0"``).
             counter_source (str): Counter that takes the measurement (e.g. ``"cDAQ1Mod3/ctr0"``).
-            alias (str | None): Friendly name; defaults to ``physical_channel``.
+            physical_channel (str | None): PFI terminal the measured signal arrives on
+                (e.g. ``"/cDAQ1Mod3/PFI0"``). ``None`` uses the DAQmx default terminal of the counter.
+            alias (str | None): Friendly name; defaults to ``physical_channel``, then to ``counter_source``.
             edge_type (str | Edge): Edge the counter responds to. For ``PULSE_WIDTH``, the edge the pulse starts on.
             count_up (bool): ``PULSE_COUNT`` only. Count up from zero; count down when ``False``.
             range_min (float | None): Smallest value to expect (Hz or seconds). ``PULSE_COUNT`` has no range.
@@ -122,8 +122,8 @@ class DAQmxCounterInputModule(Instrument):
 
         # Build the channel record.
         channel = CounterInputChannel(
-            physical_channel=f"/{physical_channel.lstrip('/')}",
-            alias=alias or physical_channel,
+            physical_channel=f"/{physical_channel.lstrip('/')}" if physical_channel else "",
+            alias=alias or physical_channel or counter_source,
             direction=Direction.INPUT,
             edge_type=Edge(edge_type),
             measurement=CounterMeasurement(measurement),
@@ -151,7 +151,7 @@ class DAQmxCounterInputModule(Instrument):
 
         # Reject a terminal that the device does not have. DAQmx does not relate a port/line to its PFI.
         pfi_terminals = [terminal for terminal in Device(self._device_id).terminals if "/PFI" in terminal]
-        if channel.physical_channel not in pfi_terminals:
+        if channel.physical_channel and channel.physical_channel not in pfi_terminals:
             raise ValueError(f"{channel.physical_channel} is not a PFI terminal. Available: {pfi_terminals}.")
 
         # Record the channel. start() adds it to the task.
@@ -192,7 +192,8 @@ class DAQmxCounterInputModule(Instrument):
                             edge=edge,
                             count_direction=CountDirection.COUNT_UP if channel.count_up else CountDirection.COUNT_DOWN,
                         )
-                        ci_channel.ci_count_edges_term = channel.physical_channel
+                        if channel.physical_channel:
+                            ci_channel.ci_count_edges_term = channel.physical_channel
                         if channel.threshold is not None:
                             ci_channel.ci_count_edges_thresh_voltage = channel.threshold
                         if channel.hysteresis is not None:
@@ -205,7 +206,8 @@ class DAQmxCounterInputModule(Instrument):
                             edge=edge,
                             meas_method=method,
                         )
-                        ci_channel.ci_freq_term = channel.physical_channel
+                        if channel.physical_channel:
+                            ci_channel.ci_freq_term = channel.physical_channel
                         if channel.threshold is not None:
                             ci_channel.ci_freq_thresh_voltage = channel.threshold
                         if channel.hysteresis is not None:
@@ -218,7 +220,8 @@ class DAQmxCounterInputModule(Instrument):
                             edge=edge,
                             meas_method=method,
                         )
-                        ci_channel.ci_period_term = channel.physical_channel
+                        if channel.physical_channel:
+                            ci_channel.ci_period_term = channel.physical_channel
                         if channel.threshold is not None:
                             ci_channel.ci_period_thresh_voltage = channel.threshold
                         if channel.hysteresis is not None:
@@ -230,7 +233,8 @@ class DAQmxCounterInputModule(Instrument):
                             max_val=channel.range_max,
                             starting_edge=edge,
                         )
-                        ci_channel.ci_pulse_width_term = channel.physical_channel
+                        if channel.physical_channel:
+                            ci_channel.ci_pulse_width_term = channel.physical_channel
 
             # Sample every channel into the hardware buffer at the sample rate until stop().
             task.timing.cfg_samp_clk_timing(rate=self._sample_rate, sample_mode=AcquisitionType.CONTINUOUS)
