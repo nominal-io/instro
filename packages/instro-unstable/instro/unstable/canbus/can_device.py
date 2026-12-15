@@ -32,8 +32,8 @@ UNIX_TIME_MIN_S = 1e9
 # A J1939 frame ID without its 3 priority bits: the PGN, destination, and source address.
 J1939_ID_MASK = 0x03FFFFFF
 
-# Decoded frames kept for the next poll(); past this the oldest are dropped.
-UNPUBLISHED_FRAME_LIMIT = 10_000
+# Default number of frames kept for the next poll(); past the limit the oldest are dropped.
+DEFAULT_UNPUBLISHED_FRAME_LIMIT = 10_000
 
 
 @dataclasses.dataclass(frozen=True)
@@ -71,6 +71,7 @@ class CanDevice(Instrument):
         *,
         dbc: Path | str | None = None,
         node: str | None = None,
+        unpublished_frame_limit: int = DEFAULT_UNPUBLISHED_FRAME_LIMIT,
         **kwargs,
     ) -> None:
         """Initialize a CanDevice.
@@ -92,11 +93,14 @@ class CanDevice(Instrument):
             node (str | None): With ``dbc``, the DBC node this device acts as. It can send only the
                 messages that node transmits, and it receives the others. With ``config``, set
                 ``node`` in the config.
+            unpublished_frame_limit (int): Most frames kept between two ``poll()`` calls. Past it,
+                the oldest frames are dropped and never published.
             **kwargs (str): Default tags applied to every emitted Measurement/Command.
 
         Raises:
             ValueError: Both or neither of ``config`` and ``dbc`` given, ``node`` given with
-                ``config`` or not in the DBC, or no connection in the arguments or the config.
+                ``config`` or not in the DBC, ``unpublished_frame_limit`` less than 1, or no
+                connection in the arguments or the config.
 
         Example:
             >>> bus = CanDevice(
@@ -117,6 +121,8 @@ class CanDevice(Instrument):
             raise ValueError("Give exactly one of 'config' or 'dbc'.")
         if config is not None and node is not None:
             raise ValueError("Give 'node' with 'dbc', or set 'node' in the config.")
+        if unpublished_frame_limit < 1:
+            raise ValueError(f"'unpublished_frame_limit' must be at least 1, got {unpublished_frame_limit}.")
         if isinstance(config, CanDeviceConfig):
             self._config = config
         elif isinstance(config, dict):
@@ -154,7 +160,8 @@ class CanDevice(Instrument):
         # The background daemon and the caller both drain and send, so this state is locked.
         self._lock = threading.Lock()
         self._latest: dict[str, tuple[float, int]] = {}  # newest (value, timestamp) by "Message.signal"
-        self._unpublished: collections.deque[_ReceivedFrame] = collections.deque(maxlen=UNPUBLISHED_FRAME_LIMIT)
+        self._unpublished_frame_limit = unpublished_frame_limit
+        self._unpublished: collections.deque[_ReceivedFrame] = collections.deque(maxlen=unpublished_frame_limit)
         self._periodic: dict[str, CanPeriodicSend] = {}  # running periodic sends, by message name
 
         # Every DBC signal under its DBC name: the default, until the first signal of that direction is defined
@@ -201,7 +208,7 @@ class CanDevice(Instrument):
                     m.name: {s.name: _initial_value(s) for s in m.signals} for m in self._tx_messages_by_name.values()
                 }
                 self._subscription = self._transport.subscribe(
-                    lambda frame: self._rx_message(frame) is not None, depth=UNPUBLISHED_FRAME_LIMIT
+                    lambda frame: self._rx_message(frame) is not None, depth=self._unpublished_frame_limit
                 )
             except BaseException:
                 # A failed open must not keep its hold on the transport
@@ -347,8 +354,8 @@ class CanDevice(Instrument):
 
         Each frame is one sample with its own timestamp (see ``read()`` for the timestamp
         rule). A message that has gone quiet publishes nothing rather than repeating its
-        last value. At most ``UNPUBLISHED_FRAME_LIMIT`` frames are kept between polls; past
-        that the oldest are dropped.
+        last value. At most ``unpublished_frame_limit`` frames (an init argument) are kept
+        between polls; past that the oldest are dropped.
 
         Args:
             **kwargs (str): Extra tags for these Measurements.

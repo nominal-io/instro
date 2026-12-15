@@ -106,6 +106,24 @@ def test_poll_publishes_each_message_with_a_new_frame_once(device: CanDevice, pe
     assert device.poll() == []  # nothing new on the bus
 
 
+def test_poll_keeps_only_the_newest_frames_past_the_unpublished_frame_limit(channel: str, peer: can.BusABC) -> None:
+    bus = CanDevice(
+        {"device": {"name": "vehicle_bus"}, "dbc": DBC},
+        connection={"interface": "virtual", "channel": channel},
+        unpublished_frame_limit=2,
+    )
+    bus.open()
+    try:
+        for volts_raw in (10_000, 20_000, 30_000):
+            peer.send(_bms_status(volts_raw=volts_raw.to_bytes(2, "little"), amps_raw=bytes(2)))
+
+        [measurement] = bus.poll()
+
+        assert measurement.channel_data["vehicle_bus.BMS_Status.pack_voltage"] == [200.0, 300.0]
+    finally:
+        bus.close()
+
+
 @pytest.fixture
 def tx_device(channel: str) -> Iterator[CanDevice]:
     """An open device allowed to send Motor_Command."""

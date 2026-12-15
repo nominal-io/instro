@@ -74,6 +74,7 @@ The background daemon runs `poll()`, which publishes every frame received since 
 one sample per frame with its own timestamp, on a channel per input: `vehicle_bus.BMS_Status.pack_voltage`.
 A signal with a DBC value table also publishes its label on `<channel>.state`. A message that goes
 quiet stops publishing. Up to 10,000 frames are kept between polls; past that the oldest are dropped.
+Pass `unpublished_frame_limit` to `CanDevice()` to change that limit.
 
 #### Writing
 
