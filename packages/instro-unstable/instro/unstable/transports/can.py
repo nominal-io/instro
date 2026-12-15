@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import copy
 import dataclasses
 import logging
 from typing import Any, Callable
@@ -96,6 +97,31 @@ class CanSubscription:
         return self._transport._drain_for(self)
 
 
+class CanPeriodicSend:
+    """A running periodic send, made by `CanTransport.send_periodic`."""
+
+    def __init__(self, task: can.broadcastmanager.ThreadBasedCyclicSendTask) -> None:
+        self._task = task
+
+    @property
+    def stopped(self) -> bool:
+        """Whether the send has ended: after ``stop()``, a bus close, or a failed send, which python-can never retries."""
+        return self._task.stopped
+
+    def update(self, data: bytes) -> None:
+        """Change the payload of the frames that follow; the caller owns payload encoding."""
+        frame = copy.copy(self._task.messages[0])
+        frame.data = bytearray(data)
+        self._task.modify_data(frame)
+
+    def stop(self) -> None:
+        """End the send and wait for its last frame, so a frame sent next is the last one on the bus."""
+        self._task.stop()
+        # The task's stop() only sets a flag. Without this wait, a frame with the old payload can follow the caller's next frame.
+        if self._task.thread is not None:
+            self._task.thread.join(timeout=self._task.period + 1.0)
+
+
 class CanTransport(TransportBase):
     """Transport for CAN-bus instruments. Composed by concrete drivers, not extended.
 
@@ -114,7 +140,7 @@ class CanTransport(TransportBase):
         self._config = config
         self._bus: can.BusABC | None = None
         self._subscriptions: list[CanSubscription] = []
-        self._periodic_tasks: list[can.broadcastmanager.ThreadBasedCyclicSendTask] = []
+        self._periodic_sends: list[CanPeriodicSend] = []
 
     @property
     def is_open(self) -> bool:
@@ -164,15 +190,15 @@ class CanTransport(TransportBase):
     def _teardown_session(self) -> None:
         """Shut down the python-can bus and drop buffered frames, so a reopen never replays the previous session.
 
-        Stops every periodic send first. A caller that needs a quiet bus before the close stops
-        and joins its own tasks; this runs under the transport lock and cannot wait for them.
+        Stops every periodic send first. A caller that needs a quiet bus before the close calls
+        ``stop()`` on its own sends; this runs under the transport lock and cannot wait for them.
         """
         if self._bus is None:
             return
         try:
-            for task in self._periodic_tasks:
-                task.stop()
-            self._periodic_tasks.clear()
+            for periodic in self._periodic_sends:
+                periodic._task.stop()
+            self._periodic_sends.clear()
             self._bus.shutdown()
             if self._config.interface == "gs_usb":
                 _release_gs_usb_device(self._bus)
@@ -187,23 +213,13 @@ class CanTransport(TransportBase):
         Raises:
             RuntimeError: Not open, or the bus is listen-only.
         """
-        if self._config.listen_only:
-            raise RuntimeError(f"CAN bus {self._config.channel} is listen-only; it cannot send.")
+        frame = self._tx_frame(arbitration_id, data, is_extended_id, is_fd)
         with self._lock:
-            bus = self._require_open_locked()
-            bus.send(
-                can.Message(
-                    arbitration_id=arbitration_id,
-                    data=data,
-                    is_extended_id=is_extended_id,
-                    is_fd=is_fd,
-                    bitrate_switch=is_fd,
-                )
-            )
+            self._require_open_locked().send(frame)
 
     def send_periodic(
         self, arbitration_id: int, data: bytes, period: float, is_extended_id: bool = True, is_fd: bool = False
-    ) -> can.broadcastmanager.ThreadBasedCyclicSendTask:
+    ) -> CanPeriodicSend:
         """Send one frame every ``period`` seconds until the task stops or the bus closes.
 
         The task's thread sends under this transport's lock. python-can's ``bus.send_periodic``
@@ -218,27 +234,19 @@ class CanTransport(TransportBase):
             is_fd (bool): Send a CAN FD frame with bit rate switching.
 
         Returns:
-            can.broadcastmanager.ThreadBasedCyclicSendTask: The running task. Call ``stop()`` to end it
-            and ``modify_data()`` to change its payload.
+            CanPeriodicSend: The running send. Call ``stop()`` to end it and ``update()`` to change its payload.
 
         Raises:
             RuntimeError: Not open, or the bus is listen-only.
         """
-        if self._config.listen_only:
-            raise RuntimeError(f"CAN bus {self._config.channel} is listen-only; it cannot send.")
+        frame = self._tx_frame(arbitration_id, data, is_extended_id, is_fd)
         with self._lock:
             bus = self._require_open_locked()
-            message = can.Message(
-                arbitration_id=arbitration_id,
-                data=data,
-                is_extended_id=is_extended_id,
-                is_fd=is_fd,
-                bitrate_switch=is_fd,
-            )
             # python-can types the lock as threading.Lock but only enters and exits it, which an RLock supports
-            task = can.broadcastmanager.ThreadBasedCyclicSendTask(bus, self._lock, message, period)  # type: ignore[arg-type]
-            self._periodic_tasks = [*(t for t in self._periodic_tasks if not t.stopped), task]
-            return task
+            task = can.broadcastmanager.ThreadBasedCyclicSendTask(bus, self._lock, frame, period)  # type: ignore[arg-type]
+            periodic = CanPeriodicSend(task)
+            self._periodic_sends = [*(p for p in self._periodic_sends if not p.stopped), periodic]
+            return periodic
 
     def subscribe(
         self,
@@ -268,6 +276,18 @@ class CanTransport(TransportBase):
             frames = list(subscription._frames)
             subscription._frames.clear()
             return frames
+
+    def _tx_frame(self, arbitration_id: int, data: bytes, is_extended_id: bool, is_fd: bool) -> can.Message:
+        """Build a frame to send. Raises ``RuntimeError`` if the bus is listen-only."""
+        if self._config.listen_only:
+            raise RuntimeError(f"CAN bus {self._config.channel} is listen-only; it cannot send.")
+        return can.Message(
+            arbitration_id=arbitration_id,
+            data=data,
+            is_extended_id=is_extended_id,
+            is_fd=is_fd,
+            bitrate_switch=is_fd,
+        )
 
     def _require_open_locked(self) -> can.BusABC:
         if self._bus is None:

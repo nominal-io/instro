@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import collections
-import copy
 import dataclasses
 import difflib
 import logging
@@ -21,7 +20,7 @@ from instro.lib import Command, Instrument, Measurement
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 from instro.lib.types import DeviceInfo
-from instro.unstable.transports.can import CanSubscription, CanTransport
+from instro.unstable.transports.can import CanPeriodicSend, CanSubscription, CanTransport
 
 from .types import CanConnectionInfo, CanDeviceConfig
 
@@ -29,6 +28,9 @@ logger = logging.getLogger(__name__)
 
 # An adapter timestamp past this (the year 2001) is Unix time. A device counter starts at power-up and cannot reach it.
 UNIX_TIME_MIN_S = 1e9
+
+# A J1939 frame ID without its 3 priority bits: the PGN, destination, and source address.
+J1939_ID_MASK = 0x03FFFFFF
 
 # Decoded frames kept for the next poll(); past this the oldest are dropped.
 UNPUBLISHED_FRAME_LIMIT = 10_000
@@ -45,7 +47,8 @@ class _ReceivedFrame:
     """
 
     message: str  # DBC message name
-    values: dict[str, float | str]  # physical values by signal name, plus "<signal>.state" value-table labels
+    values: dict[str, float]  # physical values by signal name
+    labels: dict[str, str]  # value-table labels by signal name, for the values the DBC names
     timestamp: int  # ns since the Unix epoch
 
 
@@ -129,10 +132,12 @@ class CanDevice(Instrument):
         self._subscription: CanSubscription | None = None
 
         self._rx_messages_by_frame_id = {(m.frame_id, m.is_extended_frame): m for m in self._config.rx_dbc_messages}
-        # A J1939 message also matches on its PGN alone, so any priority, source address, and destination matches.
-        self._rx_j1939_by_pgn = {
-            j1939.pgn_from_frame_id(m.frame_id): m for m in self._config.rx_dbc_messages if m.protocol == "j1939"
-        }
+        # A J1939 message also matches at any priority, and on its PGN alone (any source address and destination)
+        # when no other rx message has that PGN.
+        j1939_messages = [m for m in self._config.rx_dbc_messages if m.protocol == "j1939"]
+        pgns = [j1939.pgn_from_frame_id(m.frame_id) for m in j1939_messages]
+        self._rx_j1939_by_id = {m.frame_id & J1939_ID_MASK: m for m in j1939_messages}
+        self._rx_j1939_by_pgn = {pgn: m for pgn, m in zip(pgns, j1939_messages) if pgns.count(pgn) == 1}
         # The frame ID each tx message is sent with; a J1939 message carries the configured source address.
         source_address = self._config.j1939_source_address
         self._tx_frame_ids = {
@@ -148,13 +153,11 @@ class CanDevice(Instrument):
 
         # The background daemon and the caller both drain and send, so this state is locked.
         self._lock = threading.Lock()
-        self._latest: dict[str, tuple[float | str, int]] = {}  # newest (value, timestamp) by "Message.signal"
+        self._latest: dict[str, tuple[float, int]] = {}  # newest (value, timestamp) by "Message.signal"
         self._unpublished: collections.deque[_ReceivedFrame] = collections.deque(maxlen=UNPUBLISHED_FRAME_LIMIT)
-        self._periodic: dict[
-            str, can.broadcastmanager.ThreadBasedCyclicSendTask
-        ] = {}  # running periodic sends, by message name
+        self._periodic: dict[str, CanPeriodicSend] = {}  # running periodic sends, by message name
 
-        # Every DBC signal under its DBC name, used while no signal of that direction is defined
+        # Every DBC signal under its DBC name: the default, until the first signal of that direction is defined
         self._raw_inputs = {f"{m.name}.{s.name}": (m, s.name) for m in self._config.rx_dbc_messages for s in m.signals}
         self._raw_outputs = {
             f"{m.name}.{s.name}": (m, s.name)
@@ -163,9 +166,9 @@ class CanDevice(Instrument):
             for s in m.signals
         }
 
-        # The defined signals: name to (DBC message, signal name). Replaced, never changed in place, so readers need no lock.
-        self._inputs: dict[str, tuple[Message, str]] = {}
-        self._outputs: dict[str, tuple[Message, str]] = {}
+        # The signals in use: name to (DBC message, signal name). Replaced, never changed in place, so readers need no lock.
+        self._inputs: dict[str, tuple[Message, str]] = self._raw_inputs
+        self._outputs: dict[str, tuple[Message, str]] = self._raw_outputs
         for input_name, signal in self._config.input_signals.items():
             self.define_input_signal(input_name, signal)
         for output_name, signal in self._config.output_signals.items():
@@ -176,7 +179,11 @@ class CanDevice(Instrument):
 
         if autostart:
             self.open()
-            self.start()
+            try:
+                self.start()
+            except BaseException:
+                self.close()
+                raise
 
     # ============ Connection Management ============
 
@@ -186,13 +193,20 @@ class CanDevice(Instrument):
             if self._subscription is not None:
                 return
             self._transport.open(self)
-            self._latest.clear()
-            self._unpublished.clear()
-            # A new session starts from the DBC's initial values, not from the last session's commands.
-            self._tx_values = {
-                m.name: {s.name: _initial_value(s) for s in m.signals} for m in self._tx_messages_by_name.values()
-            }
-            self._subscription = self._transport.subscribe(self._is_rx_frame, depth=UNPUBLISHED_FRAME_LIMIT)
+            try:
+                self._latest.clear()
+                self._unpublished.clear()
+                # A new session starts from the DBC's initial values, not from the last session's commands.
+                self._tx_values = {
+                    m.name: {s.name: _initial_value(s) for s in m.signals} for m in self._tx_messages_by_name.values()
+                }
+                self._subscription = self._transport.subscribe(
+                    lambda frame: self._rx_message(frame) is not None, depth=UNPUBLISHED_FRAME_LIMIT
+                )
+            except BaseException:
+                # A failed open must not keep its hold on the transport
+                self._transport.close(self)
+                raise
 
     def close(self) -> None:
         """Stop the daemon and the periodic sends, then release this device's hold on the transport.
@@ -240,11 +254,12 @@ class CanDevice(Instrument):
 
         # Add the name; one name per DBC signal, so each sample publishes once
         with self._lock:
-            if name in self._inputs:
+            defined = {} if self._inputs is self._raw_inputs else self._inputs
+            if name in defined:
                 raise ValueError(f"'{name}' is already an input.")
-            if target in self._inputs.values():
+            if target in defined.values():
                 raise ValueError(f"'{signal}' is already an input.")
-            self._inputs = {**self._inputs, name: target}
+            self._inputs = {**defined, name: target}
 
     def define_output_signal(self, name: str, signal: str) -> None:
         """Write the DBC signal ``signal`` under ``name``.
@@ -267,11 +282,12 @@ class CanDevice(Instrument):
 
         # Add the name; one name per DBC signal
         with self._lock:
-            if name in self._outputs:
+            defined = {} if self._outputs is self._raw_outputs else self._outputs
+            if name in defined:
                 raise ValueError(f"'{name}' is already an output.")
-            if target in self._outputs.values():
+            if target in defined.values():
                 raise ValueError(f"'{signal}' is already an output.")
-            self._outputs = {**self._outputs, name: target}
+            self._outputs = {**defined, name: target}
 
     def get_input_signals(self) -> list[str]:
         """Return the names of the signals this device can read.
@@ -280,7 +296,7 @@ class CanDevice(Instrument):
             list[str]: The defined input names, or, with none defined, the DBC name
             (``"Message.signal"``) of every signal this device receives.
         """
-        return list(self._inputs or self._raw_inputs)
+        return list(self._inputs)
 
     def get_output_signals(self) -> list[str]:
         """Return the names of the signals this device can write.
@@ -289,7 +305,7 @@ class CanDevice(Instrument):
             list[str]: The defined output names, or, with none defined, the DBC name
             (``"Message.signal"``) of every signal this device sends.
         """
-        return list(self._outputs or self._raw_outputs)
+        return list(self._outputs)
 
     # ============ Reading ============
 
@@ -313,14 +329,14 @@ class CanDevice(Instrument):
             KeyError: ``signal`` is not an input.
             RuntimeError: Not open, or no frame that carries the signal has been received yet.
         """
-        message, signal_name = _find_signal(signal, self._inputs or self._raw_inputs, "an input signal")
+        message, signal_name = _find_signal(signal, self._inputs, "an input signal")
         with self._lock:
             self._drain_locked()
             latest = self._latest.get(f"{message.name}.{signal_name}")
         if latest is None:
             raise RuntimeError(f"No '{signal}' value received since open().")
         return Measurement(
-            channel_data={f"{self.name}.{signal}": cast(list[float] | list[str], [latest[0]])},
+            channel_data={f"{self.name}.{signal}": [latest[0]]},
             timestamps=[latest[1]],
             tags={**self.default_tags, **kwargs},
         )
@@ -352,45 +368,50 @@ class CanDevice(Instrument):
             frames = list(self._unpublished)
             self._unpublished.clear()
 
-        # Rename each frame's signals to their input names; signals that are not inputs are dropped
-        names = {(m.name, signal): name for name, (m, signal) in (self._inputs or self._raw_inputs).items()}
-        inputs: list[_ReceivedFrame] = []
+        # Group each message's frames: per group, the samples of each channel and their timestamps
+        names = {(m.name, signal): name for name, (m, signal) in self._inputs.items()}
+        groups: list[tuple[dict[str, list[float | str]], list[int]]] = []
+        current: dict[str, tuple[dict[str, list[float | str]], list[int]]] = {}
         for frame in frames:
-            values: dict[str, float | str] = {}
-            for key, value in frame.values.items():
-                signal, _, state = key.partition(".")  # DBC names have no dots, so this splits off ".state"
+            # Name the frame's channels by input: the value, and its label on "<input>.state". Other signals are dropped.
+            channels: dict[str, float | str] = {}
+            for signal, value in frame.values.items():
                 name = names.get((frame.message, signal))
-                if name is not None:
-                    values[f"{name}.{state}" if state else name] = value
-            if values:
-                inputs.append(_ReceivedFrame(frame.message, values, frame.timestamp))
+                if name is None:
+                    continue
+                channels[name] = value
+                if signal in frame.labels:
+                    channels[f"{name}.state"] = frame.labels[signal]
+            if not channels:
+                continue
 
-        # Group each message's frames; a change of channels starts a new group, so a channel's samples stay in order
-        groups: list[list[_ReceivedFrame]] = []
-        current: dict[str, list[_ReceivedFrame]] = {}
-        for frame in inputs:
-            group = current.get(frame.message)
-            if group is None or group[0].values.keys() != frame.values.keys():
-                group = current[frame.message] = []
-                groups.append(group)
-            group.append(frame)
+            # A change of channels starts a new group, so a channel's samples stay in order
+            samples, timestamps = current.get(frame.message, ({}, []))
+            if samples.keys() != channels.keys():
+                samples, timestamps = {channel: [] for channel in channels}, []
+                current[frame.message] = (samples, timestamps)
+                groups.append((samples, timestamps))
 
-        # Build one Measurement per group, one sample per frame
+            # Add the frame as one sample
+            for channel, sample in channels.items():
+                samples[channel].append(sample)
+            timestamps.append(frame.timestamp)
+
+        # Build one Measurement per group
         return [
             Measurement(
                 channel_data={
-                    f"{self.name}.{channel}": cast(list[float] | list[str], [frame.values[channel] for frame in group])
-                    for channel in group[0].values
+                    f"{self.name}.{channel}": cast(list[float] | list[str], values)
+                    for channel, values in samples.items()
                 },
-                timestamps=[frame.timestamp for frame in group],
+                timestamps=timestamps,
                 tags={**self.default_tags, **kwargs},
             )
-            for group in groups
+            for samples, timestamps in groups
         ]
 
     # ============ Writing ============
 
-    @publish_command
     def write(self, signal: str, value: float | str, **kwargs) -> Command:
         """Send the frame that carries the output ``signal``, with ``signal`` set to ``value``, in the DBC's units.
 
@@ -414,7 +435,7 @@ class CanDevice(Instrument):
             cantools.database.EncodeError: ``value`` is outside the signal's DBC range. Nothing is sent.
             RuntimeError: Not open, or the message's periodic send stopped after a bus error.
         """
-        return self._send_signals({signal: value}, kwargs)
+        return self.send({signal: value}, **kwargs)
 
     @publish_command
     def send(self, signals: dict[str, float | str], **kwargs) -> Command:
@@ -438,7 +459,51 @@ class CanDevice(Instrument):
             cantools.database.EncodeError: A value is outside its signal's DBC range. Nothing is sent.
             RuntimeError: Not open, or a message's periodic send stopped after a bus error.
         """
-        return self._send_signals(signals, kwargs)
+        # Find each signal's DBC message, and collect the new values per message
+        outputs = self._outputs
+        updates: dict[str, dict[str, float | str]] = {}
+        for name, value in signals.items():
+            message, signal_name = _find_signal(name, outputs, "an output signal")
+            updates.setdefault(message.name, {})[signal_name] = value
+
+        with self._lock:
+            self._require_open_locked()
+            # Encode every frame before any is sent; cantools raises here on a bad value
+            values = {message_name: {**self._tx_values[message_name], **new} for message_name, new in updates.items()}
+            data = {
+                message_name: self._tx_messages_by_name[message_name].encode(v) for message_name, v in values.items()
+            }
+
+            # A periodic send stops for good when one of its frames fails
+            for message_name in updates:
+                task = self._periodic.get(message_name)
+                if task is not None and task.stopped:
+                    self._stop_periodic_locked(message_name)
+                    raise RuntimeError(
+                        f"The periodic send of '{message_name}' stopped after a bus error. Call start_periodic() again."
+                    )
+
+            # Send each frame, or give the new payload to the message's running periodic task
+            for message_name, payload in data.items():
+                message = self._tx_messages_by_name[message_name]
+                task = self._periodic.get(message_name)
+                if task is None:
+                    self._transport.send(
+                        self._tx_frame_ids[message_name],
+                        payload,
+                        is_extended_id=message.is_extended_frame,
+                        is_fd=message.is_fd,
+                    )
+                else:
+                    task.update(payload)
+                self._tx_values[message_name] = values[message_name]
+
+        # Report the signals the caller set
+        return Command(
+            channel_data={f"{self.name}.{name}.cmd": value for name, value in signals.items()},
+            timestamp=time.time_ns(),
+            tags={**self.default_tags, **kwargs},
+        )
 
     def start_periodic(self, signal: str, period: float | None = None) -> None:
         """Send the frame that carries the output ``signal`` every ``period`` seconds, until ``stop_periodic()`` or ``close()``.
@@ -459,7 +524,7 @@ class CanDevice(Instrument):
             RuntimeError: Not open.
         """
         # Find the signal's message and its period
-        message, _ = _find_signal(signal, self._outputs or self._raw_outputs, "an output signal")
+        message, _ = _find_signal(signal, self._outputs, "an output signal")
         if period is None:
             if not message.cycle_time:
                 raise ValueError(
@@ -493,7 +558,7 @@ class CanDevice(Instrument):
         Raises:
             KeyError: ``signal`` is not an output.
         """
-        message, _ = _find_signal(signal, self._outputs or self._raw_outputs, "an output signal")
+        message, _ = _find_signal(signal, self._outputs, "an output signal")
         with self._lock:
             self._stop_periodic_locked(message.name)
 
@@ -515,87 +580,36 @@ class CanDevice(Instrument):
 
     # ============ Internal Helpers ============
 
-    def _send_signals(self, signals: dict[str, float | str], tags: dict[str, str]) -> Command:
-        """Apply the output ``signals`` over the last written values and put one frame per message on the bus.
-
-        A periodic message gets the new payload in its periodic send instead of an extra frame.
-        """
-        # Find each signal's DBC message, and collect the new values per message
-        outputs = self._outputs or self._raw_outputs
-        updates: dict[str, dict[str, float | str]] = {}
-        for name, value in signals.items():
-            message, signal_name = _find_signal(name, outputs, "an output signal")
-            updates.setdefault(message.name, {})[signal_name] = value
-
-        with self._lock:
-            self._require_open_locked()
-            # Encode every frame before any is sent; cantools raises here on a bad value
-            values = {message_name: {**self._tx_values[message_name], **new} for message_name, new in updates.items()}
-            data = {
-                message_name: self._tx_messages_by_name[message_name].encode(v) for message_name, v in values.items()
-            }
-
-            # python-can stops a periodic task for good when one of its sends fails
-            for message_name in updates:
-                task = self._periodic.get(message_name)
-                if task is not None and task.stopped:
-                    self._stop_periodic_locked(message_name)
-                    raise RuntimeError(
-                        f"The periodic send of '{message_name}' stopped after a bus error. Call start_periodic() again."
-                    )
-
-            # Send each frame, or give the new payload to the message's running periodic task
-            for message_name, payload in data.items():
-                message = self._tx_messages_by_name[message_name]
-                task = self._periodic.get(message_name)
-                if task is None:
-                    self._transport.send(
-                        self._tx_frame_ids[message_name],
-                        payload,
-                        is_extended_id=message.is_extended_frame,
-                        is_fd=message.is_fd,
-                    )
-                else:
-                    frame = copy.copy(task.messages[0])
-                    frame.data = bytearray(payload)
-                    task.modify_data(frame)
-                self._tx_values[message_name] = values[message_name]
-
-        # Report the signals the caller set
-        return Command(
-            channel_data={f"{self.name}.{name}.cmd": value for name, value in signals.items()},
-            timestamp=time.time_ns(),
-            tags={**self.default_tags, **tags},
-        )
-
     def _stop_periodic_locked(self, message_name: str) -> None:
         """Stop the periodic send of ``message_name``, if it has one. Caller holds ``self._lock``."""
         task = self._periodic.pop(message_name, None)
-        if task is None:
-            return
-        task.stop()
-        # stop() only sets a flag. Without this wait, a frame with the old payload can follow the caller's next frame.
-        if task.thread is not None:
-            task.thread.join(timeout=task.period + 1.0)
+        if task is not None:
+            task.stop()
 
-    def _is_rx_frame(self, frame: can.Message) -> bool:
+    def _rx_message(self, frame: can.Message) -> Message | None:
+        """Return the DBC message that ``frame`` carries, or None if this device does not receive the frame."""
         # Remote requests and error frames reuse message IDs but carry no signal data.
         if frame.is_remote_frame or frame.is_error_frame:
-            return False
-        if (frame.arbitration_id, frame.is_extended_id) in self._rx_messages_by_frame_id:
-            return True
-        return frame.is_extended_id and j1939.pgn_from_frame_id(frame.arbitration_id) in self._rx_j1939_by_pgn
+            return None
+
+        # An exact ID match comes first
+        message = self._rx_messages_by_frame_id.get((frame.arbitration_id, frame.is_extended_id))
+        if message is not None or not frame.is_extended_id:
+            return message
+
+        # Then a J1939 message at another priority, then one that is the only message with the frame's PGN
+        return self._rx_j1939_by_id.get(frame.arbitration_id & J1939_ID_MASK) or self._rx_j1939_by_pgn.get(
+            j1939.pgn_from_frame_id(frame.arbitration_id)
+        )
 
     def _drain_locked(self) -> None:
         """Move pending frames off the bus into the latest-value and unpublished stores. Caller holds ``self._lock``."""
         subscription = self._require_open_locked()
         drained_at = time.time_ns()
         for frame in subscription.drain():
-            message = self._rx_messages_by_frame_id.get((frame.arbitration_id, frame.is_extended_id))
-            if message is None:
-                message = self._rx_j1939_by_pgn[j1939.pgn_from_frame_id(frame.arbitration_id)]
+            message = cast(Message, self._rx_message(frame))  # the subscription holds only frames with a match
             try:
-                values = _decode(message, bytes(frame.data))
+                values, labels = _decode(message, bytes(frame.data))
             except cantools.database.DecodeError as exc:
                 logger.warning("Dropping a '%s' frame that does not match the DBC: %s", message.name, exc)
                 continue
@@ -605,7 +619,7 @@ class CanDevice(Instrument):
             timestamp = round(frame.timestamp * 1e9) if frame.timestamp > UNIX_TIME_MIN_S else drained_at
             for name, value in values.items():
                 self._latest[f"{message.name}.{name}"] = (value, timestamp)
-            self._unpublished.append(_ReceivedFrame(message.name, values, timestamp))
+            self._unpublished.append(_ReceivedFrame(message.name, values, labels, timestamp))
 
     def _require_open_locked(self) -> CanSubscription:
         """Return this device's subscription, or raise if it is not open. Caller holds ``self._lock``."""
@@ -614,22 +628,23 @@ class CanDevice(Instrument):
         return self._subscription
 
 
-def _decode(message: Message, data: bytes) -> dict[str, float | str]:
-    """Decode a frame to physical signal values, plus a ``"<signal>.state"`` label for each value-table match.
+def _decode(message: Message, data: bytes) -> tuple[dict[str, float], dict[str, str]]:
+    """Decode a frame to physical values by signal name, and the value-table labels of the values the DBC names.
 
     A frame shorter than the DBC length gives only the signals it holds in full.
     """
     # DBC messages are never containers, so the raw result is always a flat name -> number mapping.
     # Raw values are integers, except for the rare IEEE-float signal.
     raw_values = cast(dict[str, int], message.decode(data, decode_choices=False, scaling=False, allow_truncated=True))
-    values: dict[str, float | str] = {}
+    values: dict[str, float] = {}
+    labels: dict[str, str] = {}
     for name, raw in raw_values.items():
         signal = message.get_signal_by_name(name)
         values[name] = cast(float, signal.conversion.raw_to_scaled(raw, decode_choices=False))
         label = signal.choices.get(raw) if signal.choices else None
         if label is not None:
-            values[f"{name}.state"] = str(label)
-    return values
+            labels[name] = str(label)
+    return values, labels
 
 
 def _initial_value(signal: Signal) -> float:
