@@ -23,3 +23,5 @@ BO_ 768 Diagnostics: 8 ECU
  SG_ page M : 0|8@1+ (1,0) [0|255] "" BMS
  SG_ page0_value m0 : 8|16@1+ (1,0) [0|65535] "" BMS
  SG_ page1_value m1 : 8|16@1+ (1,0) [0|65535] "" BMS
+
+VAL_ 512 enable 0 "OFF" 1 "ON" ;

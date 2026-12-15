@@ -50,3 +50,17 @@ def test_multiplexed_tx_message_loads_and_is_not_an_output() -> None:
     assert bus.get_output_signals() == []
     with pytest.raises(KeyError, match="is not an output signal"):
         bus.write("Diagnostics.page", 1)
+
+
+def test_node_sends_the_messages_it_transmits_and_receives_the_rest() -> None:
+    config = _config(node="BMS")
+
+    assert [m.name for m in config.tx_dbc_messages] == ["BMS_Status"]
+    assert [m.name for m in config.rx_dbc_messages] == ["Motor_Feedback", "Motor_Command", "Diagnostics"]
+
+
+def test_dbc_argument_builds_a_device_named_after_the_file() -> None:
+    bus = CanDevice(dbc=DBC, node="BMS", connection={"interface": "virtual", "channel": "unused"})
+
+    assert bus.name == "vehicle"
+    assert bus.get_output_signals() == ["BMS_Status.pack_voltage", "BMS_Status.pack_current"]
