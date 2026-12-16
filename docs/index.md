@@ -215,6 +215,7 @@ ref/protocols/modbus
 ref/protocols/ethernetip
 ref/protocols/opcua
 ref/protocols/opcua-device
+ref/protocols/can
 ```
 
 ```{toctree}
