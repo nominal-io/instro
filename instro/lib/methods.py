@@ -80,10 +80,12 @@ class Method:
 
         Raises:
             pydantic.ValidationError: The arguments do not match ``arguments_schema``.
+            TypeError: An argument value is not JSON data, such as an enum member.
+            ValueError: An argument value is not finite, such as ``float("inf")``.
         """
         checked = self.arguments.model_validate_json(json.dumps(dict(arguments), allow_nan=False))
         method = getattr(self.instrument, self.name)
-        result = method(**{field: getattr(checked, field) for field in type(checked).model_fields})
+        result = method(**{field: getattr(checked, field) for field in self.arguments.model_fields})
         return _finite(self.result.dump_python(result, mode="json"))
 
 

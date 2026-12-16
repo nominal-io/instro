@@ -129,3 +129,11 @@ def test_invoke_returns_non_finite_results_as_json_strings() -> None:
     assert result["channel_data"] == {"load.cmd": "Infinity"}
     json.dumps(result, allow_nan=False)
     assert method.invoke({"load": 50.0})["channel_data"] == {"load.cmd": 50.0}
+
+
+def test_invoke_rejects_values_that_are_not_json_data() -> None:
+    method = methods(_Meter())["set_range"]
+    with pytest.raises(TypeError):
+        method.invoke({"mode": Range.HIGH})
+    with pytest.raises(ValueError):
+        method.invoke({"mode": "high", "limit": float("inf")})
