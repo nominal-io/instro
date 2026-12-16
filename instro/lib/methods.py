@@ -9,11 +9,13 @@ that instrument.
 
 from __future__ import annotations
 
+import dataclasses
 import inspect
 import json
 import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import NoneType
 from typing import Any, Literal, get_args, get_type_hints
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter, create_model
@@ -161,6 +163,8 @@ def _described(function: Any) -> _Described | None:
             return None
         default = ... if parameter.default is inspect.Parameter.empty else parameter.default
         fields[parameter.name] = (hints[parameter.name], default)
+    if any(_ambiguous_union(annotation) for annotation, _ in fields.values()):
+        return None
     arguments = create_model(
         f"{function.__name__}_arguments",
         __config__=ConfigDict(extra="forbid", strict=True),
@@ -170,6 +174,21 @@ def _described(function: Any) -> _Described | None:
     arguments.model_json_schema()
     result.json_schema(mode="serialization")
     return ("write" if _names(returned, Command) else "read"), arguments, result
+
+
+def _ambiguous_union(annotation: Any) -> bool:
+    """Whether a union has members whose JSON shapes match, so JSON cannot say which one was meant."""
+    members = [member for member in get_args(annotation) if member is not NoneType]
+    shapes: list[tuple[Any, Any]] = []
+    for member in members:
+        if not (isinstance(member, type) and (dataclasses.is_dataclass(member) or issubclass(member, BaseModel))):
+            continue
+        schema = TypeAdapter(member).json_schema()
+        shape = (schema.get("properties"), schema.get("required"))
+        if shape in shapes:
+            return True
+        shapes.append(shape)
+    return any(_ambiguous_union(member) for member in members)
 
 
 def _names(annotation: Any, target: type) -> bool:

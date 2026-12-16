@@ -1,3 +1,4 @@
+import dataclasses
 import enum
 import time
 
@@ -86,3 +87,31 @@ class _Odd(_Meter):
 
 def test_unusable_methods_and_hiding_overrides_are_not_described() -> None:
     assert list(methods(_Odd())) == ["set_range"]
+
+
+@dataclasses.dataclass(frozen=True)
+class _Sine:
+    frequency_hz: float
+
+
+@dataclasses.dataclass(frozen=True)
+class _Saw:
+    frequency_hz: float
+
+
+@dataclasses.dataclass(frozen=True)
+class _Pulse:
+    frequency_hz: float
+    duty: float
+
+
+class _Shapes(Instrument):
+    def set_shape(self, shape: _Sine | _Saw) -> Command:
+        raise AssertionError
+
+    def set_distinct_shape(self, shape: _Sine | _Pulse | None = None) -> Command:
+        raise AssertionError
+
+
+def test_methods_with_indistinguishable_union_arguments_are_not_described() -> None:
+    assert list(methods(_Shapes("shapes"))) == ["set_distinct_shape"]
