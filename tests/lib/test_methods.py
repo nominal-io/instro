@@ -137,3 +137,14 @@ def test_invoke_rejects_values_that_are_not_json_data() -> None:
         method.invoke({"mode": Range.HIGH})
     with pytest.raises(ValueError):
         method.invoke({"mode": "high", "limit": float("inf")})
+
+
+class _Unresolvable(Instrument):
+    def read(self, value: "Missing") -> Measurement:  # type: ignore[name-defined]  # noqa: F821
+        raise AssertionError
+
+
+def test_unusable_annotations_are_logged(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level("WARNING", logger="instro.lib.methods"):
+        assert methods(_Unresolvable("broken")) == {}
+    assert "_Unresolvable.read" in caplog.text

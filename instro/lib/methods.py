@@ -12,6 +12,7 @@ from __future__ import annotations
 import dataclasses
 import inspect
 import json
+import logging
 import math
 import weakref
 from collections.abc import Mapping
@@ -25,6 +26,8 @@ from instro.lib.instrument import Instrument
 from instro.lib.types import Command, Measurement
 
 __all__ = ["Method", "methods"]
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -147,6 +150,9 @@ def _describe(function: Any) -> _Described | None:
     try:
         return _described(function)
     except Exception:
+        logger.warning(
+            "Not describing method '%s': its annotations could not be used.", function.__qualname__, exc_info=True
+        )
         return None
 
 
