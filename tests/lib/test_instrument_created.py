@@ -48,3 +48,16 @@ def test_failing_callback_is_logged_without_affecting_construction(caplog: pytes
             remove()
     assert device.ready and seen == [device]
     assert "creation callback" in caplog.text
+
+
+def test_removing_twice_keeps_other_registrations_of_the_same_callback() -> None:
+    seen: list[Instrument] = []
+    first = on_instrument_created(seen.append)
+    second = on_instrument_created(seen.append)
+    first()
+    first()
+    try:
+        device = _Device("a")
+        assert seen == [device]
+    finally:
+        second()

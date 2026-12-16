@@ -81,7 +81,17 @@ def publish_measurement(func: Callable) -> Callable:
 
 logger = logging.getLogger(__name__)
 
-_creation_callbacks: list[Callable[[Instrument], None]] = []
+
+class _Registration:
+    """One call to :func:`on_instrument_created`; compared by identity so each remover removes only its own."""
+
+    __slots__ = ("callback",)
+
+    def __init__(self, callback: Callable[[Instrument], None]) -> None:
+        self.callback = callback
+
+
+_creation_callbacks: list[_Registration] = []
 
 
 def on_instrument_created(callback: Callable[[Instrument], None]) -> Callable[[], None]:
@@ -110,11 +120,12 @@ def on_instrument_created(callback: Callable[[Instrument], None]) -> Callable[[]
         remove()
         assert created == [psu]
     """
-    _creation_callbacks.append(callback)
+    registration = _Registration(callback)
+    _creation_callbacks.append(registration)
 
     def remove() -> None:
         with contextlib.suppress(ValueError):
-            _creation_callbacks.remove(callback)
+            _creation_callbacks.remove(registration)
 
     return remove
 
@@ -130,7 +141,8 @@ def _announce_construction(init: Callable) -> Callable:
             init(self, *args, **kwargs)
         finally:
             del self.__dict__["_instro_constructing"]
-        for callback in list(_creation_callbacks):
+        for registration in list(_creation_callbacks):
+            callback = registration.callback
             try:
                 callback(self)
             except Exception:

@@ -108,3 +108,32 @@ class _Stopping(_Meter):
 
 def test_describe_survives_the_daemon_stopping_mid_description() -> None:
     assert Catalog(plugins=False).describe(_Stopping(_MeterConfig(name="m")))["channels"] == []
+
+
+def test_driver_for_matches_an_implementation_declared_through_a_package_export() -> None:
+    exported = Driver(
+        id="meters.dmm.Exported",
+        category="dmm",
+        display_name="Exported",
+        implementation=f"{__name__}._ExportedMeter",
+        config_model=_MeterConfig,
+        construct=_Meter,
+    )
+    catalog = Catalog(plugins=False)
+    catalog.drivers[exported.id] = exported
+    assert catalog.driver_for(_Meter(_MeterConfig(name="m"))) is exported
+
+
+_ExportedMeter = _Meter
+
+
+class _NoBuffer(_Meter):
+    background_running = True
+
+    @property
+    def channel_names(self) -> tuple[str, ...]:
+        raise AttributeError("'NoneType' object has no attribute 'channel_names'")
+
+
+def test_describe_survives_the_daemon_stopping_when_asserts_are_stripped() -> None:
+    assert Catalog(plugins=False).describe(_NoBuffer(_MeterConfig(name="m")))["channels"] == []

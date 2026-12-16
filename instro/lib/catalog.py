@@ -193,7 +193,15 @@ class Catalog:
     def driver_for(self, instrument: Instrument) -> Driver | None:
         """Return the installed driver whose ``implementation`` matches ``instrument``, if any."""
         implementation = _implementation(instrument)
-        return next((driver for driver in self.drivers.values() if driver.implementation == implementation), None)
+        target = type(getattr(instrument, "_driver", None) or instrument)
+        return next(
+            (
+                driver
+                for driver in self.drivers.values()
+                if driver.implementation == implementation or _resolve(driver.implementation) is target
+            ),
+            None,
+        )
 
     def describe(self, instrument: Instrument) -> dict[str, Any]:
         """Describe any instrument, however it was constructed, as JSON data.
@@ -228,7 +236,7 @@ def _channel_names(instrument: Instrument) -> list[str]:
         return []
     try:
         return list(instrument.channel_names)
-    except (RuntimeError, AssertionError):
+    except (RuntimeError, AssertionError, AttributeError):
         return []
 
 
@@ -238,6 +246,18 @@ def _declared(loaded: object) -> list[Driver]:
     if len(drivers) != len(items):
         raise TypeError("Entry point must provide a Driver or a list of Driver values")
     return drivers
+
+
+@functools.cache
+def _resolve(path: str) -> type | None:
+    """Import the class a dotted path names, which may be a package re-export; ``None`` if it cannot be imported."""
+    module_name, _, qualname = path.rpartition(".")
+    try:
+        found: Any = importlib.import_module(module_name)
+        found = getattr(found, qualname)
+    except (ImportError, AttributeError, ValueError):
+        return None
+    return found if isinstance(found, type) else None
 
 
 def _implementation(instrument: Instrument) -> str:
