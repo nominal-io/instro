@@ -1,5 +1,6 @@
 import dataclasses
 import enum
+import json
 import time
 
 import pydantic
@@ -115,3 +116,16 @@ class _Shapes(Instrument):
 
 def test_methods_with_indistinguishable_union_arguments_are_not_described() -> None:
     assert list(methods(_Shapes("shapes"))) == ["set_distinct_shape"]
+
+
+class _Load(Instrument):
+    def set_load(self, load: float | None) -> Command:
+        return Command({"load.cmd": float("inf") if load is None else load}, time.time_ns())
+
+
+def test_invoke_returns_non_finite_results_as_json_strings() -> None:
+    method = methods(_Load("load"))["set_load"]
+    result = method.invoke({"load": None})
+    assert result["channel_data"] == {"load.cmd": "Infinity"}
+    json.dumps(result, allow_nan=False)
+    assert method.invoke({"load": 50.0})["channel_data"] == {"load.cmd": 50.0}

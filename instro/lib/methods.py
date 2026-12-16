@@ -12,6 +12,7 @@ from __future__ import annotations
 import dataclasses
 import inspect
 import json
+import math
 import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -74,7 +75,8 @@ class Method:
             arguments: Argument names to JSON values.
 
         Returns:
-            Any: The result, converted to JSON-compatible data matching ``result_schema``.
+            Any: The result, converted to JSON-compatible data matching ``result_schema``. Non-finite
+            floats, such as high-Z load, become the strings ``"Infinity"``, ``"-Infinity"`` and ``"NaN"``.
 
         Raises:
             pydantic.ValidationError: The arguments do not match ``arguments_schema``.
@@ -82,7 +84,7 @@ class Method:
         checked = self.arguments.model_validate_json(json.dumps(dict(arguments), allow_nan=False))
         method = getattr(self.instrument, self.name)
         result = method(**{field: getattr(checked, field) for field in type(checked).model_fields})
-        return self.result.dump_python(result, mode="json")
+        return _finite(self.result.dump_python(result, mode="json"))
 
 
 def methods(instrument: Instrument) -> dict[str, Method]:
@@ -174,6 +176,17 @@ def _described(function: Any) -> _Described | None:
     arguments.model_json_schema()
     result.json_schema(mode="serialization")
     return ("write" if _names(returned, Command) else "read"), arguments, result
+
+
+def _finite(data: Any) -> Any:
+    """Replace non-finite floats in JSON data with the strings ``Infinity``, ``-Infinity`` and ``NaN``."""
+    if isinstance(data, float) and not math.isfinite(data):
+        return "NaN" if math.isnan(data) else ("Infinity" if data > 0 else "-Infinity")
+    if isinstance(data, dict):
+        return {key: _finite(value) for key, value in data.items()}
+    if isinstance(data, list):
+        return [_finite(value) for value in data]
+    return data
 
 
 def _ambiguous_union(annotation: Any) -> bool:
