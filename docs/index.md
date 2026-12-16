@@ -196,6 +196,7 @@ ref/library/instrument
 ref/library/types
 ref/library/config
 ref/library/registry
+ref/library/methods
 ref/library/exceptions
 ref/library/publishers
 ref/library/display
