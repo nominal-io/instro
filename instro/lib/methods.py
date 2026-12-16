@@ -9,11 +9,15 @@ that instrument.
 
 from __future__ import annotations
 
+import dataclasses
 import inspect
 import json
+import logging
+import math
 import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import NoneType
 from typing import Any, Literal, get_args, get_type_hints
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter, create_model
@@ -22,6 +26,8 @@ from instro.lib.instrument import Instrument
 from instro.lib.types import Command, Measurement
 
 __all__ = ["Method", "methods"]
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -72,15 +78,18 @@ class Method:
             arguments: Argument names to JSON values.
 
         Returns:
-            Any: The result, converted to JSON-compatible data matching ``result_schema``.
+            Any: The result, converted to JSON-compatible data matching ``result_schema``. Non-finite
+            floats, such as high-Z load, become the strings ``"Infinity"``, ``"-Infinity"`` and ``"NaN"``.
 
         Raises:
             pydantic.ValidationError: The arguments do not match ``arguments_schema``.
+            TypeError: An argument value is not JSON data, such as an enum member.
+            ValueError: An argument value is not finite, such as ``float("inf")``.
         """
         checked = self.arguments.model_validate_json(json.dumps(dict(arguments), allow_nan=False))
         method = getattr(self.instrument, self.name)
-        result = method(**{field: getattr(checked, field) for field in type(checked).model_fields})
-        return self.result.dump_python(result, mode="json")
+        result = method(**{field: getattr(checked, field) for field in self.arguments.model_fields})
+        return _finite(self.result.dump_python(result, mode="json"))
 
 
 def methods(instrument: Instrument) -> dict[str, Method]:
@@ -141,6 +150,9 @@ def _describe(function: Any) -> _Described | None:
     try:
         return _described(function)
     except Exception:
+        logger.warning(
+            "Not describing method '%s': its annotations could not be used.", function.__qualname__, exc_info=True
+        )
         return None
 
 
@@ -161,6 +173,8 @@ def _described(function: Any) -> _Described | None:
             return None
         default = ... if parameter.default is inspect.Parameter.empty else parameter.default
         fields[parameter.name] = (hints[parameter.name], default)
+    if any(_ambiguous_union(annotation) for annotation, _ in fields.values()):
+        return None
     arguments = create_model(
         f"{function.__name__}_arguments",
         __config__=ConfigDict(extra="forbid", strict=True),
@@ -170,6 +184,32 @@ def _described(function: Any) -> _Described | None:
     arguments.model_json_schema()
     result.json_schema(mode="serialization")
     return ("write" if _names(returned, Command) else "read"), arguments, result
+
+
+def _finite(data: Any) -> Any:
+    """Replace non-finite floats in JSON data with the strings ``Infinity``, ``-Infinity`` and ``NaN``."""
+    if isinstance(data, float) and not math.isfinite(data):
+        return "NaN" if math.isnan(data) else ("Infinity" if data > 0 else "-Infinity")
+    if isinstance(data, dict):
+        return {key: _finite(value) for key, value in data.items()}
+    if isinstance(data, list):
+        return [_finite(value) for value in data]
+    return data
+
+
+def _ambiguous_union(annotation: Any) -> bool:
+    """Whether a union has members whose JSON shapes match, so JSON cannot say which one was meant."""
+    members = [member for member in get_args(annotation) if member is not NoneType]
+    shapes: list[tuple[Any, Any]] = []
+    for member in members:
+        if not (isinstance(member, type) and (dataclasses.is_dataclass(member) or issubclass(member, BaseModel))):
+            continue
+        schema = TypeAdapter(member).json_schema()
+        shape = (schema.get("properties"), schema.get("required"))
+        if shape in shapes:
+            return True
+        shapes.append(shape)
+    return any(_ambiguous_union(member) for member in members)
 
 
 def _names(annotation: Any, target: type) -> bool:

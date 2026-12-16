@@ -1,4 +1,6 @@
+import dataclasses
 import enum
+import json
 import time
 
 import pydantic
@@ -86,3 +88,63 @@ class _Odd(_Meter):
 
 def test_unusable_methods_and_hiding_overrides_are_not_described() -> None:
     assert list(methods(_Odd())) == ["set_range"]
+
+
+@dataclasses.dataclass(frozen=True)
+class _Sine:
+    frequency_hz: float
+
+
+@dataclasses.dataclass(frozen=True)
+class _Saw:
+    frequency_hz: float
+
+
+@dataclasses.dataclass(frozen=True)
+class _Pulse:
+    frequency_hz: float
+    duty: float
+
+
+class _Shapes(Instrument):
+    def set_shape(self, shape: _Sine | _Saw) -> Command:
+        raise AssertionError
+
+    def set_distinct_shape(self, shape: _Sine | _Pulse | None = None) -> Command:
+        raise AssertionError
+
+
+def test_methods_with_indistinguishable_union_arguments_are_not_described() -> None:
+    assert list(methods(_Shapes("shapes"))) == ["set_distinct_shape"]
+
+
+class _Load(Instrument):
+    def set_load(self, load: float | None) -> Command:
+        return Command({"load.cmd": float("inf") if load is None else load}, time.time_ns())
+
+
+def test_invoke_returns_non_finite_results_as_json_strings() -> None:
+    method = methods(_Load("load"))["set_load"]
+    result = method.invoke({"load": None})
+    assert result["channel_data"] == {"load.cmd": "Infinity"}
+    json.dumps(result, allow_nan=False)
+    assert method.invoke({"load": 50.0})["channel_data"] == {"load.cmd": 50.0}
+
+
+def test_invoke_rejects_values_that_are_not_json_data() -> None:
+    method = methods(_Meter())["set_range"]
+    with pytest.raises(TypeError):
+        method.invoke({"mode": Range.HIGH})
+    with pytest.raises(ValueError):
+        method.invoke({"mode": "high", "limit": float("inf")})
+
+
+class _Unresolvable(Instrument):
+    def read(self, value: "Missing") -> Measurement:  # type: ignore[name-defined]  # noqa: F821
+        raise AssertionError
+
+
+def test_unusable_annotations_are_logged(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level("WARNING", logger="instro.lib.methods"):
+        assert methods(_Unresolvable("broken")) == {}
+    assert "_Unresolvable.read" in caplog.text
