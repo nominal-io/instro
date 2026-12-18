@@ -413,3 +413,23 @@ def test_qcodes_source_lists_drivers_not_base_classes_or_channels():
     assert "KeysightInfiniiumBoundMeasurement" not in found  # needs a parent instrument
     paths = [r.import_path for r in found.values()]
     assert len(paths) == len(set(paths))
+
+
+def test_keywords_from_the_driver_page_and_the_data_file_reach_search_and_the_stub(tmp_path):
+    (tmp_path / "scope").mkdir()
+    (tmp_path / "scope/Keysight1200X.md").write_text(
+        "---\ncard: Keysight 1200X\nkeywords: [DSOX1204G, EDUX1052A]\n---\n"
+    )
+    (tmp_path / "_data").mkdir()
+    (tmp_path / "_data/instrument_keywords.yaml").write_text(
+        "instro/keysight1200x: [dsox1204g, DSOX1202A]\npymeasure/keithley-keithley2400: 2401\n"
+    )
+
+    page = home_page([_scope(), _smu()], tmp_path)
+    data = json.loads(page.split('id="idb-data">', 1)[1].split("</script>", 1)[0])
+
+    assert {e["cl"]: e["kw"] for e in data} == {
+        "Keysight1200X": ["dsox1204g", "DSOX1202A", "EDUX1052A"],
+        "Keithley2400": ["2401"],
+    }
+    assert "**Covers:** dsox1204g, DSOX1202A, EDUX1052A" in stub_page(_scope(), tmp_path)

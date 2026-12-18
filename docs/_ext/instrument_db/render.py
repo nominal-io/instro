@@ -10,9 +10,12 @@ import ast
 import html
 import json
 import posixpath
+import re
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
+
+import yaml
 
 from .mock import QUANTITIES, workbook_svg
 from .records import InstrumentRecord, category_title, slug
@@ -392,6 +395,51 @@ def _image(r: InstrumentRecord, srcdir: Path) -> str | None:
     return next((c for c in candidates if (srcdir / c).is_file()), None)
 
 
+KEYWORDS_FILE = "_data/instrument_keywords.yaml"
+_FRONT_MATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.DOTALL)
+
+
+def _keyword_list(value: object, where: str) -> list[str]:
+    if isinstance(value, (str, int, float)):  # YAML reads a bare model number such as 2401 as a number
+        value = [value]
+    if not isinstance(value, list) or not all(isinstance(v, (str, int, float)) for v in value):
+        raise ValueError(f"instrument_db: {where}: keywords must be a string or a list of strings")
+    return [str(v).strip() for v in value if str(v).strip()]
+
+
+def _keywords_file(path: Path) -> dict[str, list[str]]:
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"instrument_db: {path.name}: expected a mapping of <driver_type>/<id> to keywords")
+    return {str(k): _keyword_list(v, f"{path.name}: {k}") for k, v in data.items()}
+
+
+def _page_keywords(path: Path) -> list[str]:
+    if not path.is_file():
+        return []
+    match = _FRONT_MATTER.match(path.read_text(encoding="utf-8"))
+    meta = (yaml.safe_load(match.group(1)) if match else None) or {}
+    return _keyword_list(meta.get("keywords", []), path.name) if isinstance(meta, dict) else []
+
+
+def keywords_for(r: InstrumentRecord, srcdir: Path) -> list[str]:
+    """Extra search terms for an instrument: models, families, and product names it covers that its name doesn't.
+
+    Optional. An instro driver lists them in its page's front matter (``keywords: [T4, T7, T8]`` in
+    ``docs/<category>/<ClassName>.md``); any instrument can also be listed in ``_data/instrument_keywords.yaml``
+    under ``<driver_type>/<id>``. Both are read at build time, so they need no snapshot refresh.
+    """
+    words = _keywords_file(srcdir / KEYWORDS_FILE).get(f"{r.driver_type}/{r.id}", [])
+    if r.driver_type == "instro":
+        words = words + _page_keywords(srcdir / r.category / f"{r.name}.md")
+    unique: dict[str, str] = {}
+    for w in words:
+        unique.setdefault(w.lower(), w)
+    return list(unique.values())
+
+
 def _registration() -> list[str]:
     """The code that creates a bench's asset, dataset and run."""
     return [
@@ -576,6 +624,8 @@ def stub_page(r: InstrumentRecord, srcdir: Path) -> str:
         f"**Type:** [{category_title(r.category)}](/{ROOT}/type/{slug(r.category)}.md)",
         f"**Manufacturer:** [{r.manufacturer}](/{ROOT}/manufacturer/{slug(r.manufacturer)}.md)",
     ]
+    if keywords := keywords_for(r, srcdir):
+        meta.append(f"**Covers:** {', '.join(keywords)}")
     parts = [
         "---\norphan: true\n"
         f"seo_title: {_yaml_str(f'{title} Python Driver ({badge}) - instro')}\n"
@@ -794,7 +844,7 @@ def library_pages(records: list[InstrumentRecord], srcdir: Path) -> dict[str, st
     return pages
 
 
-def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str) -> dict[str, object]:
+def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str, keywords: list[str]) -> dict[str, object]:
     return {
         "n": r.display_name,
         "m": r.manufacturer,
@@ -810,6 +860,7 @@ def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str) -> dict
         "v": r.simulated,
         "i": thumb,
         "ic": icon,
+        "kw": keywords,
     }
 
 
@@ -904,7 +955,8 @@ def home_page(records: list[InstrumentRecord], srcdir: Path) -> str:
 
     chips = "".join(chip(t) for t in driver_types)
     data = json.dumps(
-        [_search_entry(r, home, thumbs[id(r)], icons[r.category]) for r in ordered], separators=(",", ":")
+        [_search_entry(r, home, thumbs[id(r)], icons[r.category], keywords_for(r, srcdir)) for r in ordered],
+        separators=(",", ":"),
     ).replace("</", "<\\/")
     widget = f"""
 <div class="idb" data-idb>

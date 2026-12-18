@@ -19,19 +19,22 @@
 
   var state = { q: "", drivers: new Set(), category: "", view: "type" };
 
-  // ---- index: lowercase tokens, plus the name with separators removed ("keithley2400" matches "keithley 2400")
+  // ---- index: lowercase tokens, plus the name with separators removed ("keithley2400" matches "keithley 2400").
+  // kw holds a page's optional keywords: models, families, and product names it covers ("T7", "cDAQ").
   function tokens(text) {
     return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   }
   entries.forEach(function (e) {
-    var fields = { m: e.m, mo: e.mo, cl: e.cl, ct: e.ct, t: e.t, n: e.n };
+    e.kw = e.kw || [];
+    var fields = { m: e.m, mo: e.mo, cl: e.cl, ct: e.ct, t: e.t, n: e.n, kw: e.kw.join(" ") };
     e._tok = {};
     e._all = [];
     Object.keys(fields).forEach(function (k) {
       e._tok[k] = tokens(fields[k]);
       e._all = e._all.concat(e._tok[k]);
     });
-    e._compact = (e.m + e.mo + e.cl).toLowerCase().replace(/[^a-z0-9]/g, "");
+    e._compact = [e.m + e.mo + e.cl].concat(e.kw.map(function (k) { return e.m + k; })).join(" ")
+      .toLowerCase().replace(/[^a-z0-9 ]/g, "");
     e._summary = e.s.toLowerCase();
   });
 
@@ -52,7 +55,7 @@
   function tokenScore(e, q) {
     var best = 0;
     for (var f in e._tok) {
-      var weight = f === "mo" || f === "cl" ? 1.2 : f === "m" ? 1.1 : 1;
+      var weight = f === "mo" || f === "cl" || f === "kw" ? 1.2 : f === "m" ? 1.1 : 1;
       for (var i = 0; i < e._tok[f].length; i++) {
         var t = e._tok[f][i];
         if (t === q) best = Math.max(best, 100 * weight);
@@ -88,8 +91,21 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+  // The keyword a search found the entry by, so "T7" explains why "LabJack T-series" is listed.
+  function matchedKeyword(e, qs) {
+    for (var i = 0; i < e.kw.length; i++) {
+      var kt = tokens(e.kw[i]);
+      var hit = qs.some(function (q) {
+        return kt.some(function (t) { return t.indexOf(q) === 0; });
+      });
+      if (hit) return e.kw[i];
+    }
+    return "";
+  }
+
   // The same card the build writes (render.py _card), for the ranked search results.
-  function cardHtml(e) {
+  function cardHtml(e, qs) {
+    var kw = matchedKeyword(e, qs);
     var img = e.i
       ? '<span class="idb-card-img"><img src="' + esc(e.i) + '" alt="" loading="lazy" decoding="async"></span>'
       : '<span class="idb-card-img idb-noimg"><img src="' + esc(e.ic) + '" alt="" loading="lazy" decoding="async"></span>';
@@ -97,7 +113,8 @@
       '<span class="idb-card-maker">' + esc(e.m) + '</span><span class="idb-card-model">' + esc(e.mo) + "</span></a>" +
       '<span class="idb-card-meta"><span class="idb-card-type">' + esc(e.ct) + '</span><a class="idb-card-lib" href="' +
       esc(e.lu) + '" data-driver="' + esc(e.t) + '" title="Show the instruments with a ' + esc(e.t) + ' driver">' +
-      esc(e.t) + "</a>" + (e.v ? '<span class="idb-card-sim">simulated</span>' : "") + "</span></div></div>";
+      esc(e.t) + "</a>" + (e.v ? '<span class="idb-card-sim">simulated</span>' : "") +
+      (kw ? '<span class="idb-card-kw">covers ' + esc(kw) + "</span>" : "") + "</span></div></div>";
   }
 
   // Each type tile counts what the other filters and the search leave in its type.
@@ -130,7 +147,7 @@
         if (s) hits.push({ e: e, s: s, i: i });
       });
       hits.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-      results.innerHTML = hits.map(function (h) { return cardHtml(h.e); }).join("");
+      results.innerHTML = hits.map(function (h) { return cardHtml(h.e, qs); }).join("");
       shown = hits.length;
       status.textContent = shown ? shown + (shown === 1 ? " result" : " results") : 'No instruments match "' + state.q + '". Try a manufacturer or model number.';
     } else {

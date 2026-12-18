@@ -301,6 +301,10 @@ html.dark .driver-card .sd-card-img-bottom {
 .idb-card-sim {
   font-style: italic;
 }
+.idb-card-kw {
+  font-weight: 600;
+  color: var(--sy-c-bold);
+}
 @media (prefers-reduced-motion: reduce) {
   .idb-card,
   .idb-type {
