@@ -68,6 +68,11 @@ jobs:
       - name: Static type check
         run: |
           just check-types
+      - name: Advisory type check (ty)
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        continue-on-error: true
+        run: |
+          just check-ty
       - name: Run unit tests
         run: |
           just test
