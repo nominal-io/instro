@@ -66,6 +66,13 @@ This is the complete set of `instro-contrib` drivers as of the current release.
 **Tested against**: WPS300S-150-5 (0–150 V, 0–5 A, 300 W)  
 **Protocol**: SCPI over RS-232, 9600 baud 8-N-1
 
+### Siglent SDS3034X HD oscilloscope
+
+**Class**: `SiglentSDS3034XHD`\
+**Import**: `from instro.contrib.drivers import SiglentSDS3034XHD`\
+**Tested against**: SDS3034X HD, firmware `4.8.9.1.0.3.9` and `6.8.14.1.0.4.2`\
+**Protocol**: SCPI over VXI-11 (Ethernet)
+
 Drivers should be added to this list as part of the merge which brings them into the main branch. For pre-release drivers browse [`packages/instro-contrib/instro/contrib/`](https://github.com/nominal-io/instro/tree/main/packages/instro-contrib/instro/contrib) or [this file](https://github.com/nominal-io/instro/blob/main/docs/guides/library/contrib.mdx) in the source GitHub repository.
 
 ## Graduation to core
