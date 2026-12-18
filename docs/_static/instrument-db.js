@@ -39,8 +39,9 @@
       e._tok[k] = tokens(fields[k]);
       e._all = e._all.concat(e._tok[k]);
     });
-    e._compact = [e.m + e.mo + e.cl].concat(e.kw.map(function (k) { return e.m + k; })).join(" ")
-      .toLowerCase().replace(/[^a-z0-9 ]/g, "");
+    // one block per name (maker + model, and maker + each keyword), separators removed within it but kept between
+    e._compact = [e.m + e.mo + e.cl].concat(e.kw.map(function (k) { return e.m + k; }))
+      .map(function (s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); }).join(" ");
     e._summary = e.s.toLowerCase();
   });
 
