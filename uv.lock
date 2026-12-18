@@ -1699,7 +1699,7 @@ test = [
 
 [[package]]
 name = "instro-contrib"
-version = "1.2.0"
+version = "1.3.0"
 source = { editable = "packages/instro-contrib" }
 dependencies = [
     { name = "instro" },
@@ -1710,7 +1710,7 @@ requires-dist = [{ name = "instro", editable = "." }]
 
 [[package]]
 name = "instro-daq-labjack"
-version = "1.2.0"
+version = "1.3.0"
 source = { editable = "packages/instro-daq-labjack" }
 dependencies = [
     { name = "instro" },
@@ -1725,7 +1725,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-daq-mcc"
-version = "1.2.0"
+version = "1.3.0"
 source = { editable = "packages/instro-daq-mcc" }
 dependencies = [
     { name = "instro" },
@@ -1740,7 +1740,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-daq-ni"
-version = "1.2.0"
+version = "1.3.0"
 source = { editable = "packages/instro-daq-ni" }
 dependencies = [
     { name = "instro" },
@@ -1755,7 +1755,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-ethernetip"
-version = "1.0.3"
+version = "1.1.0"
 source = { editable = "packages/instro-ethernetip" }
 dependencies = [
     { name = "instro" },
@@ -1766,7 +1766,7 @@ requires-dist = [{ name = "instro", editable = "." }]
 
 [[package]]
 name = "instro-i2c-aardvark"
-version = "1.1.0"
+version = "1.2.0"
 source = { editable = "packages/instro-i2c-aardvark" }
 dependencies = [
     { name = "instro" },
@@ -1813,7 +1813,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-pymeasure"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "packages/instro-pymeasure" }
 dependencies = [
     { name = "instro" },
@@ -1828,7 +1828,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-qcodes"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "packages/instro-qcodes" }
 dependencies = [
     { name = "instro" },
@@ -1844,7 +1844,7 @@ requires-dist = [
 
 [[package]]
 name = "instro-unstable"
-version = "1.15.0"
+version = "1.16.0"
 source = { editable = "packages/instro-unstable" }
 dependencies = [
     { name = "cantools" },
@@ -2785,7 +2785,7 @@ wheels = [
 [[package]]
 name = "nominal-sphinx-theme"
 version = "0.1.0"
-source = { git = "https://github.com/nominal-io/nominal-sphinx-theme#eb140cbf544a85ec5b1abc3063b7957d425d82c0" }
+source = { git = "https://github.com/nominal-io/nominal-sphinx-theme#badecfddf44cbbb7f658d6e4961a0f066137f389" }
 dependencies = [
     { name = "myst-parser" },
     { name = "shibuya" },
