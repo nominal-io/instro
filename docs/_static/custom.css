@@ -28,6 +28,10 @@ html.dark .driver-card .sd-card-img-bottom {
 }
 
 /* Instrument database (instrument_db extension): the gallery on /instruments/: search, type tiles, filters, and cards. */
+/* List view picks its layout by the gallery's width, which the sidebar narrows at some window widths. */
+.idb {
+  container: idb / inline-size;
+}
 .idb-bar {
   display: flex;
   gap: 0.5rem;
@@ -420,7 +424,8 @@ html.dark .driver-card .sd-card-img-bottom {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 48rem) {
+/* Too narrow for the four columns and a readable Model column: stack each row, without the heading row. */
+@container idb (max-width: 44rem) {
   .idb[data-layout="list"] .idb-card-body {
     grid-template-columns: 1fr;
     gap: 0.1rem;
