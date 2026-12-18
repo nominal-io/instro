@@ -16,8 +16,14 @@
   var typeTiles = root.querySelectorAll(".idb-type");
   var driverChips = root.querySelectorAll("[data-driver]");
   var viewChips = root.querySelectorAll("[data-view]");
+  var layoutButtons = root.querySelectorAll("[data-layout]");
+  var makerSelect = root.querySelector(".idb-maker");
+  // list view's column headings, from the first group, to head the search results too
+  var listHead = root.querySelector(".idb-list-head");
+  var listHeadHtml = listHead ? listHead.outerHTML : "";
+  var LAYOUT_KEY = "instro-instruments-layout";
 
-  var state = { q: "", drivers: new Set(), category: "", view: "type" };
+  var state = { q: "", drivers: new Set(), category: "", maker: "", view: "type", layout: "grid" };
 
   // ---- index: lowercase tokens, plus the name with separators removed ("keithley2400" matches "keithley 2400").
   // kw holds a page's optional keywords: models, families, and product names it covers ("T7", "cDAQ").
@@ -82,7 +88,8 @@
   }
 
   function passesFilters(e) {
-    return (!state.drivers.size || state.drivers.has(e.t)) && (!state.category || e.c === state.category);
+    return (!state.drivers.size || state.drivers.has(e.t)) && (!state.category || e.c === state.category) &&
+      (!state.maker || e.ms === state.maker);
   }
 
   // ---- render
@@ -122,6 +129,7 @@
     var counts = {};
     entries.forEach(function (e) {
       if (state.drivers.size && !state.drivers.has(e.t)) return;
+      if (state.maker && e.ms !== state.maker) return;
       if (qs.length && !score(e, qs)) return;
       counts[e.c] = (counts[e.c] || 0) + 1;
     });
@@ -131,6 +139,26 @@
       t.querySelector(".idb-type-count").textContent = n;
       t.setAttribute("aria-pressed", String(state.category === c));
       t.classList.toggle("is-empty", n === 0 && state.category !== c);
+    });
+  }
+
+  // Likewise each manufacturer in the dropdown, so filtering to a type shows which manufacturers make one.
+  // A manufacturer with none left can't be picked, unless it is the one picked.
+  function updateMakers(qs) {
+    if (!makerSelect) return;
+    var counts = {};
+    var total = 0;
+    entries.forEach(function (e) {
+      if (state.drivers.size && !state.drivers.has(e.t)) return;
+      if (state.category && e.c !== state.category) return;
+      if (qs.length && !score(e, qs)) return;
+      counts[e.ms] = (counts[e.ms] || 0) + 1;
+      total++;
+    });
+    Array.prototype.forEach.call(makerSelect.options, function (o) {
+      var n = o.value ? counts[o.value] || 0 : total;
+      o.textContent = o.getAttribute("data-name") + " (" + n + ")";
+      o.disabled = n === 0 && o.value !== state.maker && o.value !== "";
     });
   }
 
@@ -147,7 +175,7 @@
         if (s) hits.push({ e: e, s: s, i: i });
       });
       hits.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-      results.innerHTML = hits.map(function (h) { return cardHtml(h.e, qs); }).join("");
+      results.innerHTML = (hits.length ? listHeadHtml : "") + hits.map(function (h) { return cardHtml(h.e, qs); }).join("");
       shown = hits.length;
       status.textContent = shown ? shown + (shown === 1 ? " result" : " results") : 'No instruments match "' + state.q + '". Try a manufacturer or model number.';
     } else {
@@ -166,6 +194,7 @@
     }
 
     updateTiles(qs);
+    updateMakers(qs);
     results.hidden = !searching;
     browses.forEach(function (b) {
       b.hidden = searching || b.getAttribute("data-group") !== state.view;
@@ -179,20 +208,31 @@
     state.category = p.get("type") || "";
     state.view = p.get("by") === "manufacturer" ? "manufacturer" : "type";
     state.drivers = new Set((p.get("driver") || "").split(",").filter(Boolean));
+    var maker = p.get("maker") || "";
+    state.maker = makerSelect && makerSelect.querySelector('option[value="' + CSS.escape(maker) + '"]') ? maker : "";
+    // the layout is a preference: the URL wins (a shared link), else the last one picked here
+    var saved = "";
+    try { saved = localStorage.getItem(LAYOUT_KEY) || ""; } catch (err) { /* storage blocked */ }
+    state.layout = (p.get("layout") || saved) === "list" ? "list" : "grid";
   }
   function writeUrl() {
     var p = new URLSearchParams();
     if (state.q) p.set("q", state.q);
     if (state.category) p.set("type", state.category);
     if (state.drivers.size) p.set("driver", Array.from(state.drivers).join(","));
+    if (state.maker) p.set("maker", state.maker);
     if (state.view === "manufacturer") p.set("by", "manufacturer");
+    if (state.layout === "list") p.set("layout", "list");
     var qs = p.toString();
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (err) { /* sandboxed */ }
   }
   function syncControls() {
     input.value = state.q;
+    if (makerSelect) makerSelect.value = state.maker;
     driverChips.forEach(function (c) { c.setAttribute("aria-pressed", String(state.drivers.has(c.getAttribute("data-driver")))); });
     viewChips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.getAttribute("data-view") === state.view)); });
+    layoutButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-layout") === state.layout)); });
+    root.setAttribute("data-layout", state.layout);
   }
   function update() { syncControls(); render(); writeUrl(); }
 
@@ -215,6 +255,20 @@
   });
   viewChips.forEach(function (c) {
     c.addEventListener("click", function () { state.view = c.getAttribute("data-view"); update(); });
+  });
+  // the toggle and the manufacturer filter need this script, so the page shows them only once the script runs
+  var layoutGroup = root.querySelector(".idb-layout");
+  if (layoutGroup) layoutGroup.hidden = false;
+  if (makerSelect) {
+    makerSelect.hidden = false;
+    makerSelect.addEventListener("change", function () { state.maker = makerSelect.value; update(); });
+  }
+  layoutButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.layout = b.getAttribute("data-layout");
+      try { localStorage.setItem(LAYOUT_KEY, state.layout); } catch (err) { /* storage blocked */ }
+      update();
+    });
   });
   // a library tag on a card filters to that library (and clears the filter when it is the only one on), then brings
   // the filters into view; without JavaScript it is a link to the library's page
