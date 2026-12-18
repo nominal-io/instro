@@ -10,6 +10,8 @@ myst:
 {.lead}
 An open-source, vendor-agnostic Python library for interfacing with test equipment.
 
+This example reads a voltage from a LabJack T-series DAQ. To use an NI DAQ instead, swap in the commented-out `NIDAQDriver` lines and use an NI channel name, such as `Dev1/ai0`. Other types of instrument work the same way, with a class such as [`InstroPSU`](/psu.md) and a driver for your hardware.
+
 ```python
 from instro.drivers import LabJackTSeriesDriver
 # from instro.drivers import NIDAQDriver
