@@ -212,6 +212,130 @@ psu = InstroPSU(
 
 See [Publishers: plot with Plotly](/examples/publishers/publish_plotly.md) for a full example.
 
+### {py:obj}`DuckDBPublisher <instro.lib.publishers.duckdb_publisher.DuckDBPublisher>`
+
+Records measurements and commands to one [DuckDB](https://duckdb.org) file that you query with SQL. If the file exists, the publisher appends to it. Rows are written in batches, and the file is checkpointed on close.
+
+**Constructor Parameters:**
+
+```python
+DuckDBPublisher(
+    path: str | Path | None = None,   # Database file; defaults to ./instro-measurements/instro-<UTC time>.duckdb
+    *,
+    flush_rows: int = 10_000,         # Write a batch after this many buffered rows
+    flush_interval: float = 1.0,      # Or after this many seconds
+)
+```
+
+`DuckDBPublisher` requires the `storage` optional dependency: `pip install "instro[storage]"`.
+
+**Example:**
+
+```python
+from instro import InstroPSU
+from instro.drivers import SimulatedPSU
+from instro.lib import DuckDBPublisher
+
+psu = InstroPSU(
+    name="myPSU",
+    driver=SimulatedPSU("TCPIP0::127.0.0.1::5025::SOCKET"),
+    num_channels=2,
+    publishers=[DuckDBPublisher("./capture.duckdb")],
+)
+```
+
+**Tradeoffs:**
+- One process writes the file at a time. Open it from another process only after the publisher closes.
+- A crash loses the rows not yet written. For long unattended captures, use `ParquetPublisher`.
+
+The file holds the tables `samples`, `batches`, `channels` and `file_info`, and the `records` view described in [Recording format](#recording-format). See [Publishers: publish DuckDB](/examples/publishers/publish_duckdb.md) for a full example.
+
+### {py:obj}`ParquetPublisher <instro.lib.publishers.parquet_publisher.ParquetPublisher>`
+
+Records measurements and commands to a directory of [Parquet](https://parquet.apache.org) files. It starts a new `part-NNNNN.parquet` file (zstd compressed) when the current one reaches a row or time limit.
+
+**Constructor Parameters:**
+
+```python
+ParquetPublisher(
+    directory: str | Path | None = None,   # Dataset directory; defaults to ./instro-measurements/instro-<UTC time>/
+    *,
+    max_rows_per_file: int = 1_000_000,    # Start a new part file after this many rows
+    max_file_seconds: float = 60.0,        # Or after this many seconds
+)
+```
+
+`ParquetPublisher` requires the `storage` optional dependency: `pip install "instro[storage]"`.
+
+**Example:**
+
+```python
+from instro import InstroPSU
+from instro.drivers import SimulatedPSU
+from instro.lib import ParquetPublisher
+
+psu = InstroPSU(
+    name="myPSU",
+    driver=SimulatedPSU("TCPIP0::127.0.0.1::5025::SOCKET"),
+    num_channels=2,
+    publishers=[ParquetPublisher("./capture")],
+)
+```
+
+**Tradeoffs:**
+- Every part file you can see is complete, so you can read the directory while the capture runs, and from several processes.
+- A crash loses at most the rows still in the in-memory buffer.
+- Each part file uses the `records` schema in [Recording format](#recording-format). The directory also holds `_instro.json`, which records the schema version.
+
+See [Publishers: publish Parquet](/examples/publishers/publish_parquet.md) for a full example.
+
+### Which publisher to use
+
+- Upload to Nominal later: `FilePublisher` with `avro`.
+- Query locally with SQL: `DuckDBPublisher`.
+- Long unattended captures, or several processes: `ParquetPublisher`.
+
+## Recording format
+
+`DuckDBPublisher` and `ParquetPublisher` share one schema. It is a stable contract: `schema_version` is 1, and a change that breaks readers raises it. The version is stored in the DuckDB `file_info` table and in `_instro.json`.
+
+Both formats expose one row per sample in a long table named `records`. In the DuckDB file, `records` is a view over the normalized tables. In a Parquet dataset, each part file holds `records` rows.
+
+| Column | Type | Description |
+|---|---|---|
+| `timestamp_ns` | int64 | Sample time, in nanoseconds since the Unix epoch. |
+| `channel` | string | Channel name. |
+| `record_kind` | string | `measurement` or `command`. |
+| `value_float64` | float64 | Value of a numeric channel; null for a string channel. |
+| `value_string` | string | Value of a string channel; null for a numeric channel. |
+| `tags_json` | string | Tags of the published record as a JSON object; null when there are none. |
+| `ingest_seq` | int64 | Position of the published record, counting from 0. Samples from one `Measurement` share it. |
+| `ingest_time_ns` | int64 | Time the publisher received the record, in nanoseconds since the Unix epoch. |
+
+A channel is either numeric or string, and keeps that type for the whole recording. Exactly one of `value_float64` and `value_string` is non-null in each row.
+
+The DuckDB tables `samples`, `batches` and `channels` use the same names as instro-ui recordings, with fewer columns. Read `records` in any of these ways:
+
+```python
+import duckdb
+
+con = duckdb.connect("./capture.duckdb", read_only=True)
+df = con.sql(
+    "SELECT timestamp_ns, value_float64 FROM records WHERE channel = 'myPSU.ch1.current'"
+).df()
+
+# A Parquet dataset reads the same way
+df = duckdb.sql("SELECT * FROM read_parquet('./capture/part-*.parquet')").df()
+```
+
+```python
+import pandas as pd
+import polars as pl
+
+df = pd.read_parquet("./capture")
+lf = pl.scan_parquet("./capture/part-*.parquet")
+```
+
 ## Attaching Publishers
 {py:obj}`Publishers <instro.lib.publishers.publisher.Publisher>`   can be attached after Instrument construction also.
 
