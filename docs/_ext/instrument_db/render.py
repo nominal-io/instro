@@ -10,12 +10,16 @@ import ast
 import html
 import json
 import posixpath
+import re
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
+import yaml
+
 from .mock import QUANTITIES, workbook_svg
 from .records import InstrumentRecord, category_title, slug
+from .type_icons import type_icon
 
 ROOT = "instruments"  # docs folder of the whole section
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".svg")
@@ -392,6 +396,51 @@ def _image(r: InstrumentRecord, srcdir: Path) -> str | None:
     return next((c for c in candidates if (srcdir / c).is_file()), None)
 
 
+KEYWORDS_FILE = "_data/instrument_keywords.yaml"
+_FRONT_MATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.DOTALL)
+
+
+def _keyword_list(value: object, where: str) -> list[str]:
+    if isinstance(value, (str, int, float)):  # YAML reads a bare model number such as 2401 as a number
+        value = [value]
+    if not isinstance(value, list) or not all(isinstance(v, (str, int, float)) for v in value):
+        raise ValueError(f"instrument_db: {where}: keywords must be a string or a list of strings")
+    return [str(v).strip() for v in value if str(v).strip()]
+
+
+def _keywords_file(path: Path) -> dict[str, list[str]]:
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"instrument_db: {path.name}: expected a mapping of <driver_type>/<id> to keywords")
+    return {str(k): _keyword_list(v, f"{path.name}: {k}") for k, v in data.items()}
+
+
+def _page_keywords(path: Path) -> list[str]:
+    if not path.is_file():
+        return []
+    match = _FRONT_MATTER.match(path.read_text(encoding="utf-8"))
+    meta = (yaml.safe_load(match.group(1)) if match else None) or {}
+    return _keyword_list(meta.get("keywords", []), path.name) if isinstance(meta, dict) else []
+
+
+def keywords_for(r: InstrumentRecord, srcdir: Path) -> list[str]:
+    """Extra search terms for an instrument: models, families, and product names it covers that its name doesn't.
+
+    Optional. An instro driver lists them in its page's front matter (``keywords: [T4, T7, T8]`` in
+    ``docs/<category>/<ClassName>.md``); any instrument can also be listed in ``_data/instrument_keywords.yaml``
+    under ``<driver_type>/<id>``. Both are read at build time, so they need no snapshot refresh.
+    """
+    words = _keywords_file(srcdir / KEYWORDS_FILE).get(f"{r.driver_type}/{r.id}", [])
+    if r.driver_type == "instro":
+        words = words + _page_keywords(srcdir / r.category / f"{r.name}.md")
+    unique: dict[str, str] = {}
+    for w in words:
+        unique.setdefault(w.lower(), w)
+    return list(unique.values())
+
+
 def _registration() -> list[str]:
     """The code that creates a bench's asset, dataset and run."""
     return [
@@ -576,6 +625,8 @@ def stub_page(r: InstrumentRecord, srcdir: Path) -> str:
         f"**Type:** [{category_title(r.category)}](/{ROOT}/type/{slug(r.category)}.md)",
         f"**Manufacturer:** [{r.manufacturer}](/{ROOT}/manufacturer/{slug(r.manufacturer)}.md)",
     ]
+    if keywords := keywords_for(r, srcdir):
+        meta.append(f"**Covers:** {', '.join(keywords)}")
     parts = [
         "---\norphan: true\n"
         f"seo_title: {_yaml_str(f'{title} Python Driver ({badge}) - instro')}\n"
@@ -681,27 +732,6 @@ def manufacturer_pages(records: list[InstrumentRecord]) -> dict[str, str]:
 
 THUMB_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg")
 TYPE_ICON_DIR = "_static/instrument-types"  # one line drawing per category, for instruments with no photo
-# The picture on each type tile: the instrument (by id) that shows its category best. A category not listed here,
-# or whose instrument has no picture, uses its first instrument that has one.
-TILE_PHOTOS = {
-    "psu": "rigoldp800",
-    "dmm": "keysight34461a",
-    "scope": "keysight1200x",
-    "awg": "keysight33521b",
-    "eload": "rigoldl30xx",
-    "daq": "dewesoftx",
-    "flowcontroller": "alicatmc",
-    "spectrum": "agilent-agilente4408b",
-    "vna": "hp-hp8753e",
-    "rf": "agilent-agilent8257d",
-    "temperature": "lakeshore-lakeshore224",
-    "lockin": "srs-sr830",
-    "laser": "toptica-ibeamsmart",
-    "pressure": "mksinst-mks937b",
-    "motion": "newport-esp300",
-}
-
-
 def _thumb(r: InstrumentRecord, srcdir: Path, home: str) -> str:
     """URL of the gallery picture, relative to the home page: the device's photo, else its type's line drawing.
 
@@ -794,10 +824,11 @@ def library_pages(records: list[InstrumentRecord], srcdir: Path) -> dict[str, st
     return pages
 
 
-def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str) -> dict[str, object]:
+def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str, keywords: list[str]) -> dict[str, object]:
     return {
         "n": r.display_name,
         "m": r.manufacturer,
+        "ms": slug(r.manufacturer),
         "mo": r.model,
         "cl": r.name,
         "c": r.category,
@@ -810,6 +841,7 @@ def _search_entry(r: InstrumentRecord, home: str, thumb: str, icon: str) -> dict
         "v": r.simulated,
         "i": thumb,
         "ic": icon,
+        "kw": keywords,
     }
 
 
@@ -839,11 +871,18 @@ def _card(i: int, r: InstrumentRecord, home: str, thumb: str, icon: str) -> str:
     )
 
 
-def _type_tile(category: str, count: int, href: str, thumb: str) -> str:
+# The column headings over list view's rows, hidden in grid view. instrument-db.js copies them over search results.
+LIST_HEAD = (
+    '<div class="idb-list-head" aria-hidden="true"><span>Manufacturer</span><span>Model</span>'
+    '<span class="idb-list-head-meta"><span>Type</span><span>Library</span></span></div>'
+)
+
+
+def _type_tile(category: str, count: int, href: str) -> str:
     e = html.escape
     return (
         f'<a class="idb-type" href="{e(href)}" data-category="{e(category)}" aria-pressed="false">'
-        f'<span class="idb-type-img"><img src="{e(thumb)}" alt="" loading="lazy" decoding="async"></span>'
+        f"{type_icon(category)}"
         f'<span class="idb-type-name">{e(category_title(category))}</span>'
         f'<span class="idb-type-count">{count}</span></a>'
     )
@@ -872,25 +911,23 @@ def home_page(records: list[InstrumentRecord], srcdir: Path) -> str:
         cards = "".join(card(r) for r in rs)
         return (
             f'<section class="idb-group"><h2 class="idb-group-title"><a href="{e(href)}">{e(title)}</a>'
-            f'<span class="idb-count-chip">{len(rs)}</span></h2><div class="idb-grid">{cards}</div></section>'
+            f'<span class="idb-count-chip">{len(rs)}</span></h2><div class="idb-grid">{LIST_HEAD}{cards}</div></section>'
         )
 
     cats = sorted(by_type, key=lambda c: (c == "other", category_title(c)))
     types_html = "".join(section(category_title(c), rel_url(home, f"{ROOT}/type/{slug(c)}"), by_type[c]) for c in cats)
+    makers = sorted(by_maker, key=lambda s: by_maker[s][0].manufacturer.lower())
     makers_html = "".join(
-        section(by_maker[s][0].manufacturer, rel_url(home, f"{ROOT}/manufacturer/{s}"), by_maker[s])
-        for s in sorted(by_maker, key=lambda s: by_maker[s][0].manufacturer.lower())
+        section(by_maker[s][0].manufacturer, rel_url(home, f"{ROOT}/manufacturer/{s}"), by_maker[s]) for s in makers
+    )
+    # the manufacturer filter lists every manufacturer; instrument-db.js keeps each one's count up to date
+    maker_options = "".join(
+        f'<option value="{e(s)}" data-name="{e(by_maker[s][0].manufacturer)}">'
+        f"{e(by_maker[s][0].manufacturer)} ({len(by_maker[s])})</option>"
+        for s in makers
     )
 
-    def tile_picture(category: str) -> str:
-        """The category's chosen photo (``TILE_PHOTOS``), else its first real photo, else its line drawing."""
-        wanted = TILE_PHOTOS.get(category)
-        records = sorted(by_type[category], key=lambda r: r.id != wanted)  # the chosen one first, order kept
-        return next((thumbs[id(r)] for r in records if thumbs[id(r)] and not r.simulated), icons[category])
-
-    tiles = "".join(
-        _type_tile(c, len(by_type[c]), rel_url(home, f"{ROOT}/type/{slug(c)}"), tile_picture(c)) for c in cats
-    )
+    tiles = "".join(_type_tile(c, len(by_type[c]), rel_url(home, f"{ROOT}/type/{slug(c)}")) for c in cats)
     driver_types = sorted({r.driver_type for r in ordered}, key=lambda t: (t != "instro", t))
     counts = {t: sum(1 for r in ordered if r.driver_type == t) for t in driver_types}
 
@@ -904,7 +941,8 @@ def home_page(records: list[InstrumentRecord], srcdir: Path) -> str:
 
     chips = "".join(chip(t) for t in driver_types)
     data = json.dumps(
-        [_search_entry(r, home, thumbs[id(r)], icons[r.category]) for r in ordered], separators=(",", ":")
+        [_search_entry(r, home, thumbs[id(r)], icons[r.category], keywords_for(r, srcdir)) for r in ordered],
+        separators=(",", ":"),
     ).replace("</", "<\\/")
     widget = f"""
 <div class="idb" data-idb>
@@ -913,9 +951,14 @@ def home_page(records: list[InstrumentRecord], srcdir: Path) -> str:
   </div>
   <div class="idb-libs"><span class="idb-libs-label">Python library</span>
     <div class="idb-chips" role="group" aria-label="Python library">{chips}</div>
-    <a class="idb-libs-all" href="{rel_url(home, f"{ROOT}/library/index")}">About each library</a></div>
+    <a class="idb-libs-all" href="{rel_url(home, f"{ROOT}/library/index")}">About each library</a>
+    <select class="idb-maker" aria-label="Manufacturer" hidden><option value="" data-name="All manufacturers">All manufacturers ({len(ordered)})</option>{maker_options}</select></div>
   <div class="idb-types" role="group" aria-label="Instrument type">{tiles}</div>
   <div class="idb-controls">
+    <div class="idb-layout" role="group" aria-label="Layout" hidden>
+      <button type="button" class="idb-layout-btn" data-layout="grid" aria-pressed="true" aria-label="Grid view" title="Grid view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg></button>
+      <button type="button" class="idb-layout-btn" data-layout="list" aria-pressed="false" aria-label="List view" title="List view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2" width="13" height="2.5" rx="1"/><rect x="1.5" y="6.75" width="13" height="2.5" rx="1"/><rect x="1.5" y="11.5" width="13" height="2.5" rx="1"/></svg></button>
+    </div>
     <div class="idb-view" role="group" aria-label="Group by">
       <button type="button" class="idb-chip" data-view="type" aria-pressed="true">By type</button>
       <button type="button" class="idb-chip" data-view="manufacturer" aria-pressed="false">By manufacturer</button>
