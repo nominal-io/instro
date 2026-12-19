@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.28.0](https://github.com/nominal-io/instro/compare/instro-v1.27.0...instro-v1.28.0) (2026-12-19)
+
+
+### Features
+
+* **lib:** catalog installed drivers for construction and description ([#824](https://github.com/nominal-io/instro/issues/824)) ([10edf47](https://github.com/nominal-io/instro/commit/10edf47613b8c77ad4891bc57a691fe074b124f6))
+* **lib:** describe instrument methods and invoke them with JSON arguments ([#823](https://github.com/nominal-io/instro/issues/823)) ([9efea79](https://github.com/nominal-io/instro/commit/9efea795358c8ffdca361ee5f13494da279fa00a))
+
+
+### Bug Fixes
+
+* **modbus:** serialize device open and close on the transport lock ([#822](https://github.com/nominal-io/instro/issues/822)) ([5de51d0](https://github.com/nominal-io/instro/commit/5de51d0e0dc3c6b6dbf9a3040a25fc7426c1763f))
+
 ## [1.27.0](https://github.com/nominal-io/instro/compare/instro-v1.26.0...instro-v1.27.0) (2026-12-15)
 
 
