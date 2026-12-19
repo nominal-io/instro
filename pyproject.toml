@@ -61,6 +61,7 @@ contrib = ["instro-contrib"]
 unstable = ["instro-unstable"]
 pymeasure = ["instro-pymeasure"]
 qcodes = ["instro-qcodes; python_version < '3.15'"]
+openhtf = ["instro-openhtf"]
 # Plotly publisher; anywidget backs go.FigureWidget for live notebook plots
 plot = ["plotly>=6.0", "anywidget>=0.11"]
 all = [
@@ -109,6 +110,7 @@ dev = [
     "instro-contrib",
     "instro-pymeasure",
     "instro-qcodes; python_version < '3.15'",
+    "instro-openhtf",
 ]
 test = [
     "asyncua>=2,<3",
@@ -153,6 +155,7 @@ instro-unstable = { workspace = true }
 instro-contrib = { workspace = true }
 instro-pymeasure = { workspace = true }
 instro-qcodes = { workspace = true }
+instro-openhtf = { workspace = true }
 
 [tool.uv.workspace]
 members = [
@@ -167,6 +170,7 @@ members = [
     "packages/instro-contrib",
     "packages/instro-pymeasure",
     "packages/instro-qcodes",
+    "packages/instro-openhtf",
 ]
 
 [tool.ruff]
@@ -222,12 +226,18 @@ mypy_path = [
     "packages/instro-contrib",
     "packages/instro-pymeasure",
     "packages/instro-qcodes",
+    "packages/instro-openhtf",
 ]
-packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explorer", "instro.pymeasure", "instro.qcodes"]
+packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explorer", "instro.pymeasure", "instro.qcodes", "instro.sequencer"]
 
 [[tool.mypy.overrides]]
 # pymeasure ships no type information
 module = ["pymeasure", "pymeasure.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# openhtf ships no py.typed
+module = ["openhtf", "openhtf.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
