@@ -36,6 +36,7 @@ jobs:
       - name: Install Rust
         run: rustup show
       - name: Install cargo-nextest
+        if: matrix.python-version == '3.13'
         uses: taiki-e/install-action@7623a79cdfecb99d681017af368ca353d9f49bb5 # v2.87.19
         with:
           tool: cargo-nextest
@@ -68,9 +69,22 @@ jobs:
       - name: Static type check
         run: |
           just check-types
-      - name: Run unit tests
+      - name: Run Python tests
         run: |
-          just test
+          just test-python
+      # The Rust integration tests start a Python simulator, so they run here, not in rust-check.
+      - name: Run Rust tests
+        if: matrix.python-version == '3.13'
+        run: |
+          just test-rust
+      - name: Run EtherNet/IP binding tests
+        run: |
+          just eip-bindings-test
+      # The wheel is abi3 and the sdist does not depend on the interpreter, so one Python version per OS covers both.
+      - name: Run EtherNet/IP packaging smoke tests
+        if: matrix.python-version == '3.13'
+        run: |
+          just eip-sdist-smoke-test eip-wheel-smoke-test
 
   rust-check:
     runs-on: ${{ matrix.os }}
