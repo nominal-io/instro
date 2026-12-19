@@ -249,7 +249,7 @@ html_theme_options = theme_options(
     github_url="https://github.com/nominal-io/instro",
     light_logo="_static/logo/instro-logo-solid-black.svg",
     dark_logo="_static/logo/instro-logo-solid-white.svg",
-    discord_url="https://discord.gg/nN4RzhQkr",
+    discord_url="https://discord.gg/9jsv3SreJA",
     # section tabs; the sidebar follows them (nominal_sphinx_theme)
     nav_links=[
         {"title": "Guides", "url": "index"},
