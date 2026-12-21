@@ -433,3 +433,18 @@ def test_keywords_from_the_driver_page_and_the_data_file_reach_search_and_the_st
         "Keithley2400": ["2401"],
     }
     assert "**Covers:** dsox1204g, DSOX1202A, EDUX1052A" in stub_page(_scope(), tmp_path)
+
+
+def test_empty_or_boolean_keywords_do_not_break_the_build(tmp_path):
+    (tmp_path / "scope").mkdir()
+    (tmp_path / "scope/Keysight1200X.md").write_text("---\ncard: Keysight 1200X\nkeywords:\n---\n")
+    (tmp_path / "_data").mkdir()
+    (tmp_path / "_data/instrument_keywords.yaml").write_text("instro/keysight1200x: [T7, yes]\n")
+
+    with pytest.raises(ValueError, match="keywords must be"):
+        home_page([_scope()], tmp_path)
+
+    (tmp_path / "_data/instrument_keywords.yaml").write_text("instro/keysight1200x: [T7]\n")
+    page = home_page([_scope()], tmp_path)
+    data = json.loads(page.split('id="idb-data">', 1)[1].split("</script>", 1)[0])
+    assert data[0]["kw"] == ["T7"]

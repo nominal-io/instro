@@ -401,9 +401,15 @@ _FRONT_MATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.DOTA
 
 
 def _keyword_list(value: object, where: str) -> list[str]:
-    if isinstance(value, (str, int, float)):  # YAML reads a bare model number such as 2401 as a number
+    if value is None:  # ``keywords:`` with nothing after it
+        return []
+
+    def is_word(v: object) -> bool:  # bool is an int subclass: an unquoted yes/no/true must not become "True"
+        return isinstance(v, (str, int, float)) and not isinstance(v, bool)
+
+    if is_word(value):  # YAML reads a bare model number such as 2401 as a number
         value = [value]
-    if not isinstance(value, list) or not all(isinstance(v, (str, int, float)) for v in value):
+    if not isinstance(value, list) or not all(is_word(v) for v in value):
         raise ValueError(f"instrument_db: {where}: keywords must be a string or a list of strings")
     return [str(v).strip() for v in value if str(v).strip()]
 
@@ -422,7 +428,7 @@ def _page_keywords(path: Path) -> list[str]:
         return []
     match = _FRONT_MATTER.match(path.read_text(encoding="utf-8"))
     meta = (yaml.safe_load(match.group(1)) if match else None) or {}
-    return _keyword_list(meta.get("keywords", []), path.name) if isinstance(meta, dict) else []
+    return _keyword_list(meta.get("keywords"), path.name) if isinstance(meta, dict) else []
 
 
 def keywords_for(r: InstrumentRecord, srcdir: Path) -> list[str]:

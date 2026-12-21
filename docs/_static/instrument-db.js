@@ -101,11 +101,13 @@
   }
   // The keyword a search found the entry by, so "T7" explains why "LabJack T-series" is listed.
   function matchedKeyword(e, qs) {
+    // a query token the entry's own name/model/etc. already matches doesn't count: that's not why a keyword is listed
+    var own = [];
+    Object.keys(e._tok).forEach(function (k) { if (k !== "kw") own = own.concat(e._tok[k]); });
+    var startsWith = function (q) { return function (t) { return t.indexOf(q) === 0; }; };
     for (var i = 0; i < e.kw.length; i++) {
       var kt = tokens(e.kw[i]);
-      var hit = qs.some(function (q) {
-        return kt.some(function (t) { return t.indexOf(q) === 0; });
-      });
+      var hit = qs.some(function (q) { return !own.some(startsWith(q)) && kt.some(startsWith(q)); });
       if (hit) return e.kw[i];
     }
     return "";
