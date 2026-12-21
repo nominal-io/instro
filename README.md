@@ -14,7 +14,6 @@ An open-source, vendor-agnostic Python library for interfacing with test equipme
 [![Downloads](https://img.shields.io/pepy/dt/instro?color=419B55&label=downloads)](https://pypi.org/project/instro/)
 [![Docs](https://img.shields.io/badge/docs-instro.nominal.io-419B55)](https://instro.nominal.io)
 [![Reference](https://img.shields.io/badge/reference-instro.nominal.io-419B55)](https://instro.nominal.io/ref/)
-[![Community](https://img.shields.io/badge/community-community.instro.nominal.io-419B55)](https://community.instro.nominal.io)
 [![Discord](https://img.shields.io/badge/discord-join-419B55?logo=discord&logoColor=white)](https://discord.gg/9jsv3SreJA)
 
 ## Quickstart
