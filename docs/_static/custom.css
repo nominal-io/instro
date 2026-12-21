@@ -28,6 +28,10 @@ html.dark .driver-card .sd-card-img-bottom {
 }
 
 /* Instrument database (instrument_db extension): the gallery on /instruments/: search, type tiles, filters, and cards. */
+/* List view picks its layout by the gallery's width, which the sidebar narrows at some window widths. */
+.idb {
+  container: idb / inline-size;
+}
 .idb-bar {
   display: flex;
   gap: 0.5rem;
@@ -43,6 +47,7 @@ html.dark .driver-card .sd-card-img-bottom {
   border: 1px solid var(--sy-c-border);
   border-radius: 0.6rem;
 }
+.idb-maker:focus-visible,
 .idb-search:focus-visible,
 .idb-chip:focus-visible,
 .idb-type:focus-visible,
@@ -56,25 +61,22 @@ html.dark .driver-card .sd-card-img-bottom {
   background-image: none;
 }
 
-/* Type tiles: one per category, a photo above its name and count. They filter the gallery. */
+/* Type tiles: one small brick per category, an icon before its name and count. They filter the gallery. */
 .idb-types {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin: 0 0 1rem;
 }
 .idb-type {
-  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.5rem 0.4rem 1.6rem; /* room under the name for the count in the corner */
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.4rem;
   color: var(--sy-c-text);
-  text-align: center;
   background: transparent;
   border: 1px solid var(--sy-c-border);
-  border-radius: 0.6rem;
+  border-radius: 999px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .idb-type:hover {
@@ -87,37 +89,24 @@ html.dark .driver-card .sd-card-img-bottom {
 .idb-type.is-empty {
   opacity: 0.45;
 }
-.idb-type-img {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 3.1rem;
-  overflow: hidden;
+/* a little larger than the name beside it */
+.idb-type-icon {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--sy-c-light);
 }
-.idb-type-img img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 2.9rem;
-  margin: 0;
-  object-fit: contain;
+.idb-type[aria-pressed="true"] .idb-type-icon {
+  color: var(--sy-c-bold);
 }
 .idb-type-name {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.25;
 }
 .idb-type-count {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  min-width: 1.6rem;
-  padding: 0.1rem 0.45rem;
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
-  line-height: 1.35;
-  text-align: center;
-  color: var(--sy-c-text);
-  background: color-mix(in srgb, var(--sy-c-bold) 10%, var(--sy-c-background));
+  opacity: 0.7;
 }
 
 .idb-controls {
@@ -301,6 +290,10 @@ html.dark .driver-card .sd-card-img-bottom {
 .idb-card-sim {
   font-style: italic;
 }
+.idb-card-kw {
+  font-weight: 600;
+  color: var(--sy-c-bold);
+}
 @media (prefers-reduced-motion: reduce) {
   .idb-card,
   .idb-type {
@@ -310,15 +303,7 @@ html.dark .driver-card .sd-card-img-bottom {
     transform: none;
   }
 }
-@media (max-width: 62rem) {
-  .idb-types {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
 @media (max-width: 48rem) {
-  .idb-types {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .idb-grid {
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   }
@@ -327,6 +312,156 @@ html.dark .driver-card .sd-card-img-bottom {
   }
   .idb-card-img img {
     max-height: 5.75rem;
+  }
+}
+
+/* Grid | list toggle: two icon buttons, shown once instrument-db.js runs (it sets .idb[data-layout]). */
+.idb-layout {
+  display: flex;
+  margin-right: auto;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.idb-layout[hidden] {
+  display: none;
+}
+.idb-layout-btn {
+  display: grid;
+  place-items: center;
+  padding: 0.3rem 0.55rem;
+  color: var(--sy-c-light);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.idb-layout-btn + .idb-layout-btn {
+  border-left: 1px solid var(--sy-c-border);
+}
+.idb-layout-btn svg {
+  fill: currentColor;
+}
+.idb-layout-btn:hover {
+  color: var(--sy-c-bold);
+}
+.idb-layout-btn[aria-pressed="true"] {
+  color: var(--sy-c-background);
+  background: var(--sy-c-bold);
+}
+.idb-layout-btn:focus-visible {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: -2px;
+}
+
+/* List view: one compact row per instrument (name, type, library) and no pictures, so more fit on screen. */
+.idb[data-layout="list"] .idb-group {
+  margin-bottom: 1.25rem;
+}
+.idb[data-layout="list"] .idb-group-title {
+  margin-bottom: 0;
+}
+.idb[data-layout="list"] .idb-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.idb[data-layout="list"] .idb-card {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+.idb[data-layout="list"] .idb-card:hover {
+  transform: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--sy-c-bold) 5%, transparent);
+}
+.idb[data-layout="list"] .idb-card-img {
+  display: none;
+}
+/* A table: every row and the heading row share the columns manufacturer, model, then type and library. */
+.idb-list-head {
+  display: none;
+}
+.idb[data-layout="list"] .idb-card-body,
+.idb[data-layout="list"] .idb-list-head {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr) minmax(0, 22rem);
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.3rem 0.5rem;
+}
+.idb[data-layout="list"] .idb-list-head {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sy-c-light);
+  border-bottom: 1px solid var(--sy-c-border);
+}
+.idb[data-layout="list"] .idb-card-link {
+  grid-column: 1 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: normal;
+  align-items: baseline;
+}
+.idb[data-layout="list"] .idb-card-link:focus-visible::after {
+  border-radius: 0;
+}
+.idb[data-layout="list"] .idb-card-model {
+  font-size: 0.92rem;
+}
+.idb[data-layout="list"] .idb-card-meta,
+.idb[data-layout="list"] .idb-list-head-meta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0;
+}
+.idb[data-layout="list"] .idb-card-type,
+.idb[data-layout="list"] .idb-list-head-meta > :first-child {
+  flex: 0 0 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Too narrow for the four columns and a readable Model column: stack each row, without the heading row. */
+@container idb (max-width: 44rem) {
+  .idb[data-layout="list"] .idb-card-body {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+  .idb[data-layout="list"] .idb-card-link {
+    grid-column: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+  .idb[data-layout="list"] .idb-list-head {
+    display: none;
+  }
+  .idb[data-layout="list"] .idb-card-type {
+    flex-basis: auto;
+  }
+}
+/* In list view, a row's photo shows above it on hover. Instruments with only a line drawing show nothing. */
+@media (hover: hover) {
+  .idb[data-layout="list"] .idb-card {
+    overflow: visible;
+  }
+  .idb[data-layout="list"] .idb-card:hover {
+    z-index: 2;
+  }
+  .idb[data-layout="list"] .idb-card:hover .idb-card-img:not(.idb-noimg) {
+    display: grid;
+    position: absolute;
+    left: 0.8rem;
+    bottom: calc(100% - 0.35rem);
+    width: 11rem;
+    background: var(--sy-c-background);
+    border: 1px solid var(--sy-c-border);
+    border-radius: 0.6rem;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+    pointer-events: none;
   }
 }
 
@@ -360,6 +495,18 @@ html:has(.idb) .sy-rside {
 }
 .idb-libs-all {
   font-size: 0.85rem;
+}
+/* the manufacturer filter, at the end of the library row, as tall as the library chips */
+.idb-maker {
+  max-width: 100%;
+  margin-left: auto;
+  padding: 0.2rem 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--sy-c-text);
+  background: var(--sy-c-background);
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.4rem;
 }
 
 /* A library's landing page (instruments/library/<name>/): the same cards, without the filters. */

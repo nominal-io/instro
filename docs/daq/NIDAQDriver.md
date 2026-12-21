@@ -2,6 +2,7 @@
 orphan: true
 card: National Instruments
 image: NIDAQDriver.png
+keywords: [cDAQ, CompactDAQ, C Series, PXI, PXIe]
 ---
 
 # NIDAQDriver
