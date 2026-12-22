@@ -262,7 +262,6 @@ html_theme_options = theme_options(
     nav_socials=[
         "github",
         "discord",
-        {"name": "Forum", "url": "https://community.instro.nominal.io", "icon": "lucide:messages-square"},
     ],
     # left nav lists pages only; generated class pages are reached from their tables
     toctree_maxdepth=1,
