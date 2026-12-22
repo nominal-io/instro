@@ -1784,10 +1784,10 @@
  },
  "qcodes/keysight-keysightn5173b": {
   "status": "found",
-  "page": "https://www.transcat.com/rent-keysight-agilent-n5183b-520-mxg-x-series-microwave-analog-signal-generator",
-  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-technologies-n5138b-600x600_69b976996ed5a.png",
-  "credit": "Keysight product photo via Transcat",
-  "note": "Keysight MXG analog signal generator (N5183B listing), three-quarter view, RGBA PNG on white. 600x600; the unit fills about half the frame."
+  "page": "https://www.avalontest.com/keysight-n5173b-exg-x-series-microwave-analog-signal-generator",
+  "image_url": "https://www.avalontest.com/images/thumbs/0005557_keysight-n5173b-exg-x-series-microwave-analog-signal-generator.png",
+  "credit": "Keysight product photo via Avalon Test & Rentals (distributor)",
+  "note": "Keysight N5173B EXG X-Series analog signal generator, three-quarter front view, RGBA PNG, 800x400."
  },
  "qcodes/keysight-keysightn5183b": {
   "status": "found",
@@ -1901,10 +1901,6 @@
   "credit": "Quantum Design (manufacturer)",
   "note": "PPMS DynaCool full system (cryostat plus electronics cabinet with monitor) on white; only 400x400 JPEG, no larger variant found"
  },
- "qcodes/rigol-rigoldg1062": {
-  "status": "series",
-  "note": "Copy of instro/rigoldg1022z.webp."
- },
  "qcodes/rigol-rigoldg4000": {
   "status": "found",
   "page": "https://www.rigolna.com/products/waveform-generators/dg4000/",
@@ -1914,15 +1910,24 @@
  },
  "qcodes/rigol-rigoldp821": {
   "status": "series",
-  "note": "Copy of instro/rigoldp800.webp."
+  "page": "https://www.rigolna.com/products/dc-power-supplies/dp800/",
+  "image_url": "https://beyondmeasure.rigoltech.com/cdnr/forpci73/acton/attachment/1579/f-a600c5d5-5837-4c69-b28c-8392698f73b5/1/-/-/-/-/DP82.jpg",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a DP822A (two outputs, 20V/5A and 5V/16A) on white, 5616x3744. Cut out with --method flood."
  },
  "qcodes/rigol-rigoldp831": {
   "status": "series",
-  "note": "Copy of instro/rigoldp800.webp."
+  "page": "https://www.rigolna.com/products/dc-power-supplies/dp800/",
+  "image_url": "https://beyondmeasure.rigoltech.com/cdnr/forpci73/acton/attachment/1579/f-7df273a2-be90-4c09-8641-d8d24c2c34c5/1/-/-/-/-/DP832A.png",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a DP832A (three outputs, 30V/3A, 30V/3A and 5V/3A) on white, 1339x1000. Cut out with --method flood."
  },
  "qcodes/rigol-rigoldp832": {
   "status": "series",
-  "note": "Copy of instro/rigoldp800.webp."
+  "page": "https://www.rigolna.com/products/dc-power-supplies/dp800/",
+  "image_url": "https://beyondmeasure.rigoltech.com/cdnr/forpci73/acton/attachment/1579/f-7df273a2-be90-4c09-8641-d8d24c2c34c5/1/-/-/-/-/DP832A.png",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a DP832A (three outputs, 30V/3A, 30V/3A and 5V/3A) on white, 1339x1000. Cut out with --method flood."
  },
  "qcodes/rigol-rigolds1074z": {
   "status": "found",
