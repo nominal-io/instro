@@ -268,6 +268,9 @@ html_theme_options = theme_options(
 )
 add_module_names = False
 
+# Left sidebar groups fold under their captions; only Overview starts open.
+nominal_sidebar_open = ["Overview"]
+
 
 def _drop_basemodel_init_doc(app, what, name, obj, options, lines):
     """Drop pydantic's generic ``__init__`` docstring from model pages.
