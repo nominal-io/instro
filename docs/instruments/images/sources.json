@@ -1782,6 +1782,13 @@
   "credit": "Keysight product photo via 4Test AS (distributor)",
   "note": "Single M9601A PXIe SMU module, three-quarter view, white background, 511x475. Served with a .jpg URL but is a PNG, saved as .png"
  },
+ "qcodes/keysight-keysightn5173b": {
+  "status": "found",
+  "page": "https://www.avalontest.com/keysight-n5173b-exg-x-series-microwave-analog-signal-generator",
+  "image_url": "https://www.avalontest.com/images/thumbs/0005557_keysight-n5173b-exg-x-series-microwave-analog-signal-generator.png",
+  "credit": "Keysight product photo via Avalon Test & Rentals (distributor)",
+  "note": "Keysight N5173B EXG X-Series analog signal generator, three-quarter front view, RGBA PNG, 800x400."
+ },
  "qcodes/keysight-keysightn5183b": {
   "status": "found",
   "page": "https://www.transcat.com/rent-keysight-agilent-n5183b-520-mxg-x-series-microwave-analog-signal-generator",
@@ -1900,6 +1907,27 @@
   "image_url": "https://www.rigolna.com/images/products/DG4000.jpg",
   "credit": "Rigol (manufacturer)",
   "note": "Front view of a Rigol DG4162 on white, tightly cropped with a dark reflection strip under the feet. 760x416."
+ },
+ "qcodes/rigol-rigoldp821": {
+  "status": "series",
+  "page": "https://www.rigolna.com/products/dc-power-supplies/dp800/",
+  "image_url": "https://beyondmeasure.rigoltech.com/cdnr/forpci73/acton/attachment/1579/f-a600c5d5-5837-4c69-b28c-8392698f73b5/1/-/-/-/-/DP82.jpg",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a DP822A (two outputs, 20V/5A and 5V/16A) on white, 5616x3744. Cut out with --method flood."
+ },
+ "qcodes/rigol-rigoldp831": {
+  "status": "series",
+  "page": "https://www.rigolna.com/products/dc-power-supplies/dp800/",
+  "image_url": "https://beyondmeasure.rigoltech.com/cdnr/forpci73/acton/attachment/1579/f-7df273a2-be90-4c09-8641-d8d24c2c34c5/1/-/-/-/-/DP832A.png",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a DP832A (three outputs, 30V/3A, 30V/3A and 5V/3A) on white, 1339x1000. Cut out with --method flood."
+ },
+ "qcodes/rigol-rigoldp832": {
+  "status": "series",
+  "page": "https://www.rigolna.com/products/dc-power-supplies/dp800/",
+  "image_url": "https://beyondmeasure.rigoltech.com/cdnr/forpci73/acton/attachment/1579/f-7df273a2-be90-4c09-8641-d8d24c2c34c5/1/-/-/-/-/DP832A.png",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a DP832A (three outputs, 30V/3A, 30V/3A and 5V/3A) on white, 1339x1000. Cut out with --method flood."
  },
  "qcodes/rigol-rigolds1074z": {
   "status": "found",
