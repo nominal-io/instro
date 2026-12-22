@@ -1328,5 +1328,810 @@
   "image_url": "https://cdn.tmi.yokogawa.com/1/282/files/GS200-Front-M.png",
   "credit": "Yokogawa",
   "note": "transparent PNG, 1514x698"
+ },
+ "qcodes/agilent-agilent34401a": {
+  "status": "found",
+  "note": "Copy of instro/agilent34401a.webp."
+ },
+ "qcodes/agilent-agilent34410a": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782435/Instruments/Multimeters/Keysight-34410A/Keysight-34410A.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 34410A",
+  "note": "Copy of pymeasure/agilent-agilent34410a.webp. Airtable device 'Keysight 34410A' (QCodes)"
+ },
+ "qcodes/agilent-agilent34411a": {
+  "status": "series",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782435/Instruments/Multimeters/Keysight-34410A/Keysight-34410A.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 34410A",
+  "note": "Copy of pymeasure/agilent-agilent34410a.webp. Airtable device 'Keysight 34410A' (QCodes)"
+ },
+ "qcodes/agilent-agilente8257d": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/Signal-Generators/Signal-Generators-Over-40-GHz/Keysight-..-Agilent/E8257D/PSG-Analog-Signal-Generator,-Up-to-67-GHz/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_E8257D.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Copy of pymeasure/agilent-agilent8257d.webp. Photo is of the Agilent E8257D PSG (front panel reads E8257D); 8257D taken to mean this model"
+ },
+ "qcodes/agilent-agilente8267c": {
+  "status": "series",
+  "page": "https://www.transcat.com/used-keysight-e8267d-psg-vector-signal-generator",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-agilent-e8267d-1000x1000_69b976994dea0.jpg",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Keysight-branded E8267D PSG vector signal generator (successor to the E8267C), three-quarter view, white background. 1000x1000."
+ },
+ "qcodes/aimtti-aimttipl068p": {
+  "status": "series",
+  "page": "https://www.rapidonline.com/aim-tti-pl303-p-power-supply-single-0-30v-0-3a-85-4585",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4585p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Copy of pymeasure/aimtti-pl068p.webp. Photo shows PL303-P (30V 3A); PL068-P uses the identical single-output PL-P chassis. Copy of aimtti-pl303p.jpg"
+ },
+ "qcodes/aimtti-aimttipl155p": {
+  "status": "series",
+  "page": "https://www.rapidonline.com/aim-tti-pl155-p-power-supply-single-0-15v-0-5a-85-4584",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4584p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Copy of pymeasure/aimtti-pl155p.webp. Photo's panel reads PL155 (non-P, no LXI logo); same chassis as PL155-P. 1000x1000"
+ },
+ "qcodes/aimtti-aimttipl303p": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/aim-tti-pl303-p-power-supply-single-0-30v-0-3a-85-4585",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4585p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Copy of pymeasure/aimtti-pl303p.webp. 1000x1000"
+ },
+ "qcodes/aimtti-aimttipl303qmdp": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/aim-tti-pl303qmd-p-power-supply-dual-0-30v-0-3a-85-4587",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4587p01wl.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Copy of pymeasure/aimtti-pl303qmdp.webp. 600x600"
+ },
+ "qcodes/aimtti-aimttipl303qmtp": {
+  "status": "found",
+  "page": "https://www.tester.co.uk/aim-tti-pl303qmt-p-p-g-triple-0-30v-0-3a-0-6v-0-8a-quad-mode-choice-of-port",
+  "image_url": "https://www.tester.co.uk/media/catalog/product/cache/4e97ee541d2c2591d4b5b803c88d3d0b/a/i/aim-tti-pl303qmt-p--triple-quad-mode.jpg",
+  "credit": "Aim-TTi product image via tester.co.uk",
+  "note": "Copy of pymeasure/aimtti-pl303qmtp.webp. 700px; faint reseller logo watermark across the middle (may be visible after cutout)"
+ },
+ "qcodes/aimtti-aimttipl601": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/aim-tti-pl601-p-power-supply-single-0-60v-1-5a-85-4586",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/85/45/s85-4586p01wj.jpg",
+  "credit": "Aim-TTi product image via Rapid Electronics",
+  "note": "Copy of pymeasure/aimtti-pl601p.webp. 1000x1000"
+ },
+ "qcodes/aimtti-aimttiql355tp": {
+  "status": "found",
+  "page": "https://www.aimtti.com/product-category/dc-power-supplies/aim-qlseries",
+  "image_url": "https://www.aimtti.com/sites/default/files/QL355TP-1000px.jpg",
+  "credit": "Aim-TTi (manufacturer)",
+  "note": "Single QL355TP, front view, white background, 1000x1000"
+ },
+ "qcodes/alazartech-alazartechats": {
+  "status": "series",
+  "page": "https://www.alazartech.com/en/product/ats9360/3/",
+  "image_url": "https://www.alazartech.com/LowCal/Resources/static/images/uploads/originals/products/3/6/6626ATS9360AlazarTech.jpg",
+  "credit": "AlazarTech (manufacturer)",
+  "note": "Three-quarter view of the ATS9360 board on white. Small: 360x288 is the manufacturer's original; the site's 1000x800 rendition is an upscale of it."
+ },
+ "qcodes/alazartech-alazartechats9360": {
+  "status": "found",
+  "page": "https://www.alazartech.com/en/product/ats9360/3/",
+  "image_url": "https://www.alazartech.com/LowCal/Resources/static/images/uploads/originals/products/3/6/6626ATS9360AlazarTech.jpg",
+  "credit": "AlazarTech (manufacturer)",
+  "note": "Three-quarter view of the ATS9360 board on white. Small: 360x288 is the manufacturer's original; the site's 1000x800 rendition is an upscale of it."
+ },
+ "qcodes/alazartech-alazartechats9373": {
+  "status": "found",
+  "page": "https://www.alazartech.com/en/product/ats9373/2/",
+  "image_url": "https://www.alazartech.com/LowCal/Resources/static/images/uploads/originals/products/2/A/ATS9373v19angleweb.jpg",
+  "credit": "AlazarTech (manufacturer)",
+  "note": "Three-quarter view of the ATS9373 board (v1.9, red PCB) on white. 1080x864."
+ },
+ "qcodes/alazartech-alazartechats9440": {
+  "status": "found",
+  "page": "https://www.alazartech.com/en/product/ats9440/16/",
+  "image_url": "https://www.alazartech.com/LowCal/Resources/static/images/uploads/originals/products/16/6/6445ATS9440AlazarTech.jpg",
+  "credit": "AlazarTech (manufacturer)",
+  "note": "Three-quarter view of the ATS9440 board on white. Small: 360x288 is the manufacturer's original."
+ },
+ "qcodes/alazartech-alazartechats9870": {
+  "status": "found",
+  "page": "https://www.alazartech.com/en/product/ats9870/5/",
+  "image_url": "https://web.archive.org/web/2018id_/https://www.alazartech.com/images-product/2918-ATS9870-AlazarTech.jpg",
+  "credit": "AlazarTech (manufacturer), via Internet Archive copy of alazartech.com",
+  "note": "Three-quarter view of the ATS9870 board on white. Small: 360x288. Taken from the 2018 archived copy because the current product-page image has a red 'Not recommended for new designs' text overlay."
+ },
+ "qcodes/american-magnetics-amimodel430": {
+  "status": "found",
+  "page": "https://www.avantcryosystem.com/en/AMI/544.html",
+  "image_url": "https://www.avantcryosystem.com/uploads/20240321/3dc1c3f7c84d6f1de924dbeaf365a4fb.png",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "Copy of pymeasure/ami-ami430.webp. product photograph. Exact model"
+ },
+ "qcodes/american-magnetics-amimodel4303d": {
+  "status": "series",
+  "page": "https://www.avantcryosystem.com/en/AMI/544.html",
+  "image_url": "https://www.avantcryosystem.com/uploads/20240321/3dc1c3f7c84d6f1de924dbeaf365a4fb.png",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "Copy of pymeasure/ami-ami430.webp. product photograph. Exact model"
+ },
+ "qcodes/harvard-harvarddecadac": {
+  "status": "none",
+  "note": "No product photo found. The Harvard Electronics Shop wiki documents the DecaDAC but the reachable page content has no photo; no distributor or Commons image exists."
+ },
+ "qcodes/hp-hp8133a": {
+  "status": "found",
+  "page": "https://valuetronics.com/products/8133a-agilent-generator-used",
+  "image_url": "https://valuetronics.com/cdn/shop/files/agilen_8133a_1.jpg?v=1735291449",
+  "credit": "Agilent product photo via ValueTronics",
+  "note": "Agilent-badged 8133A, three-quarter view on white, 353x293 (small)"
+ },
+ "qcodes/hp-hp83650a": {
+  "status": "found",
+  "page": "https://www.transcat.com/keysight-83650a-used-synthesized-swept-signal-generator",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-83650a-1000x1000.jpg",
+  "credit": "Transcat product photo",
+  "note": "HP 83650A front view, display lit, white background, front-panel label reads 83650A. 1000x1000."
+ },
+ "qcodes/hp-hp8753d": {
+  "status": "series",
+  "page": "https://www.testequipmentdepot.com/keysight-agilent-hp-8753e-network-analyzer-30-khz-to-3-ghz-refurbished.html",
+  "image_url": "https://www.testequipmentdepot.com/media/catalog/product/8/7/8753e_u_6739.jpg",
+  "credit": "TestEquipmentDepot catalog photo (Agilent stock image)",
+  "note": "Copy of pymeasure/hp-hp8753e.webp. 500x500, low-res/soft, white background; panel is Agilent-branded 8753E"
+ },
+ "qcodes/ithaco-ithaco1211": {
+  "status": "none",
+  "note": "Only clean-background photo found is Artisan Technology Group's, which carries their copyright caption; no manufacturer photo exists"
+ },
+ "qcodes/keithley-keithley2000": {
+  "status": "found",
+  "page": "https://transcat.com/keithley-2000-6-half-digit-dmm-13-built-in-measurements-used",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/k/e/keithley-2000.jpg",
+  "credit": "Transcat product photo",
+  "note": "Copy of pymeasure/keithley-keithley2000.webp. 700x700 front view, white background"
+ },
+ "qcodes/keithley-keithley2400": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2400-digital-sourcemeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2400-front-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2400.webp. 700x700"
+ },
+ "qcodes/keithley-keithley2450": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2450-interactive-digital-sourcemeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2450-1-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2450.webp."
+ },
+ "qcodes/keithley-keithley2601b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2602a": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2602b": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2604b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2611b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2612b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2614b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2634b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2635b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley2636b": {
+  "status": "series",
+  "page": "https://www.transcat.com/keithley-2602b-system-sourcemeter-dual-channel-40v",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-2602B-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithley2600.webp. Photo shows 2602B of the 2600 series"
+ },
+ "qcodes/keithley-keithley3706a": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-3706a-digital-multimeter-6-slot",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keithley-3706A-1000x1000.jpg",
+  "credit": "Keithley (Tektronix) product photo via Transcat",
+  "note": "Single 3706A, front/slightly elevated view, white background, 1000x1000 (looks upscaled, slightly soft)"
+ },
+ "qcodes/keithley-keithley6500": {
+  "status": "found",
+  "page": "https://www.transcat.com/teithley-dmm6500-6-5-digit-digital-multimeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/cache/b2f0fdcc8ae32ea419ddbf8fb4839381/t/e/tektronix-dmm6500-1200x1200.jpg",
+  "credit": "Transcat product photo (Keithley/Tektronix), no license stated",
+  "note": "Copy of pymeasure/keithley-keithleydmm6500.webp."
+ },
+ "qcodes/keithley-keithley7510": {
+  "status": "found",
+  "page": "https://www.transcat.com/teithley-dmm7510-7-5-graphical-sampling-multimeter",
+  "image_url": "https://www.transcat.com/media/catalog/product/t/e/tektronix-dmm7510-1200x1200.jpg",
+  "credit": "Keithley (Tektronix) product photo via Transcat",
+  "note": "Single DMM7510, front view, white background, 1200x1200 (upscaled, slightly soft)"
+ },
+ "qcodes/keithley-keithleys46": {
+  "status": "found",
+  "page": "https://www.transcat.com/keithley-s46-for-rent-rf-microwave-switching-system",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keithley-s46_6682de694c03f.jpg",
+  "credit": "Keithley product photo via Transcat",
+  "note": "Keithley S46 Microwave Switch System, front view, white background. 800x314 (short side under 500 px; slightly soft)."
+ },
+ "qcodes/keysight-keysight33210a": {
+  "status": "series",
+  "page": "https://www.transcat.com/keysight-agilent-33220a-used-for-sale-33220a-used-310082",
+  "image_url": "https://www.transcat.com/media/catalog/product/a/g/agilent_33220a.jpg",
+  "credit": "Transcat product image (Keysight-branded unit)",
+  "note": "Copy of pymeasure/agilent-agilent33220a.webp. Same 33220A, Keysight badge"
+ },
+ "qcodes/keysight-keysight33250a": {
+  "status": "found",
+  "page": "https://www.axiomtest.com/Signal-Generators/ARB,-Data,-Function,-Pattern-and-Pulse/Keysight-..-Agilent/33250A/Function-..-Arbitrary-Waveform-Generator,-80-MHz/",
+  "image_url": "https://www.axiomtest.com/images/models/Keysight_Agilent_33250A.jpg",
+  "credit": "Axiom Test Equipment (axiomtest.com) product image",
+  "note": "Copy of pymeasure/keysight-keysight33250a.webp. Unit has Agilent badge; same 33250A"
+ },
+ "qcodes/keysight-keysight33510b": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33511b": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33512b": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33521b": {
+  "status": "found",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33522b": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33611a": {
+  "status": "series",
+  "page": "https://www.batronix.com/shop/waveform-generator/Keysight-33622A.html",
+  "image_url": "https://www.batronix.com/images/generated/33611a-front-1778x1000-White-min.jpg",
+  "credit": "Keysight product photo via Batronix",
+  "note": "Front view of a 2-channel Keysight 33600A Trueform waveform generator (panel reads '33600A', no specific model number) on white; shown on Batronix's 33622A page. 1600x900."
+ },
+ "qcodes/keysight-keysight33612a": {
+  "status": "series",
+  "page": "https://www.batronix.com/shop/waveform-generator/Keysight-33622A.html",
+  "image_url": "https://www.batronix.com/images/generated/33611a-front-1778x1000-White-min.jpg",
+  "credit": "Keysight product photo via Batronix",
+  "note": "Front view of a 2-channel Keysight 33600A Trueform waveform generator (panel reads '33600A', no specific model number) on white; shown on Batronix's 33622A page. 1600x900."
+ },
+ "qcodes/keysight-keysight33621a": {
+  "status": "series",
+  "page": "https://www.batronix.com/shop/waveform-generator/Keysight-33622A.html",
+  "image_url": "https://www.batronix.com/images/generated/33611a-front-1778x1000-White-min.jpg",
+  "credit": "Keysight product photo via Batronix",
+  "note": "Front view of a 2-channel Keysight 33600A Trueform waveform generator (panel reads '33600A', no specific model number) on white; shown on Batronix's 33622A page. 1600x900."
+ },
+ "qcodes/keysight-keysight33622a": {
+  "status": "series",
+  "page": "https://www.batronix.com/shop/waveform-generator/Keysight-33622A.html",
+  "image_url": "https://www.batronix.com/images/generated/33611a-front-1778x1000-White-min.jpg",
+  "credit": "Keysight product photo via Batronix",
+  "note": "Front view of a 2-channel Keysight 33600A Trueform waveform generator (panel reads '33600A', no specific model number) on white; shown on Batronix's 33622A page. 1600x900."
+ },
+ "qcodes/keysight-keysight33xxx": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33xxxdualchannels": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight33xxxsinglechannel": {
+  "status": "series",
+  "note": "Copy of instro/keysight33521b.webp."
+ },
+ "qcodes/keysight-keysight34410a": {
+  "status": "found",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782435/Instruments/Multimeters/Keysight-34410A/Keysight-34410A.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 34410A",
+  "note": "Copy of pymeasure/agilent-agilent34410a.webp. Airtable device 'Keysight 34410A' (QCodes)"
+ },
+ "qcodes/keysight-keysight34411a": {
+  "status": "series",
+  "page": "https://airtable.com/appltTe3yZzVV3Ouj/shrCFTiCUahQMa6SK",
+  "image_url": "https://res.cloudinary.com/dhopxs1y3/image/upload/v1691782435/Instruments/Multimeters/Keysight-34410A/Keysight-34410A.png",
+  "credit": "Picture from the maintainers' Airtable (\"master_instruments\"): Keysight 34410A",
+  "note": "Copy of pymeasure/agilent-agilent34410a.webp. Airtable device 'Keysight 34410A' (QCodes)"
+ },
+ "qcodes/keysight-keysight34460a": {
+  "status": "series",
+  "note": "Copy of instro/keysight34461a.webp."
+ },
+ "qcodes/keysight-keysight34461a": {
+  "status": "found",
+  "note": "Copy of instro/keysight34461a.webp."
+ },
+ "qcodes/keysight-keysight34465a": {
+  "status": "series",
+  "note": "Copy of instro/keysight34461a.webp."
+ },
+ "qcodes/keysight-keysight34470a": {
+  "status": "series",
+  "note": "Copy of instro/keysight34461a.webp."
+ },
+ "qcodes/keysight-keysight344xxa": {
+  "status": "series",
+  "note": "Copy of instro/keysight34461a.webp."
+ },
+ "qcodes/keysight-keysight34980a": {
+  "status": "found",
+  "note": "Copy of instro/keysight34980a.webp."
+ },
+ "qcodes/keysight-keysightb1500": {
+  "status": "found",
+  "page": "https://www.keysight.com.cn/cn/zh/products/parameter-device-analyzers-curve-tracer/precision-current-voltage-analyzers/b1500a-semiconductor-device-parameter-analyzer.html/1000",
+  "image_url": "https://www.keysight.com.cn/content/dam/keysight/en/img/prd/generators-sources-power/source-measure-units/b1500a-series/B1500_FL_TRANS_SHAD_2016April13.png",
+  "credit": "Nominal instrument image refresh (nominal-instrument-image-refresh.zip)",
+  "note": "Copy of pymeasure/agilent-agilentb1500.webp. Keysight manufacturer photo of the full B1500A chassis. The software is displayed on the instrument itself."
+ },
+ "qcodes/keysight-keysightb2200": {
+  "status": "found",
+  "page": "https://www.transcat.com/keysight-b2201a-used-for-sale-switch-mainframe",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-b2201a-1000x1000.jpg",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Single B2201A 14ch low-leakage switch mainframe, straight front view, white background, 1000x1000"
+ },
+ "qcodes/keysight-keysightb2201": {
+  "status": "found",
+  "page": "https://www.transcat.com/keysight-b2201a-used-for-sale-switch-mainframe",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-b2201a-1000x1000.jpg",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Single B2201A 14ch low-leakage switch mainframe, straight front view, white background, 1000x1000"
+ },
+ "qcodes/keysight-keysightb220x": {
+  "status": "series",
+  "page": "https://www.transcat.com/keysight-b2201a-used-for-sale-switch-mainframe",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-b2201a-1000x1000.jpg",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Single B2201A 14ch low-leakage switch mainframe, straight front view, white background, 1000x1000"
+ },
+ "qcodes/keysight-keysightb2962a": {
+  "status": "found",
+  "page": "https://www.transcat.com/keysight-technologies-b2962a-for-rent-6-5-digit-low-noise-power-source-32w-210v-3a-2ch",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-b2961A-1000x1000.jpg",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Single B2962A (front panel reads B2962A, 2 ch, despite the b2961A filename), three-quarter view, white background, 1000x1000"
+ },
+ "qcodes/keysight-keysighte4980a": {
+  "status": "found",
+  "page": "https://www.atecorp.com/products/keysight-technologies/e4980a",
+  "image_url": "https://www.atecorp.com/getmedia/a16e626d-94fa-418d-aa75-ab46ace65e13/Keysight-e4980a.png",
+  "credit": "Agilent/Keysight product photo via ATEC",
+  "note": "Copy of pymeasure/agilent-agilente4980.webp. 809x457 PNG, three-quarter view, E4980A"
+ },
+ "qcodes/keysight-keysightinfiniium": {
+  "status": "series",
+  "page": "https://www.trsrentelco.com/products/keysight-technologies-dsos104a",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0000364_AT_DSOS104A.jpg",
+  "credit": "Keysight product photo via TRS-RenTelco",
+  "note": "Keysight Infiniium S-Series DSOS104A oscilloscope, front view, white background with a faint reflection below. 1200x1024."
+ },
+ "qcodes/keysight-keysightm9336a": {
+  "status": "found",
+  "page": "https://www.keysight.com/us/en/product/M9336A/arbitrary-waveform-generator-1-25-gs-s-10-bit.html",
+  "image_url": "https://keysight-h.assetsadobe.com/is/image/content/dam/keysight/en/img/migrated/scene7/products/bl/PROD-2757436-03.png?wid=2000&fmt=png-alpha",
+  "credit": "Keysight (manufacturer)",
+  "note": "Three-quarter view of the M9336A PXIe module, front panel labelled M9336A, white background. 2000x1300. Image URL found via the Wayback copy of the product page (keysight.com blocks curl); PROD-2757436-01/-02 are straight front views."
+ },
+ "qcodes/keysight-keysightm960x": {
+  "status": "found",
+  "page": "https://www.4test.no/Keysight+M9601A+PXIe+Precision+Source-Measure+Unit.htm",
+  "image_url": "https://www.4test.no/cosmoshop/default/pix/a/g/M9601A.jpg",
+  "credit": "Keysight product photo via 4Test AS (distributor)",
+  "note": "Single M9601A PXIe SMU module, three-quarter view, white background, 511x475. Served with a .jpg URL but is a PNG, saved as .png"
+ },
+ "qcodes/keysight-keysightn5173b": {
+  "status": "found",
+  "page": "https://www.transcat.com/rent-keysight-agilent-n5183b-520-mxg-x-series-microwave-analog-signal-generator",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-technologies-n5138b-600x600_69b976996ed5a.png",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Keysight MXG analog signal generator (N5183B listing), three-quarter view, RGBA PNG on white. 600x600; the unit fills about half the frame."
+ },
+ "qcodes/keysight-keysightn5183b": {
+  "status": "found",
+  "page": "https://www.transcat.com/rent-keysight-agilent-n5183b-520-mxg-x-series-microwave-analog-signal-generator",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-technologies-n5138b-600x600_69b976996ed5a.png",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Keysight MXG analog signal generator (N5183B listing), three-quarter view, RGBA PNG on white. 600x600; the unit fills about half the frame."
+ },
+ "qcodes/keysight-keysightn5222b": {
+  "status": "series",
+  "page": "https://www.keysight.com/in/en/products/network-analyzers/pna-network-analyzers/pna-l-network-analyzers.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/prd/scopes-analyzers-meters/networkanalyzer/pna/pna-l/N5232B-416-15_1600x900.png",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "Copy of pymeasure/keysight-keysightpna.webp. product photograph. Manufacturer PNA family image."
+ },
+ "qcodes/keysight-keysightn5230c": {
+  "status": "series",
+  "page": "https://www.keysight.com/in/en/products/network-analyzers/pna-network-analyzers/pna-l-network-analyzers.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/prd/scopes-analyzers-meters/networkanalyzer/pna/pna-l/N5232B-416-15_1600x900.png",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "Copy of pymeasure/keysight-keysightpna.webp. product photograph. Manufacturer PNA family image."
+ },
+ "qcodes/keysight-keysightn5245a": {
+  "status": "series",
+  "page": "https://www.keysight.com/in/en/products/network-analyzers/pna-network-analyzers/pna-l-network-analyzers.html",
+  "image_url": "https://www.keysight.com/content/dam/keysight/en/img/prd/scopes-analyzers-meters/networkanalyzer/pna/pna-l/N5232B-416-15_1600x900.png",
+  "credit": "Nominal instrument image library (nominal-instrument-image-library.zip)",
+  "note": "Copy of pymeasure/keysight-keysightpna.webp. product photograph. Manufacturer PNA family image."
+ },
+ "qcodes/keysight-keysightn6705b": {
+  "status": "found",
+  "page": "https://www.transcat.com/used-keysight-technologies-n6705b-power-analyzer",
+  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-N6705B-1000x1000.jpg",
+  "credit": "Keysight product photo via Transcat",
+  "note": "Single N6705B (light grey front panel, labelled N6705B), straight front view, white background, 1000x1000 canvas with the unit about 880 px wide, slightly soft. Sharper N6705C three-quarter alternative (series): https://www.transcat.com/media/catalog/product/k/e/keysight-n6705c-1000x1000_66a7bd08caa91.jpg"
+ },
+ "qcodes/keysight-keysightn9030b": {
+  "status": "found",
+  "page": "https://www.electrorent.com/us/products/rf-and-microwave-spectrum-analyzers/spectrum-analyzers-performance/keysight-technologies/n9030b/01t1O000004TqQtQAK",
+  "image_url": "https://assets-us-01.kc-usercontent.com/ecb176a6-5a2e-0000-8943-84491e5fc8d1/3d63630f-3b05-43fb-87d0-9428fb9108ad/KEYSI-N9030B-01.jpg",
+  "credit": "Keysight product photo via Electro Rent",
+  "note": "Keysight N9030B PXA front view on white, label reads N9030B 2 Hz-50 GHz; 2000x846 JPEG. keysight.com returns 403 to automated fetches"
+ },
+ "qcodes/keysight-keysightp5002b": {
+  "status": "found",
+  "page": "https://www.datatec.eu/de/en/keysight-p5004b",
+  "image_url": "https://www.datatec.eu/media/cd/fe/af/1761053415/Keysight-P5004B-200-b1.webp",
+  "credit": "Keysight product photo via dataTec (distributor)",
+  "note": "Keysight P5004B three-quarter view, single unit on white; 800x800 WebP"
+ },
+ "qcodes/keysight-keysightp5004b": {
+  "status": "found",
+  "page": "https://www.datatec.eu/de/en/keysight-p5004b",
+  "image_url": "https://www.datatec.eu/media/cd/fe/af/1761053415/Keysight-P5004B-200-b1.webp",
+  "credit": "Keysight product photo via dataTec (distributor)",
+  "note": "Keysight P5004B three-quarter view, single unit on white; 800x800 WebP"
+ },
+ "qcodes/keysight-keysightp9374a": {
+  "status": "found",
+  "page": "https://www.datatec.eu/de/en/keysight-p9374a",
+  "image_url": "https://www.datatec.eu/media/2d/1b/bf/1682497976/Keysight-P9374A-b2.png",
+  "credit": "Keysight product photo via dataTec (distributor)",
+  "note": "Keysight P9374A straight front view, single unit, transparent background, label reads P9374A 300 kHz-20 GHz; 600x600 PNG (three-quarter shots on the same page have a software screenshot behind the unit)"
+ },
+ "qcodes/lakeshore-lakeshoremodel325": {
+  "status": "found",
+  "page": "https://www.lakeshore.com/products/categories/overview/temperature-products/cryogenic-temperature-controllers/model-325-cryogenic-temperature-controller",
+  "image_url": "https://www.lakeshore.com/images/default-source/product-type-images/model-list-images/325.png?sfvrsn=26ec827b_6",
+  "credit": "Lake Shore Cryotronics (manufacturer)",
+  "note": "Model 325 three-quarter view, transparent background; 505x271 PNG (largest on site; flat front-panel alternative 325frontpop.png is 600x258)"
+ },
+ "qcodes/lakeshore-lakeshoremodel336": {
+  "status": "found",
+  "page": "https://www.lakeshore.com/products/categories/overview/temperature-products/cryogenic-temperature-controllers/model-336-cryogenic-temperature-controller",
+  "image_url": "https://www.lakeshore.com/images/default-source/product-type-images/model-list-images/2dex_plug-and-play_hall_sensors/336big.png?sfvrsn=8643d1e_1",
+  "credit": "Lake Shore Cryotronics (manufacturer)",
+  "note": "Model 336 three-quarter view, transparent background with soft drop shadow; 750x227 PNG"
+ },
+ "qcodes/lakeshore-lakeshoremodel372": {
+  "status": "found",
+  "page": "https://www.lakeshore.com/products/categories/overview/temperature-products/ac-resistance-bridges/model-372-ac-resistance-bridge-temperature-controller",
+  "image_url": "https://www.lakeshore.com/images/default-source/default-album/acbridge_front_panel_372.png?sfvrsn=51b575c7_4",
+  "credit": "Lake Shore Cryotronics (manufacturer)",
+  "note": "Model 372 flat front-panel view, transparent background; 1000x203 PNG (three-quarter alternative model372.png is only 505x152)"
+ },
+ "qcodes/oxford-oxfordmercuryips": {
+  "status": "found",
+  "page": "http://web.archive.org/web/20190603080358/https://nanoscience.oxinst.com/products/control-electronics/mercuryips",
+  "image_url": "http://web.archive.org/web/20190603080311im_/https://nanoscience.oxinst.com/assets/uploads/products/nanoscience/images/Mercury-IPS.png",
+  "credit": "Oxford Instruments NanoScience (manufacturer), via Internet Archive",
+  "note": "MercuryiPS-M with a MercuryiPS-S slave stacked on top (the standard 120 A pairing, so two chassis), three-quarter view, transparent background, 650x357. The live Oxford NanoScience page now redirects to qd-oxford.com, which no longer lists the product; no single-chassis manufacturer photo found"
+ },
+ "qcodes/oxford-oxfordtriton": {
+  "status": "found",
+  "page": "http://web.archive.org/web/20191210163445/https://nanoscience.oxinst.com/products/cryofree-dilution-refrigerators/triton",
+  "image_url": "http://web.archive.org/web/20191210163445im_/https://nanoscience.oxinst.com/assets/components/phpthumbof/cache/Triton-Image-2.0869f518bca2ae5c5b0dceaa9b5329c3.png",
+  "credit": "Oxford Instruments NanoScience (manufacturer), via Internet Archive 2019 snapshot",
+  "note": "Official Triton product-page hero image: close-up of the gold-plated dilution unit plates (insert, not the whole cryostat), transparent background; 529x460 PNG. Triton is discontinued and the live product page is gone (site now redirects to qd-oxford.com)"
+ },
+ "qcodes/qdev-qdevqdac": {
+  "status": "found",
+  "page": "http://web.archive.org/web/20210119175642/https://qdevil.com/qdac/",
+  "image_url": "http://web.archive.org/web/20210119175642im_/https://qdevil.com/wp-content/uploads/2018/09/QDAC24_1024.png",
+  "credit": "QDevil (manufacturer), via Internet Archive",
+  "note": "Original 24-channel QDevil QDAC, single unit, three-quarter view, 1024x683. Background is a dark grey studio gradient with a floor shadow, not white. White-background alternative (series, QDAC-II front panel, 12688x5056): https://docs.quantum-machines.co/1.2.4/docs/Hardware/assets/QDAC%20II%20front.jpg"
+ },
+ "qcodes/quantumdesign-dynacool": {
+  "status": "found",
+  "page": "https://qdusa.com/products/dynacool.html",
+  "image_url": "https://www.qdusa.com/images/products/DynaCool_400x400.jpg",
+  "credit": "Quantum Design (manufacturer)",
+  "note": "PPMS DynaCool full system (cryostat plus electronics cabinet with monitor) on white; only 400x400 JPEG, no larger variant found"
+ },
+ "qcodes/rigol-rigoldg1062": {
+  "status": "series",
+  "note": "Copy of instro/rigoldg1022z.webp."
+ },
+ "qcodes/rigol-rigoldg4000": {
+  "status": "found",
+  "page": "https://www.rigolna.com/products/waveform-generators/dg4000/",
+  "image_url": "https://www.rigolna.com/images/products/DG4000.jpg",
+  "credit": "Rigol (manufacturer)",
+  "note": "Front view of a Rigol DG4162 on white, tightly cropped with a dark reflection strip under the feet. 760x416."
+ },
+ "qcodes/rigol-rigoldp821": {
+  "status": "series",
+  "note": "Copy of instro/rigoldp800.webp."
+ },
+ "qcodes/rigol-rigoldp831": {
+  "status": "series",
+  "note": "Copy of instro/rigoldp800.webp."
+ },
+ "qcodes/rigol-rigoldp832": {
+  "status": "series",
+  "note": "Copy of instro/rigoldp800.webp."
+ },
+ "qcodes/rigol-rigolds1074z": {
+  "status": "found",
+  "page": "https://www.transcat.com/rigol-ds1074z-plus-70-mhz-oscilloscope-4-channel",
+  "image_url": "https://www.transcat.com/media/catalog/product/r/i/rigol-ds1074z-1000x1000_2.jpg",
+  "credit": "Rigol product photo via Transcat",
+  "note": "Rigol DS1074Z, front view, white background, label reads DS1074Z. 1000x1000. Batronix's photos were rejected because they carry a Batronix watermark."
+ },
+ "qcodes/rigol-rigolds4000": {
+  "status": "found",
+  "page": "https://toolboom.com/en/digital-oscilloscope-rigol-ds4024/",
+  "image_url": "https://i11.psgsm.net/tb.com/p/834371/1420x799/digital-oscilloscope-rigol-ds4024.jpg",
+  "credit": "Rigol product photo via ToolBoom",
+  "note": "Rigol DS4024, front view, white background with a reflection below; the unit is about 850 px wide in the frame. 1420x799. ToolBoom is a reseller outside the preferred list; Batronix's DS4024 photos are watermarked."
+ },
+ "qcodes/rohde-schwarz-rohdeschwarzrto1000": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/rohde-schwarz-rto1024",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0002445_R_S_RTO1024.jpg",
+  "credit": "TRS-RenTelco product photo",
+  "note": "R&S RTO1024 oscilloscope, front view, white background, screen on with a flat trace. 1200x1024."
+ },
+ "qcodes/rohde-schwarz-rohdeschwarzsgs100a": {
+  "status": "found",
+  "page": "https://www.rohde-schwarz.com/us/products/test-and-measurement/analog-signal-generators/rs-sgs100a-sgma-rf-source_63493-9030.html",
+  "image_url": "https://assets.rohde-schwarz.com/public/image/products/test-and-measurement/signal-generators/analog-signal-generators/sgs100a/rs-sgs100a-sgma-rf-source-front-view-rohde-schwarz_200_1102_1280_720_1.jpg",
+  "credit": "Rohde & Schwarz (manufacturer)",
+  "note": "R&S SGS100A SGMA RF source, front view, white background with a faint reflection below. 1280x720."
+ },
+ "qcodes/rohde-schwarz-rohdeschwarzznb20": {
+  "status": "found",
+  "page": "https://www.rohde-schwarz.com/us/products/test-and-measurement/network-analyzers/rs-znb-vector-network-analyzer_63493-11648.html",
+  "image_url": "https://assets.rohde-schwarz.com/public/image/products/test-and-measurement/analyzers/network-analyzers/network-analyzers-hardware/znb/rs-znb-vector-network-analyzer-front-view-rohde-schwarz_200_14148_1280_720_1.jpg",
+  "credit": "Rohde & Schwarz (manufacturer)",
+  "note": "R&S ZNB front view on white, 4-port unit labelled 100 kHz-20 GHz (ZNB20); 1280x720 JPEG"
+ },
+ "qcodes/rohde-schwarz-rohdeschwarzznb8": {
+  "status": "found",
+  "page": "https://www.rohde-schwarz.com/us/products/test-and-measurement/network-analyzers/rs-znb-vector-network-analyzer_63493-11648.html",
+  "image_url": "https://assets.rohde-schwarz.com/public/image/products/test-and-measurement/analyzers/network-analyzers/network-analyzers-hardware/znb/rs-znb-vector-network-analyzer-front-view-rohde-schwarz_200_14148_1280_720_1.jpg",
+  "credit": "Rohde & Schwarz (manufacturer)",
+  "note": "R&S ZNB front view on white, 4-port unit labelled 100 kHz-20 GHz (ZNB20); 1280x720 JPEG"
+ },
+ "qcodes/signal-hound-signalhoundusbsa124b": {
+  "status": "found",
+  "page": "https://signalhound.com/products/usb-sa124b/",
+  "image_url": "https://signalhound.com/wp-content/uploads/2014/05/SA124B_1.jpg",
+  "credit": "Signal Hound (manufacturer)",
+  "note": "SA124B top-down view on white, model label visible; 1000x1000 JPEG"
+ },
+ "qcodes/stahl-stahl": {
+  "status": "series",
+  "page": "https://www.stahl-electronics.com/voltage-supplies.html",
+  "image_url": "https://www.stahl-electronics.com/devices/bs/BS1-16_big.jpg",
+  "credit": "Stahl-Electronics (manufacturer)",
+  "note": "Single BS 1-16 multichannel bias supply (BS series, +/-14 V, 16 channels), three-quarter view, white background, 1200x470; the unit touches the left and right image edges"
+ },
+ "qcodes/stanford-research-sg384": {
+  "status": "series",
+  "page": "https://www.thinksrs.com/products/sg380.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sg380/SG380%20FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Copy of pymeasure/srs-sg380.webp. Photo shows SG386 front panel (SG380 family, same chassis); 4637x2828"
+ },
+ "qcodes/stanford-research-sr560": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr560.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr560/SR560_FPlg.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Single SR560, straight front-panel view, white background, 975x506"
+ },
+ "qcodes/stanford-research-sr830": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr830.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr810830/SR830_FPlg.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Copy of pymeasure/srs-sr830.webp. 4064x1586 front view"
+ },
+ "qcodes/stanford-research-sr860": {
+  "status": "found",
+  "page": "https://www.thinksrs.com/products/sr860.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr860/SR860_FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Copy of pymeasure/srs-sr860.webp. 4340x1679 front view"
+ },
+ "qcodes/stanford-research-sr865": {
+  "status": "series",
+  "page": "https://www.thinksrs.com/products/sr860.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr860/SR860_FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Copy of pymeasure/srs-sr860.webp. 4340x1679 front view"
+ },
+ "qcodes/stanford-research-sr865a": {
+  "status": "series",
+  "page": "https://www.thinksrs.com/products/sr860.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr860/SR860_FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Copy of pymeasure/srs-sr860.webp. 4340x1679 front view"
+ },
+ "qcodes/stanford-research-sr86x": {
+  "status": "series",
+  "page": "https://www.thinksrs.com/products/sr860.html",
+  "image_url": "https://www.thinksrs.com/images/instr/sr860/SR860_FP.jpg",
+  "credit": "Stanford Research Systems (manufacturer)",
+  "note": "Copy of pymeasure/srs-sr860.webp. 4340x1679 front view"
+ },
+ "qcodes/tektronix-tektronixawg5014": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/tektronix-awg5014",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0002359_TEK_AWG5014.jpg",
+  "credit": "Tektronix AWG5014 photo via TRS-RenTelco",
+  "note": "Front view of a Tektronix AWG5014 (panel reads AWG5014), screen off, white background with a faint shadow; somewhat soft rental-house photo. 1200x1024. Alternative: AWG5014C with screen on at https://www.transcat.com/media/catalog/product/t/e/tektronix-awg5014c-1000x1000.jpg (1000x1000, unit small in frame)."
+ },
+ "qcodes/tektronix-tektronixawg5208": {
+  "status": "found",
+  "page": "https://www.datatec.eu/at/en/tektronix-awg5208",
+  "image_url": "https://www.datatec.eu/media/05/d9/64/1682503730/tektronix-awg5208-b0.webp",
+  "credit": "Tektronix product photo via dataTec",
+  "note": "Front view of a Tektronix AWG5208 (8 channels, AWG5208 badge) on white. 600x600 WebP; this is the original size, the '_1920' thumbnail is not larger. tek.com's own front view is only 569x380."
+ },
+ "qcodes/tektronix-tektronixawg70001a": {
+  "status": "series",
+  "page": "https://web.archive.org/web/2016/https://www.tek.com/signal-generator/awg70000-arbitrary-waveform-generator",
+  "image_url": "https://web.archive.org/web/2016id_/https://www.tek.com/sites/tek.com/files/media/image/awg70000-waveform-generator_0.jpg",
+  "credit": "Tektronix (manufacturer), via Internet Archive copy of tek.com",
+  "note": "Front view of a Tektronix AWG70002A on white. Small: 500x375; the image is gone from live tek.com. Alternative: AWG70001A front, 800x312, feet extended, greyish background, at https://www.axiomtest.com/images/models/Tektronix-awg70001a-front-cropped.jpg"
+ },
+ "qcodes/tektronix-tektronixawg70001b": {
+  "status": "series",
+  "page": "https://datatec.eu/de/en/tektronix-awg70002",
+  "image_url": "https://www.datatec.eu/media/g0/ac/cd/1682502406/tektronix-awg70002b-b0.webp",
+  "credit": "Tektronix product photo via dataTec",
+  "note": "Front view of a Tektronix AWG70002B (AWG70002 badge, 2 channels) on white. 600x600 WebP, original size."
+ },
+ "qcodes/tektronix-tektronixawg70002a": {
+  "status": "found",
+  "page": "https://web.archive.org/web/2016/https://www.tek.com/signal-generator/awg70000-arbitrary-waveform-generator",
+  "image_url": "https://web.archive.org/web/2016id_/https://www.tek.com/sites/tek.com/files/media/image/awg70000-waveform-generator_0.jpg",
+  "credit": "Tektronix (manufacturer), via Internet Archive copy of tek.com",
+  "note": "Front view of a Tektronix AWG70002A on white. Small: 500x375; the image is gone from live tek.com. Alternative: AWG70001A front, 800x312, feet extended, greyish background, at https://www.axiomtest.com/images/models/Tektronix-awg70001a-front-cropped.jpg"
+ },
+ "qcodes/tektronix-tektronixawg70002b": {
+  "status": "found",
+  "page": "https://datatec.eu/de/en/tektronix-awg70002",
+  "image_url": "https://www.datatec.eu/media/g0/ac/cd/1682502406/tektronix-awg70002b-b0.webp",
+  "credit": "Tektronix product photo via dataTec",
+  "note": "Front view of a Tektronix AWG70002B (AWG70002 badge, 2 channels) on white. 600x600 WebP, original size."
+ },
+ "qcodes/tektronix-tektronixdpo5000": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/tektronix-mso5204b",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0001742_tektronix-mso5204b.jpg",
+  "credit": "TRS-RenTelco product photo",
+  "note": "Tektronix MSO5204B, front view, white background, screen on with a flat trace. 1200x1024."
+ },
+ "qcodes/tektronix-tektronixdpo7000": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/tektronix-dpo7254c",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0002065_tektronix-dpo7254c.jpg",
+  "credit": "TRS-RenTelco product photo (rental house)",
+  "note": "Tektronix DPO7254C, straight front view on white, feet extended, screen on with flat trace; 1200x1024 JPEG"
+ },
+ "qcodes/tektronix-tektronixdpo70000": {
+  "status": "found",
+  "page": "https://www.transcat.com/rental-equipment/rent-electronic-test-equipment/oscilloscope-rental/tektronix-mso72004c-for-rent-mixed-signal-oscilloscope",
+  "image_url": "https://www.transcat.com/media/catalog/product/t/e/tektronix-mso72004c_6682e20b566c1.jpg",
+  "credit": "Tektronix product photo via Transcat",
+  "note": "Tektronix MSO72004C (MSO70000C series), front view on white, tightly cropped to the unit; 789x513 JPEG. tek.com blocks automated fetches; TRS-RenTelco copy was a blurry upscale"
+ },
+ "qcodes/tektronix-tektronixdsa70000": {
+  "status": "found",
+  "page": "https://www.transcat.com/rental-equipment/rent-electronic-test-equipment/oscilloscope-rental/tektronix-mso72004c-for-rent-mixed-signal-oscilloscope",
+  "image_url": "https://www.transcat.com/media/catalog/product/t/e/tektronix-mso72004c_6682e20b566c1.jpg",
+  "credit": "Tektronix product photo via Transcat",
+  "note": "Tektronix MSO72004C (MSO70000C series), front view on white, tightly cropped to the unit; 789x513 JPEG. tek.com blocks automated fetches; TRS-RenTelco copy was a blurry upscale"
+ },
+ "qcodes/tektronix-tektronixmso5000": {
+  "status": "found",
+  "page": "https://www.trsrentelco.com/products/tektronix-mso5204b",
+  "image_url": "https://ecom.trsrentelco.com/images/thumbs/0001742_tektronix-mso5204b.jpg",
+  "credit": "TRS-RenTelco product photo",
+  "note": "Tektronix MSO5204B, front view, white background, screen on with a flat trace. 1200x1024."
+ },
+ "qcodes/tektronix-tektronixmso70000": {
+  "status": "found",
+  "page": "https://www.transcat.com/rental-equipment/rent-electronic-test-equipment/oscilloscope-rental/tektronix-mso72004c-for-rent-mixed-signal-oscilloscope",
+  "image_url": "https://www.transcat.com/media/catalog/product/t/e/tektronix-mso72004c_6682e20b566c1.jpg",
+  "credit": "Tektronix product photo via Transcat",
+  "note": "Tektronix MSO72004C (MSO70000C series), front view on white, tightly cropped to the unit; 789x513 JPEG. tek.com blocks automated fetches; TRS-RenTelco copy was a blurry upscale"
+ },
+ "qcodes/tektronix-tektronixtps2012": {
+  "status": "found",
+  "page": "https://www.rapidonline.com/tektronix-tps2012b-2-channel-digital-storage-oscilloscope-bandwidth-100-mhz-63-4215",
+  "image_url": "https://static.rapidonline.com/catalogueimages/product/63/42/s63-4215p01wl.jpg",
+  "credit": "Tektronix product photo via Rapid Electronics",
+  "note": "Tektronix TPS2012B, front view with handle up, white background, label reads TPS 2012B. 600x600. Rapid Electronics is a UK distributor outside the preferred list; tek.com, TestEquity and RS blocked automated fetches."
+ },
+ "qcodes/weinschel-weinschel8320": {
+  "status": "found",
+  "page": "https://www.spectrumcontrol.com/products/rf-conditioning-distribution/8300-Series-Multichannel-Programmable-Attenuators",
+  "image_url": "https://www.spectrumcontrol.com/application/files/6917/3826/1060/83XX.png",
+  "credit": "Spectrum Control / Weinschel (manufacturer)",
+  "note": "The source image (1000x1000) shows three units stacked: 8320, 8321 and 8331. The saved file is a crop of the top unit only, the half-rack 8320, three-quarter view. 600x340 after cropping; low detail and soft. No single-unit 8320 photo at higher resolution was found (everythingrf and dtsheet block automated fetches; the Microwave Journal image is 200x96)."
+ },
+ "qcodes/yokogawa-yokogawags200": {
+  "status": "found",
+  "page": "https://tmi.yokogawa.com/products/generators-sources/source-measure-units/gs200",
+  "image_url": "https://cdn.tmi.yokogawa.com/1/282/files/GS200-Front-M.png",
+  "credit": "Yokogawa",
+  "note": "Copy of pymeasure/yokogawa-yokogawags200.webp. transparent PNG, 1514x698"
  }
 }
