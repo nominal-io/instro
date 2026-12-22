@@ -1782,13 +1782,6 @@
   "credit": "Keysight product photo via 4Test AS (distributor)",
   "note": "Single M9601A PXIe SMU module, three-quarter view, white background, 511x475. Served with a .jpg URL but is a PNG, saved as .png"
  },
- "qcodes/keysight-keysightn5173b": {
-  "status": "found",
-  "page": "https://www.transcat.com/rent-keysight-agilent-n5183b-520-mxg-x-series-microwave-analog-signal-generator",
-  "image_url": "https://www.transcat.com/media/catalog/product/k/e/keysight-technologies-n5138b-600x600_69b976996ed5a.png",
-  "credit": "Keysight product photo via Transcat",
-  "note": "Keysight MXG analog signal generator (N5183B listing), three-quarter view, RGBA PNG on white. 600x600; the unit fills about half the frame."
- },
  "qcodes/keysight-keysightn5183b": {
   "status": "found",
   "page": "https://www.transcat.com/rent-keysight-agilent-n5183b-520-mxg-x-series-microwave-analog-signal-generator",
@@ -1901,28 +1894,12 @@
   "credit": "Quantum Design (manufacturer)",
   "note": "PPMS DynaCool full system (cryostat plus electronics cabinet with monitor) on white; only 400x400 JPEG, no larger variant found"
  },
- "qcodes/rigol-rigoldg1062": {
-  "status": "series",
-  "note": "Copy of instro/rigoldg1022z.webp."
- },
  "qcodes/rigol-rigoldg4000": {
   "status": "found",
   "page": "https://www.rigolna.com/products/waveform-generators/dg4000/",
   "image_url": "https://www.rigolna.com/images/products/DG4000.jpg",
   "credit": "Rigol (manufacturer)",
   "note": "Front view of a Rigol DG4162 on white, tightly cropped with a dark reflection strip under the feet. 760x416."
- },
- "qcodes/rigol-rigoldp821": {
-  "status": "series",
-  "note": "Copy of instro/rigoldp800.webp."
- },
- "qcodes/rigol-rigoldp831": {
-  "status": "series",
-  "note": "Copy of instro/rigoldp800.webp."
- },
- "qcodes/rigol-rigoldp832": {
-  "status": "series",
-  "note": "Copy of instro/rigoldp800.webp."
  },
  "qcodes/rigol-rigolds1074z": {
   "status": "found",
