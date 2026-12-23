@@ -1,4 +1,5 @@
 ---
+seo_title: "Core Concepts for Instruments and Drivers - instro"
 myst:
   html_meta:
     description: "Core building blocks behind instro's instruments and drivers"

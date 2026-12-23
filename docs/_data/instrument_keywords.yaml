@@ -1,0 +1,7 @@
+# Extra search keywords for instruments that have no hand-written page, such as pymeasure and QCoDeS drivers.
+# Key: <driver_type>/<id>, the instrument's URL under /instruments/. Value: the models, families, or product
+# names the driver covers that its name does not, so a search for any of them finds it.
+# An instro driver puts the same list in its page's front matter instead (keywords: [T4, T7, T8]).
+#
+# pymeasure/keithley-keithley2400: [2401, SourceMeter]
+{}

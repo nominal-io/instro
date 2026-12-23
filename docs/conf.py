@@ -1,4 +1,4 @@
-"""Sphinx config for the instro docs: the guides (this folder) and the API reference (sdk/)."""
+"""Sphinx config for the instro docs: the guides (this folder) and the API reference (ref/)."""
 
 import sys
 from pathlib import Path
@@ -18,7 +18,7 @@ project = "instro"
 copyright = "Nominal, Inc."
 
 extensions = [
-    "myst_parser",
+    "myst_nb",  # MyST Markdown, plus executed notebooks
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
@@ -31,6 +31,7 @@ extensions = [
     "pysummary",
     "driver_cards",
     "driver_docs",
+    "instrument_db",
     "examples",
     "nominal_sphinx_theme",
 ]
@@ -56,6 +57,13 @@ default_role = "py:obj"
 # -- MyST ---------------------------------------------------------------------
 myst_enable_extensions = ["colon_fence", "deflist", "attrs_inline", "attrs_block", "fieldlist"]
 myst_heading_anchors = 6
+
+# Run each notebook in examples/notebooks/ on build; the cache (in _build) re-runs only notebooks that changed.
+nb_execution_mode = "cache"
+nb_execution_cache_path = str(HERE / "_build" / ".jupyter_cache")
+nb_execution_raise_on_error = True
+nb_execution_show_tb = True  # print a failing cell's traceback, not only the log file's path
+nb_execution_timeout = 120
 
 # -- autodoc -------------------------------------------------------------------
 autodoc_default_options = {
@@ -110,15 +118,100 @@ autodoc_pydantic_model_show_field_summary = False
 autodoc_pydantic_field_list_validators = False
 autodoc_pydantic_model_member_order = "bysource"
 
+# -- instrument_db: the Instruments tab ---------------------------------------------------------
+# When the instrument list is re-discovered: "build" (every docs build) or "release" (read the committed
+# _data/instrument_snapshot.json, refreshed with `just update-instrument-db`). A dict sets it per source, e.g.
+# {"instro": "build", "pymeasure": "release", "default": "build"}. INSTRO_DOCS_INSTRUMENT_DB overrides it.
+instrument_db_refresh = "build"
+# Sources to list, in order, with their options. Add a library by writing a source in _ext/instrument_db/sources.py.
+instrument_db_sources = {
+    "instro": {},
+    # pymeasure has no instrument categories: class name -> category for ones the keyword rules miss
+    "pymeasure": {
+        "category_overrides": {
+            "AgilentB2981": "dmm",
+            "AgilentB2983": "dmm",
+            "AgilentB2985": "dmm",
+            "AgilentB2987": "dmm",
+            "Keithley2306": "psu",
+            "Keysight81160A": "awg",
+            "AFG3152C": "awg",
+            "YokogawaGS200": "psu",
+            "SG380": "rf",
+            "SR510": "lockin",
+            "SR570": "lockin",
+            "SR830": "lockin",
+            "SR860": "lockin",
+            "SFM": "rf",
+            "ATS525": "temperature",
+            "ATS545": "temperature",
+            "ECO560": "temperature",
+            "ThorlabsMBXSeries": "laser",
+            "ND287": "motion",
+            "Danfysik8500": "psu",
+            "SQM160": "pressure",
+        }
+    },
+    # QCoDeS has no instrument categories either: class name -> category for ones the keyword rules miss
+    "qcodes": {
+        "category_overrides": {
+            "AcquisitionController": "daq",
+            "AlazarTechATS9360": "daq",
+            "AlazarTechATS9373": "daq",
+            "AlazarTechATS9440": "daq",
+            "AlazarTechATS9870": "daq",
+            "DemodulationAcquisitionController": "daq",
+            "HP83650A": "rf",
+            "HarvardDecadac": "daq",
+            "Keithley6500": "dmm",
+            "Keithley7510": "dmm",
+            "KeithleyS46": "rf",
+            "KeysightN5222B": "vna",
+            "KeysightN5230C": "vna",
+            "KeysightN5232B": "vna",
+            "KeysightN5245A": "vna",
+            "KeysightP9374A": "vna",
+            "KeysightB2200": "daq",
+            "KeysightB2201": "daq",
+            "KeysightN6705B": "psu",
+            "KeysightN9030B": "spectrum",
+            "KeysightM960x": "dmm",
+            "QDevQDac": "daq",
+            "DynaCool": "temperature",
+            "Agilent34401A": "dmm",
+            "Agilent34410A": "dmm",
+            "Agilent34411A": "dmm",
+            "AMIModel430": "psu",
+            "AMIModel4303D": "psu",
+            "OxfordTriton": "temperature",
+            "RigolDG1062": "awg",
+            "RohdeSchwarzZNB8": "vna",
+            "RohdeSchwarzZNB20": "vna",
+            "RohdeSchwarzZNLE3": "vna",
+            "RohdeSchwarzZNLE4": "vna",
+            "RohdeSchwarzZNLE6": "vna",
+            "RohdeSchwarzZNLE14": "vna",
+            "RohdeSchwarzZNLE18": "vna",
+            "SignalHoundUSBSA124B": "spectrum",
+            "Stahl": "psu",
+            "Ithaco1211": "other",
+            "SR560": "other",
+        }
+    },
+}
+
 # -- driver_docs: names exported by instro.<category>.drivers that skip a check --
 driver_docs_exempt = {
     # Device class that vends the EAPSB10000VisaSource / EAPSB10000VisaSink drivers
-    "psu.EAPSB10000Visa": {"sdk", "guide"},
-    "eload.EAPSB10000Visa": {"sdk", "guide"},
-    # Simulators and helpers: documented on the SDK page only
+    "psu.EAPSB10000Visa": {"ref", "guide"},
+    "eload.EAPSB10000Visa": {"ref", "guide"},
+    # Simulators and helpers: documented on the Reference page only
     "psu.SimulatedPSU": {"guide"},
+    "psu.VirtualPSU": {"guide"},
     "dmm.SimulatedDMM": {"guide"},
     "dmm.VirtualDMM": {"guide"},
+    "eload.VirtualELoad": {"guide"},
+    "scope.VirtualScope": {"guide"},
     "daq.HWTimestamper": {"guide"},
 }
 
@@ -127,7 +220,8 @@ intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 # -- HTML: the shared Nominal theme (nominal-io/nominal-sphinx-theme) ----------
 html_theme = "shibuya"
 html_title = "instro"
-html_baseurl = "https://instro.nominal.io/"
+# canonical URLs name the docs hub's copy; instro.nominal.io serves the same build
+html_baseurl = "https://dev.nominal.io/instro/"
 html_static_path = ["_static"]
 # 404.html at the site root: sends links from when the docs were under /python/ to their new paths
 html_extra_path = ["_extra"]
@@ -155,24 +249,27 @@ html_theme_options = theme_options(
     github_url="https://github.com/nominal-io/instro",
     light_logo="_static/logo/instro-logo-solid-black.svg",
     dark_logo="_static/logo/instro-logo-solid-white.svg",
-    discord_url="https://discord.gg/nN4RzhQkr",
+    discord_url="https://discord.gg/9jsv3SreJA",
     # section tabs; the sidebar follows them (nominal_sphinx_theme)
     nav_links=[
         {"title": "Guides", "url": "index"},
+        {"title": "Instruments", "url": "instruments/index"},
         {"title": "Examples", "url": "examples/index"},
-        {"title": "SDK", "url": "sdk/index"},
+        {"title": "Reference", "url": "ref/index"},
         {"title": "GitHub", "url": "https://github.com/nominal-io/instro"},
     ],
     # header icons, before the theme's buttons
     nav_socials=[
         "github",
         "discord",
-        {"name": "Forum", "url": "https://community.instro.nominal.io", "icon": "lucide:messages-square"},
     ],
     # left nav lists pages only; generated class pages are reached from their tables
     toctree_maxdepth=1,
 )
 add_module_names = False
+
+# Left sidebar groups fold under their captions; only Overview starts open.
+nominal_sidebar_open = ["Overview"]
 
 
 def _drop_basemodel_init_doc(app, what, name, obj, options, lines):
@@ -212,9 +309,21 @@ def _alias_reexports(app, env):
                 py.objects[alias] = py.objects[target]._replace(aliased=True)
 
 
+def _drop_unread_viewcode_modules(app, env):
+    """Keep modules viewcode couldn't read out of its ``_modules/`` index.
+
+    viewcode writes no source page for a module without Python source, such as the
+    compiled ``instro.opcua._opcua``, but still links it from the index, so the link
+    404s. Its contents stay documented under the public module that re-exports them.
+    """
+    modules = getattr(env, "_viewcode_modules", {})
+    for modname in [name for name, entry in modules.items() if not entry]:
+        del modules[modname]
+
+
 def _hide_edit_link_on_stubs(app, pagename, templatename, context, doctree):
-    """Autosummary stubs (sdk/**/instro.*) are gitignored, so "Edit this page" would 404."""
-    if pagename.startswith("sdk/") and pagename.rpartition("/")[2].startswith("instro."):
+    """Autosummary stubs (ref/**/instro.*) are gitignored, so "Edit this page" would 404."""
+    if pagename.startswith("ref/") and pagename.rpartition("/")[2].startswith("instro."):
         context["page_source_suffix"] = ""
 
 
@@ -270,10 +379,15 @@ _DRIVER_CATEGORIES = {
 }
 
 
+# Reference pages written by hand, by folder: one per instrument category, protocol, or library module.
+_REFERENCE_FOLDERS = {"ref/instruments", "ref/protocols", "ref/library"}
+
+
 def _add_seo(app, pagename, templatename, context, doctree):
     """Set the page's search-result title (``seo_title``) and meta description.
 
     Front matter wins: ``seo_title:``, and ``myst: html_meta: description:``.
+    A hand-written Reference page's title gains "API reference".
     Shibuya renders the ``description`` metadata as ``<meta name="description">``
     and ``og:description`` but drops docutils ``<meta>`` tags unless
     sphinxext-opengraph is loaded, so html_meta's is copied over. Driver and API
@@ -281,10 +395,21 @@ def _add_seo(app, pagename, templatename, context, doctree):
     with a 40-character floor that skips image- and badge-only paragraphs.
     """
     from docutils import nodes
+    from markupsafe import Markup
 
+    meta = context.get("meta") or {}
+    if pagename.startswith("_modules/"):
+        # viewcode's source listings have no doctree
+        module = pagename.removeprefix("_modules/").replace("/", ".")
+        description = (
+            "Source code of the instro Python library's modules."
+            if module == "index"
+            else f"Source code of the {module} module, part of the instro Python library."
+        )
+        context["meta"] = {**meta, "description": description}
+        return
     if doctree is None:
         return
-    meta = context.get("meta") or {}
     folder, _, name = pagename.rpartition("/")
     title, description = meta.get("seo_title"), meta.get("description")
     if not description:
@@ -298,11 +423,14 @@ def _add_seo(app, pagename, templatename, context, doctree):
         description = description or (
             f"Control {article} {card} {noun} from Python with the instro {name} driver: {does}."
         )
-    elif pagename.startswith("sdk/") and name.startswith("instro."):
+    elif pagename.startswith("ref/") and name.startswith("instro."):
         module, _, obj = name.rpartition(".")
-        title = title or f"{obj} ({module}) - instro Python API"
+        title = title or f"{obj} ({module}) - instro"
         description = description or _description(doctree, min_length=0)
         description = description or f"API reference for {obj} in {module}, part of the instro Python library."
+    elif folder in _REFERENCE_FOLDERS and not title:
+        # a guide or an examples page often has the same heading, such as "Modbus" or "Publishers"
+        title = f"{Markup(context['title']).striptags()} API reference - instro"
     description = description or _description(doctree, min_length=40)
 
     if title:
@@ -314,5 +442,6 @@ def _add_seo(app, pagename, templatename, context, doctree):
 def setup(app):
     app.connect("autodoc-process-docstring", _drop_basemodel_init_doc)
     app.connect("env-updated", _alias_reexports)
+    app.connect("env-updated", _drop_unread_viewcode_modules)
     app.connect("html-page-context", _hide_edit_link_on_stubs, priority=600)
     app.connect("html-page-context", _add_seo)

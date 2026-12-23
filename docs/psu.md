@@ -15,8 +15,8 @@ Using InstroPSU for SCPI-based programmable power supplies
 ## Creating an InstroPSU
 
 ```python
-from instro.psu.drivers import SiglentSPD3303
-from instro.psu import InstroPSU
+from instro import InstroPSU
+from instro.drivers import SiglentSPD3303
 
 psu = InstroPSU(
     name="myPSU",
@@ -29,6 +29,9 @@ psu = InstroPSU(
 
 :::{driver-cards} psu
 :::
+
+- **Virtual**: no hardware or server; outputs simulated in-process (`VirtualPSU`, see [Virtual instruments](/library/simulated-instruments.md#virtual-instruments))
+- **Simulated**: no hardware required; pairs with the bundled [PSU simulator](/library/simulated-instruments.md#psu-simulator) (`SimulatedPSU`)
 
 The following vendor is available as a community-contributed driver in `instro-contrib` (install with `instro[contrib]`; see [Contrib drivers](/library/contrib.md)):
 
@@ -83,7 +86,7 @@ psu.output_enable(True, channel=1)
 `InstroPSU` can also be constructed directly from a JSON config file, which removes the need to write any Python setup code:
 
 ```python
-from instro.psu import InstroPSU
+from instro import InstroPSU
 
 psu = InstroPSU(config="bench_psu.json")
 ```
@@ -120,11 +123,13 @@ Where `bench_psu.json` contains:
 }
 ```
 
+To try a config with no hardware, use the virtual driver: `"driver": {"connection_type": "virtual", "name": "VirtualPSU", "num_channels": 1}`. An optional `load_resistance` (ohms, default 1000) sets the load: one value for every channel, or a map such as `{"1": 10.0, "2": 1.0}`.
+
 See [Config Files](/library/config-files.md) for the full field reference.
 
 ### Simulated Power Supply
 
-For development and testing without physical hardware, Nominal Instrumentation includes a local SCPI power-supply simulator. See [PSU simulator](/library/simulated-instruments.md#psu-simulator) for the quickstart, usage notes, and supported command set.
+For development and testing without physical hardware, Nominal Instrumentation includes a local SCPI power-supply simulator. See [PSU simulator](/library/simulated-instruments.md#psu-simulator) for the quickstart, usage notes, and supported command set. To skip the server entirely, use `VirtualPSU`, which simulates the outputs in-process.
 
 ## Custom Driver Development
 
