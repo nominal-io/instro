@@ -14,9 +14,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+      # Pull requests run every Python version on Ubuntu and one version each on Windows and macOS.
+      # Pushes to main run every OS and Python version.
+      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"os":["ubuntu-latest"],"python-version":["3.11","3.12","3.13","3.14","3.15"],"include":[{"os":"windows-latest","python-version":"3.13"},{"os":"macos-latest","python-version":"3.13"}]}' || '{"os":["ubuntu-latest","windows-latest","macos-latest"],"python-version":["3.11","3.12","3.13","3.14","3.15"]}') }}
     # Run every step under bash so the bash-syntax steps below (e.g. the
     # `uv lock --check` guard) work on Windows runners, which default to pwsh.
     defaults:
