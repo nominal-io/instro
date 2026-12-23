@@ -135,14 +135,23 @@ Registration follows the category's existing pattern — check how a sibling
 driver is wired before assuming:
 
 - **Core categories:** edit `instro/<category>/drivers/__init__.py`, adding both
-  the import and the `__all__` entry.
+  the import and the `__all__` entry, and add the same driver to the flat
+  `instro/drivers/__init__.py` (import + `__all__`, under its category comment).
+  `tests/test_flat_imports.py` fails if a category driver is missing there.
+  Then add a `DriverEntry` to `<CAT>_VENDOR_REGISTRY` in
+  `instro/<category>/config.py` with the driver's `*IDN?` `IdnPattern`(s)
+  (vendor substrings, anchored model regex, programmable channel count), so the
+  JSON config path and `instro discover` both know the driver.
 - **Workspace vendor packages (e.g. `daq`, `i2c`):** the driver lives in its own
   package under `packages/`; register it in that package's `drivers/__init__.py`
   (import + `__all__`). The category's top-level `drivers/__init__.py` relies on
   `pkgutil.extend_path` to make the vendor-package subpackage importable — don't
-  remove it.
+  remove it. Also add the class to `_VENDOR_DRIVERS`, the `TYPE_CHECKING`
+  imports, and `__all__` in `instro/drivers/__init__.py`, so it loads lazily
+  from `instro.drivers` when the package is installed.
 - **Contrib drivers:** register in the corresponding contrib
-  `drivers/__init__.py` (the smoke test picks it up automatically).
+  `drivers/__init__.py` and in the flat `instro/contrib/drivers/__init__.py`
+  (the smoke test picks it up automatically).
 
 ## Step 6 — Write tests
 
@@ -179,10 +188,14 @@ Per `AGENTS.md` "Documentation":
 - **`README.md`** — add the model to the **"Supported devices"** table for core
   categories. Categories in `instro-unstable` (e.g. `scope`) are listed under
   **"Experimental modules"** instead — update that prose, not the table.
-- **`docs/guides/<category>.mdx`** — add a guide entry only if
-  the device introduces a new user-facing workflow.
-- If a new public API/category was introduced (rare for a single driver), update
-  `docs/sdk/src/` and `docs/guides/docs.json` navigation too.
+- **`docs/<category>/<Driver>.md`** plus `<Driver>.png` — the driver's guide
+  page, copied from a sibling; its front-matter card puts it in the category's
+  card grid. Then add a row to the Vendor Drivers table in
+  `docs/ref/instruments/<category>.md` and the class to the hidden autosummary
+  list beneath it (see `docs/AGENTS.md` "Add a vendor driver"). Check with
+  `just build-docs`.
+- If a new public API/category was introduced (rare for a single driver), also
+  add its pages and the sidebar toctrees in `docs/index.md`.
 - Do **not** hand-edit `CHANGELOG.md` (release-please generates it).
 
 ## Step 8 — Verify

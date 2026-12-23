@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import abc
 import logging
-import threading
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -223,7 +222,6 @@ class InstroDMM(Instrument):
 
         self._driver = driver
         self._config = resolved_config
-        self._resource_lock = threading.Lock()
         self._measurement_config: DMMMeasurementConfig | None = None
         self._measurement_config_applied = False
 
@@ -237,7 +235,7 @@ class InstroDMM(Instrument):
                 self.open()
                 self.start()
             except Exception:
-                self._driver.close()
+                self._close_driver()
                 for publisher in config_publishers:
                     publisher.close()
                 raise
@@ -256,13 +254,13 @@ class InstroDMM(Instrument):
     def open(self) -> None:
         """Open the underlying driver and apply any configured measurement state."""
         logger.info("Opening DMM '%s'", self.name)
-        self._driver.open()
+        self._open_driver()
         try:
             self._apply_measurement_config()
         except Exception:
             self._measurement_config = None
             self._measurement_config_applied = False
-            self._driver.close()
+            self._close_driver()
             raise
         logger.info("Opened DMM '%s'", self.name)
 
@@ -291,7 +289,7 @@ class InstroDMM(Instrument):
         try:
             super().close()
         finally:
-            self._driver.close()
+            self._close_driver()
         logger.info("Closed DMM '%s'", self.name)
 
     @publish_command

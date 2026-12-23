@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.1.0](https://github.com/nominal-io/instro/compare/instro-ethernetip-v1.0.3...instro-ethernetip-v1.1.0) (2026-12-15)
+
+
+### Features
+
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+
+## [1.0.3](https://github.com/nominal-io/instro/compare/instro-ethernetip-v1.0.2...instro-ethernetip-v1.0.3) (2026-11-17)
+
+
+### Bug Fixes
+
+* **ci:** unify Rust toolchain before parallel docs builds ([#697](https://github.com/nominal-io/instro/issues/697)) ([b91f43a](https://github.com/nominal-io/instro/commit/b91f43a00d623dd2f26d4169d013a5686b7e1f5e))
+
+## [1.0.2](https://github.com/nominal-io/instro/compare/instro-ethernetip-v1.0.1...instro-ethernetip-v1.0.2) (2026-10-23)
+
+
+### Bug Fixes
+
+* **deps:** update nominal and fix security alerts ([#666](https://github.com/nominal-io/instro/issues/666)) ([1aa8ca0](https://github.com/nominal-io/instro/commit/1aa8ca0fd6a039257846599b4701e5c1c11ba549))
+
 ## [1.0.1](https://github.com/nominal-io/instro/compare/instro-ethernetip-v1.0.0...instro-ethernetip-v1.0.1) (2026-07-27)
 
 

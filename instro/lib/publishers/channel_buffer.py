@@ -1,14 +1,25 @@
+from __future__ import annotations
+
+import itertools
 import sys
 import threading
 import time
 from abc import ABC, abstractmethod
 from collections import Counter, deque
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import numpy as np
-from numpy.typing import NDArray
+# No module-level numpy: Instrument imports this module, and importing instro must not load numpy (#626).
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from instro.lib.types import Command, Measurement
+
+
+def _deque_tail(items: deque, length: int) -> list:
+    """The last ``length`` items of ``items``, oldest first, copying only those items."""
+    tail = list(itertools.islice(reversed(items), max(length, 0)))
+    tail.reverse()
+    return tail
 
 
 class ChannelNotFoundError(TimeoutError):
@@ -182,6 +193,21 @@ class ChannelBufferPublisher(ABC):
             self._timestamps.clear()
             self._total_added_count.clear()
 
+    def latest(self) -> dict[str, tuple[int, float | str]]:
+        """Return the newest ``(timestamp, value)`` of every channel holding data, in insertion order. Never blocks on new data."""
+        with self._condition:
+            snapshot: dict[str, tuple[int, float | str]] = {}
+            for channel_name in self._values:
+                if channel_name in self._timestamps and self._points_in_buffer(channel_name):
+                    snapshot[channel_name] = (
+                        self._get_timestamps(channel_name, 1)[0],
+                        self._get_values(channel_name, 1)[0],
+                    )
+            return snapshot
+
+    def _display_summary(self) -> str:
+        return f"in-memory buffer ({len(self._values)} channels, last {self.maxlen} samples each)"
+
     @property
     def channel_names(self) -> tuple[str, ...]:
         """Return an insertion-ordered snapshot of all channel names currently in the buffer.
@@ -215,12 +241,10 @@ class DequeInMemoryPublisher(ChannelBufferPublisher):
         self._timestamps[channel_name].extend(timestamps)
 
     def _get_values(self, channel_name: str, length: int) -> list[float] | list[str]:
-        n = min(length, len(self._values[channel_name]))
-        return list(self._values[channel_name])[-n:] if n else []
+        return _deque_tail(self._values[channel_name], length)
 
     def _get_timestamps(self, channel_name: str, length: int) -> list[int]:
-        n = min(length, len(self._timestamps[channel_name]))
-        return list(self._timestamps[channel_name])[-n:] if n else []
+        return _deque_tail(self._timestamps[channel_name], length)
 
     def _points_in_buffer(self, channel_name: str) -> int:
         return len(self._values[channel_name])
@@ -248,7 +272,7 @@ class DequeInMemoryPublisher(ChannelBufferPublisher):
 class NumpyInMemoryPublisher(ChannelBufferPublisher):
     """String-valued channels are stored in a plain deque; a float32 ring cannot hold them."""
 
-    def __init__(self, maxlen: int, value_dtype: Any = np.float32):
+    def __init__(self, maxlen: int, value_dtype: Any = "float32"):
         super().__init__(maxlen)
         self._value_dtype = value_dtype
 
@@ -270,14 +294,13 @@ class NumpyInMemoryPublisher(ChannelBufferPublisher):
 
     def _extend_timestamps(self, channel_name: str, timestamps) -> None:
         if channel_name not in self._timestamps:
-            self._timestamps[channel_name] = NumpyRingBuffer(self.maxlen, np.int64)
+            self._timestamps[channel_name] = NumpyRingBuffer(self.maxlen, "int64")
         self._timestamps[channel_name].extend(timestamps)
 
     def _get_values(self, channel_name: str, length: int) -> list[float] | list[str]:
         store = self._values[channel_name]
         if isinstance(store, deque):
-            n = min(length, len(store))
-            return list(store)[-n:] if n else []
+            return _deque_tail(store, length)
         return store.get_latest(length).tolist()
 
     def _get_timestamps(self, channel_name: str, length: int) -> list[int]:
@@ -314,12 +337,16 @@ class NumpyInMemoryPublisher(ChannelBufferPublisher):
 
 class NumpyRingBuffer:
     def __init__(self, maxlen: int, dtype: Any):
+        import numpy as np
+
         self._buffer: NDArray = np.zeros(maxlen, dtype=dtype)
         self._maxlen = maxlen
         self._index = 0  # Next write position
         self._size = 0  # Current number of valid elements
 
     def extend(self, values) -> None:
+        import numpy as np
+
         values = np.asarray(values, dtype=self._buffer.dtype)
         n = len(values)
 
@@ -349,6 +376,8 @@ class NumpyRingBuffer:
         self._size = min(self._size + n, self._maxlen)
 
     def get_latest(self, n: int) -> NDArray:
+        import numpy as np
+
         n = min(n, self._size)
         if n == 0:
             return np.array([], dtype=self._buffer.dtype)
