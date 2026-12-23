@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from instro.eload.types import LoadMode, SlewRateDirection
 from instro.lib.config import (
@@ -10,10 +10,10 @@ from instro.lib.config import (
     NominalCorePublisherConfig,
     PublisherConfigType,
     TimingConfig,
-    build_publisher,
+    VisaDriverConfigBase,
+    resolve_publishers_and_poll_interval,
 )
 from instro.lib.registry import DriverEntry, IdnPattern
-from instro.lib.transports.visa import VisaConfig
 from instro.lib.types import DeviceInfo
 
 if TYPE_CHECKING:
@@ -72,22 +72,12 @@ class LoadConfig(BaseModel):
     slew_rate: SlewRateConfig | None = Field(default=None, description="Per-edge current slew rate.")
 
 
-class VisaDriverConfig(BaseModel):
+class VisaDriverConfig(VisaDriverConfigBase):
     """Driver config for a VISA-connected E-Load."""
 
-    model_config = ConfigDict(extra="forbid")
-    connection_type: Literal["visa"] = "visa"
+    registry = ELOAD_VENDOR_REGISTRY
+    virtual_drivers = _VIRTUAL_DRIVERS
     name: str = Field(description="E-Load vendor/model key.")
-    visa: VisaConfig
-
-    @field_validator("name")
-    @classmethod
-    def name_must_be_registered(cls, v: str) -> str:
-        if v not in ELOAD_VENDOR_REGISTRY:
-            raise ValueError(f"unknown driver {v!r}")
-        if v in _VIRTUAL_DRIVERS:
-            raise ValueError(f'{v} has no connection; use {{"connection_type": "virtual", "name": "{v}"}}')
-        return v
 
 
 class VirtualDriverConfig(BaseModel):
@@ -128,6 +118,5 @@ def resolve_eload_from_config(
     else:
         driver = driver_cls(config.driver.visa)  # type: ignore[call-arg]
 
-    config_publishers = [build_publisher(p) for p in config.publishers]
-    poll_interval = config.timing.poll_interval if config.timing is not None else None
+    config_publishers, poll_interval = resolve_publishers_and_poll_interval(config.publishers, config.timing)
     return config.device.name, driver, config_publishers, poll_interval
