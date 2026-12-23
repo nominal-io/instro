@@ -1,4 +1,5 @@
 ---
+seo_title: "Instrument, Measurement, and Command Classes - instro"
 myst:
   html_meta:
     description: "The Instrument, Measurement, and Command building blocks"
@@ -12,7 +13,7 @@ The `Instrument`, `Measurement`, and `Command` building blocks
 This page gives a conceptual overview of how `instro`  is structured.
 
 ## Instrument
-{py:obj}`Instrument <instro.lib.instrument.Instrument>` is the base class for [all instrument types](/instruments.md). Its responsibilities include:
+{py:obj}`Instrument <instro.lib.instrument.Instrument>` is the base class for [all instrument types](/instruments/index.md). Its responsibilities include:
 * Creates and holds the communication interface for the instrument.
 * Publishing `Measurements and Commands` to any attached `Publishers`.
 * Handling background daemons for synchronous instrument communication.
@@ -28,6 +29,18 @@ Instrument(
 )
 ```
 User defined [custom instruments](/library/custom-instruments.md) should subclass {py:obj}`Instrument <instro.lib.instrument.Instrument>`
+
+### React to new instruments
+
+{py:obj}`on_instrument_created <instro.lib.instrument.on_instrument_created>` registers a callback that receives every instrument constructed afterwards, once its constructor has finished. Tools that attach to instruments a script creates use it instead of wrapping each constructor.
+
+```py
+from instro.lib import on_instrument_created
+
+remove = on_instrument_created(lambda instrument: print("created", instrument.name))
+```
+
+The callback runs on the constructing thread and does not run when construction raises. Call the returned function to remove it.
 
 ## Measurements and Commands
 When controlling an {py:obj}`Instrument <instro.lib.instrument.Instrument>` gets and sets  return   {py:obj}`Measurement <instro.lib.types.Measurement>` and {py:obj}`Command <instro.lib.types.Command>` objects.

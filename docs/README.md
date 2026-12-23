@@ -28,7 +28,10 @@ python -m http.server 8000 -d docs/_build/dirhtml
 - **Search engines**: `sitemap.xml` (sphinx-sitemap) and `_extra/robots.txt`. `_add_seo` in `conf.py` sets each page's `<title>` and meta description:
   - Guide pages: `seo_title:` and `myst: html_meta: description:` in front matter. Category pages target searches like "python control power supply"; without them, the page title and first paragraph are used.
   - Driver pages: generated from `card:` and the folder's entry in `_DRIVER_CATEGORIES`, e.g. "B&K Precision 9115 Python Driver (BK9115)". A new category needs an entry.
-  - API pages: the object and module ("InstroPSU (instro.psu) - instro Python API") and the docstring summary.
-- **CI**: PRs run a strict build and upload the site as a `docs-site` artifact; merges to `main` deploy to GitHub Pages.
+  - API pages: the object and module ("InstroPSU (instro.psu) - instro") and the docstring summary.
+  - Hand-written Reference pages (`ref/instruments/`, `ref/protocols/`, `ref/library/`): the heading and "API reference", e.g. "Modbus API reference - instro", since a guide and an examples page have the same heading.
+  - Generated index pages whose heading is only a name: `_ext/examples.py` titles a category's examples "DAQ Python examples - instro", and `_ext/instrument_db/render.py` titles a manufacturer's page "HP instruments with Python drivers - instro".
+  - Source pages (`_modules/`, from viewcode): "Source code of the instro.psu.psu module, part of the instro Python library."
+- **CI**: PRs run a strict build. The PR's "docs preview" status links to the rendered site; merges to `main` deploy to GitHub Pages.
 
 Conventions and common tasks are in [CONTRIBUTING.md](./CONTRIBUTING.md) and [AGENTS.md](./AGENTS.md).

@@ -1,3 +1,7 @@
+---
+seo_title: "Instruments API reference - instro"
+---
+
 # Overview
 
 `instro` provides high-level, vendor-agnostic interfaces for common lab

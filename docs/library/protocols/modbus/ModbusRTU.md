@@ -4,7 +4,7 @@ card: Modbus RTU
 image: ModbusRTU.png
 myst:
   html_meta:
-    description: "A connection type for ModbusDevice"
+    description: "Connect to a Modbus RTU device over a serial port from Python with instro's ModbusDevice: set the transport to rtu with the port, baud rate and framing."
 ---
 
 # Modbus RTU
@@ -49,7 +49,7 @@ Modbus RTU is a connection type for [`ModbusDevice`](/library/protocols/modbus.m
 ```
 
 ```python
-from instro.modbus import ModbusDevice
+from instro import ModbusDevice
 
 device = ModbusDevice(config="field_sensor.json")
 device.open()
