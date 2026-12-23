@@ -141,6 +141,11 @@
       "component": "instro-qcodes",
       "initial-version": "0.1.0"
     },
+    "packages/instro-openhtf": {
+      "release-type": "python",
+      "component": "instro-openhtf",
+      "initial-version": "0.1.0"
+    },
     "crates/instro-ethernetip": {
       "release-type": "rust",
       "component": "instro-ethernetip-rs",
