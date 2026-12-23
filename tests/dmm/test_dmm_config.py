@@ -216,6 +216,18 @@ def test_init_with_config_dict_unknown_driver_name(valid_config):
         InstroDMM(config={**valid_config, "driver": {**valid_config["driver"], "name": "not_a_real_driver"}})
 
 
+def test_init_with_virtual_driver_config_reads_without_a_connection():
+    dmm = InstroDMM(config={"device": {"name": "dmm"}, "driver": {"connection_type": "virtual", "name": "VirtualDMM"}})
+    with dmm:
+        assert dmm.read_dc_voltage().latest == pytest.approx(1.25, rel=0.01)
+
+
+def test_init_with_virtual_driver_under_visa_config_rejected(valid_config):
+    driver = {**valid_config["driver"], "name": "VirtualDMM"}
+    with pytest.raises(Exception, match='VirtualDMM has no connection; use {"connection_type": "virtual"'):
+        InstroDMM(config={**valid_config, "driver": driver})
+
+
 def test_init_with_config_file_path_malformed_json(tmp_path):
     config_file = tmp_path / "dmm.json"
     config_file.write_text("this is not json {{{")
@@ -308,20 +320,19 @@ def test_init_with_config_dict_with_publishers(valid_config):
     ):
         dmm = InstroDMM(config=config_with_publishers)
 
-    mock_ncp.assert_called_once_with(dataset_rid="test_dmm", batch_size=None, profile=None)
+    mock_ncp.assert_called_once_with(
+        dataset_rid="test_dmm", batch_size=None, max_wait=None, file_fallback=None, profile=None
+    )
     mock_fp.assert_called_once_with(directory="test_dmm_out", format="csv", custom_file_name=None)
     assert dmm.publishers == [mock_ncp.return_value, mock_fp.return_value]
 
 
 def test_vendor_registry_complete():
-    import importlib
-
     from instro.dmm.config import DMM_VENDOR_REGISTRY
     from instro.dmm.dmm import DMMDriverBase
 
-    for key, path in DMM_VENDOR_REGISTRY.items():
-        mod_path, cls_name = path.rsplit(".", 1)
-        cls = getattr(importlib.import_module(mod_path), cls_name)
+    for key, entry in DMM_VENDOR_REGISTRY.items():
+        cls = entry.load()
         assert issubclass(cls, DMMDriverBase), f"{key} does not point to a DMMDriverBase subclass"
 
 

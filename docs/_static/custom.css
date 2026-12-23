@@ -1,0 +1,674 @@
+/* instro-only styles; the rest comes from nominal_sphinx_theme (nominal.css). */
+
+/* Driver cards (driver-cards directive): name above the product photo, as on Mintlify. */
+.driver-card .sd-card-img-bottom {
+  height: 100px;
+  object-fit: contain;
+  padding: 0.75rem;
+  background: #fff;
+}
+/* The photos are transparent PNGs: in dark mode, show them on the page, as driver pages do. */
+html.dark .driver-card .sd-card-img-bottom {
+  background: transparent;
+}
+.driver-card .sd-card-body {
+  padding: 0.5rem 1rem;
+}
+
+/* Product photo at the top of a driver page. */
+.yue img.driver-image {
+  max-height: 140px;
+  width: auto;
+  margin: 0 0 1rem;
+}
+
+/* instro's logo, a step smaller than the theme's 28px. */
+.sy-head-brand img {
+  height: 20px;
+}
+
+/* Instrument database (instrument_db extension): the gallery on /instruments/: search, type tiles, filters, and cards. */
+/* List view picks its layout by the gallery's width, which the sidebar narrows at some window widths. */
+.idb {
+  container: idb / inline-size;
+}
+.idb-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+}
+.idb-search {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  color: var(--sy-c-text);
+  background: var(--sy-c-background);
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.6rem;
+}
+.idb-maker:focus-visible,
+.idb-search:focus-visible,
+.idb-chip:focus-visible,
+.idb-type:focus-visible,
+.idb-card-lib:focus-visible {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: 2px;
+}
+.yue .idb a,
+.yue .idb a:hover {
+  text-decoration: none;
+  background-image: none;
+}
+
+/* Type tiles: one small brick per category, an icon before its name and count. They filter the gallery. */
+.idb-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+.idb-type {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.4rem;
+  color: var(--sy-c-text);
+  background: transparent;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 999px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.idb-type:hover {
+  border-color: var(--sy-c-light);
+}
+.idb-type[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sy-c-bold) 8%, transparent);
+  border-color: var(--sy-c-bold);
+}
+.idb-type.is-empty {
+  opacity: 0.45;
+}
+/* a little larger than the name beside it */
+.idb-type-icon {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--sy-c-light);
+}
+.idb-type[aria-pressed="true"] .idb-type-icon {
+  color: var(--sy-c-bold);
+}
+.idb-type-name {
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.idb-type-count {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.idb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.idb-chips,
+.idb-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+/* Buttons take the theme's text and background colors, so both modes work; the active one swaps them. */
+.idb-chip {
+  padding: 0.2rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--sy-c-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 999px;
+}
+.idb-chip:hover {
+  color: var(--sy-c-bold);
+  border-color: var(--sy-c-light);
+}
+.idb-chip[aria-pressed="true"] {
+  color: var(--sy-c-background);
+  background: var(--sy-c-bold);
+  border-color: var(--sy-c-bold);
+}
+.idb-status {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
+}
+
+/* Groups, and the cards in them: as many columns as fit. */
+.idb-browse[hidden],
+.idb-group[hidden],
+.idb-results[hidden],
+.idb-card[hidden] {
+  display: none;
+}
+.idb-group {
+  margin-bottom: 2rem;
+}
+.idb-group-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 0.75rem;
+  padding: 0.35rem 0;
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--sy-c-border);
+}
+.idb-count-chip {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--sy-c-light);
+}
+.idb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.9rem;
+}
+.idb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--sy-c-text);
+  background: transparent;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.idb-card:hover {
+  border-color: var(--sy-c-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+/* The photo has no background of its own (a cut-out), so the card gives it a faint one. */
+.idb-card-img {
+  display: grid;
+  place-items: center;
+  height: 8.75rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--sy-c-bold) 4%, transparent);
+}
+.idb-card-img img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 7.25rem;
+  margin: 0;
+  object-fit: contain;
+}
+.idb-noimg img {
+  width: 70%;
+  max-height: 6rem;
+  opacity: 0.8;
+}
+.idb-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.65rem 0.8rem 0.8rem;
+}
+.idb-card-maker {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sy-c-light);
+}
+.idb-card-model {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sy-c-bold);
+  overflow-wrap: anywhere;
+}
+.idb-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  color: inherit;
+}
+/* The whole card opens the instrument: the link's box is stretched over it. The library tag sits above that. */
+.idb-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.idb-card-link:focus-visible {
+  outline: none;
+}
+.idb-card-link:focus-visible::after {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+.idb-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--sy-c-light);
+}
+.idb-card-lib,
+.idb-chip[data-driver] {
+  /* a library is a Python package: monospace, as in `pip install` */
+  font-family: var(--sy-f-mono, ui-monospace, monospace);
+}
+.idb-card-lib {
+  position: relative;
+  z-index: 2;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--sy-c-text);
+  cursor: pointer;
+  background: color-mix(in srgb, var(--sy-c-bold) 6%, transparent);
+  border: 1px solid var(--sy-c-border);
+  border-radius: 999px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.idb-card-lib:hover {
+  color: var(--sy-c-bold);
+  border-color: var(--sy-c-light);
+}
+.idb-card-sim {
+  font-style: italic;
+}
+.idb-card-kw {
+  font-weight: 600;
+  color: var(--sy-c-bold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .idb-card,
+  .idb-type {
+    transition: none;
+  }
+  .idb-card:hover {
+    transform: none;
+  }
+}
+@media (max-width: 48rem) {
+  .idb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  }
+  .idb-card-img {
+    height: 7.25rem;
+  }
+  .idb-card-img img {
+    max-height: 5.75rem;
+  }
+}
+
+/* Grid | list toggle: two icon buttons, shown once instrument-db.js runs (it sets .idb[data-layout]). */
+.idb-layout {
+  display: flex;
+  margin-right: auto;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.idb-layout[hidden] {
+  display: none;
+}
+.idb-layout-btn {
+  display: grid;
+  place-items: center;
+  padding: 0.3rem 0.55rem;
+  color: var(--sy-c-light);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.idb-layout-btn + .idb-layout-btn {
+  border-left: 1px solid var(--sy-c-border);
+}
+.idb-layout-btn svg {
+  fill: currentColor;
+}
+.idb-layout-btn:hover {
+  color: var(--sy-c-bold);
+}
+.idb-layout-btn[aria-pressed="true"] {
+  color: var(--sy-c-background);
+  background: var(--sy-c-bold);
+}
+.idb-layout-btn:focus-visible {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: -2px;
+}
+
+/* List view: one compact row per instrument (name, type, library) and no pictures, so more fit on screen. */
+.idb[data-layout="list"] .idb-group {
+  margin-bottom: 1.25rem;
+}
+.idb[data-layout="list"] .idb-group-title {
+  margin-bottom: 0;
+}
+.idb[data-layout="list"] .idb-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.idb[data-layout="list"] .idb-card {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+.idb[data-layout="list"] .idb-card:hover {
+  transform: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--sy-c-bold) 5%, transparent);
+}
+.idb[data-layout="list"] .idb-card-img {
+  display: none;
+}
+/* A table: every row and the heading row share the columns manufacturer, model, then type and library. */
+.idb-list-head {
+  display: none;
+}
+.idb[data-layout="list"] .idb-card-body,
+.idb[data-layout="list"] .idb-list-head {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr) minmax(0, 22rem);
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.3rem 0.5rem;
+}
+.idb[data-layout="list"] .idb-list-head {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sy-c-light);
+  border-bottom: 1px solid var(--sy-c-border);
+}
+.idb[data-layout="list"] .idb-card-link {
+  grid-column: 1 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: normal;
+  align-items: baseline;
+}
+.idb[data-layout="list"] .idb-card-link:focus-visible::after {
+  border-radius: 0;
+}
+.idb[data-layout="list"] .idb-card-model {
+  font-size: 0.92rem;
+}
+.idb[data-layout="list"] .idb-card-meta,
+.idb[data-layout="list"] .idb-list-head-meta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0;
+}
+.idb[data-layout="list"] .idb-card-type,
+.idb[data-layout="list"] .idb-list-head-meta > :first-child {
+  flex: 0 0 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Too narrow for the four columns and a readable Model column: stack each row, without the heading row. */
+@container idb (max-width: 44rem) {
+  .idb[data-layout="list"] .idb-card-body {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+  .idb[data-layout="list"] .idb-card-link {
+    grid-column: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+  .idb[data-layout="list"] .idb-list-head {
+    display: none;
+  }
+  .idb[data-layout="list"] .idb-card-type {
+    flex-basis: auto;
+  }
+}
+/* In list view, a row's photo shows above it on hover. Instruments with only a line drawing show nothing. */
+@media (hover: hover) {
+  .idb[data-layout="list"] .idb-card {
+    overflow: visible;
+  }
+  .idb[data-layout="list"] .idb-card:hover {
+    z-index: 2;
+  }
+  .idb[data-layout="list"] .idb-card:hover .idb-card-img:not(.idb-noimg) {
+    display: grid;
+    position: absolute;
+    left: 0.8rem;
+    bottom: calc(100% - 0.35rem);
+    width: 11rem;
+    background: var(--sy-c-background);
+    border: 1px solid var(--sy-c-border);
+    border-radius: 0.6rem;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+    pointer-events: none;
+  }
+}
+
+/* The gallery wants the width: the page's right column holds only "Edit this page" here, so drop it and give
+   its space to the content. */
+html:has(.idb) .sy-rside {
+  display: none;
+}
+@media (min-width: 768px) {
+  html:has(.idb) .sy-main {
+    width: calc(100% - 18rem);
+  }
+}
+
+/* The Python library filter on /instruments/: a chip for each library, with how many instruments it has. */
+.idb-libs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.idb-libs-label {
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
+}
+.idb-chip-count {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.idb-libs-all {
+  font-size: 0.85rem;
+}
+/* the manufacturer filter, at the end of the library row, as tall as the library chips */
+.idb-maker {
+  max-width: 100%;
+  margin-left: auto;
+  padding: 0.2rem 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--sy-c-text);
+  background: var(--sy-c-background);
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.4rem;
+}
+
+/* A library's landing page (instruments/library/<name>/): the same cards, without the filters. */
+.idb > .idb-grid {
+  margin: 1rem 0 2rem;
+}
+
+/* The mock of a Nominal workbook at the end of an instrument's page. It takes the page's colors, so it follows
+   light and dark mode; the traces keep their own. */
+.nbm-figure {
+  margin: 1rem 0 0.5rem;
+}
+.nbm-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
+}
+svg.nbm {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+.nbm .win {
+  fill: var(--sy-c-background);
+  stroke: var(--sy-c-border);
+}
+.nbm .bar {
+  fill: color-mix(in srgb, var(--sy-c-bold) 6%, var(--sy-c-background));
+}
+.nbm .dots circle {
+  fill: color-mix(in srgb, var(--sy-c-bold) 18%, var(--sy-c-background));
+}
+.nbm .pill {
+  fill: color-mix(in srgb, var(--sy-c-bold) 9%, var(--sy-c-background));
+}
+.nbm .tab.on {
+  fill: color-mix(in srgb, var(--sy-c-bold) 8%, var(--sy-c-background));
+}
+.nbm .mark {
+  fill: none;
+  stroke: var(--sy-c-bold);
+  stroke-width: 2;
+}
+.nbm .rule {
+  stroke: var(--sy-c-border);
+}
+.nbm .grid {
+  stroke: color-mix(in srgb, var(--sy-c-border) 70%, transparent);
+  stroke-dasharray: 2 4;
+}
+.nbm .grid.v {
+  stroke-dasharray: none;
+  stroke: color-mix(in srgb, var(--sy-c-border) 45%, transparent);
+}
+.nbm .txt {
+  fill: var(--sy-c-text);
+  font-family: var(--sy-f-text, system-ui, sans-serif);
+}
+.nbm .txt.strong {
+  fill: var(--sy-c-bold);
+}
+.nbm .txt.dim {
+  fill: var(--sy-c-light);
+}
+.nbm .txt.mono {
+  font-family: var(--sy-f-mono, ui-monospace, monospace);
+}
+.nbm-link {
+  font-size: 0.85rem;
+}
+.nbm-cta {
+  margin: 1rem 0 0;
+}
+.yue a.nbm-cta-button,
+.yue a.nbm-cta-button:hover {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  background-image: none;
+  color: var(--sy-c-text);
+  background-color: transparent;
+  border: 1px solid var(--sy-c-border, currentColor);
+  border-radius: 0.375rem;
+}
+.yue a.nbm-cta-button:hover {
+  border-color: var(--sy-c-bold);
+  color: var(--sy-c-bold);
+}
+.nbm-link code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* A YouTube short on an instrument's page: a thumbnail that loads the player when it is clicked. */
+.yt-short {
+  max-width: 17rem;
+  margin: 1rem 0;
+}
+.yt-short-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #000;
+  border-radius: 12px;
+}
+.yt-short-play {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.yt-short-play img,
+.yt-short-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  object-fit: cover;
+}
+.yt-short-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4rem;
+  height: 4rem;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+.yt-short-icon circle {
+  fill: rgba(0, 0, 0, 0.62);
+}
+.yt-short-icon path {
+  fill: #fff;
+}
+.yt-short-play:hover .yt-short-icon,
+.yt-short-play:focus-visible .yt-short-icon {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.yt-short-play:focus-visible {
+  outline: 2px solid var(--sy-c-bold);
+  outline-offset: -4px;
+}
+.yt-short figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--sy-c-light);
+}
+
+/* "Join us on Discord" link on the landing page: centered, one underline (the span's border); the underline and icon turn green on hover.
+   `.yue a.instro-discord` outranks the theme's `.yue a` underline. */
+.yue a.instro-discord, .yue a.instro-discord:hover { display: flex; width: fit-content; align-items: center; gap: 0.6rem; margin: 0 auto 2rem; color: var(--sy-c-text); font-size: 0.85rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-bottom: 0; }
+.yue a.instro-discord svg { width: 1.5rem; height: 1.5rem; flex: none; transition: color 0.2s; }
+.yue a.instro-discord:hover svg { color: #419B55; }
+.yue a.instro-discord span { border-bottom: 1px solid var(--sy-c-bold); padding-bottom: 0.1rem; transition: border-color 0.2s; }
+.yue a.instro-discord:hover span { border-bottom-color: #419B55; }

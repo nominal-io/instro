@@ -33,25 +33,44 @@ python *args:
 test-python:
     uv run pytest
 
+# open the example notebooks in JupyterLab; open one with Open With → Jupytext Notebook
+notebook *args:
+    uv run --with jupyterlab --with jupytext jupyter lab examples/notebooks "$@"
+
+# run every example notebook from top to bottom, failing on the first cell that raises
+test-notebooks:
+    for nb in examples/notebooks/*.md; do echo "$nb"; uv run --with jupytext --with nbconvert --with ipykernel sh -c 'jupytext --from myst --to ipynb --output - "$1" | jupyter nbconvert --stdin --stdout --to notebook --execute --log-level=WARN > /dev/null' _ "$nb" || exit 1; done
+
 # run Rust library, integration, and doc tests for the workspace
 test-rust:
-    cargo test --workspace --all-features --all-targets
+    cargo nextest run --workspace --all-features --all-targets
     cargo test --workspace --all-features --doc
+
+# run OPC UA native tests and Python tests against the current extension
+test-opcua:
+    cargo nextest run --locked -p instro-opcua-py -p instro-opcua-test --all-targets
+    uv run --reinstall-package instro-opcua pytest tests/opcua
 
 # run all python and Rust tests plus EtherNet/IP packaging checks
 test: test-rust test-python eip-test
 
 # check static typing
-check-types:
+check-types: check-stubs
     uv run mypy
 
+# TODO(cartercanedy): generalize this for ethernetip + remove the lethargic wheel smoke test for ethernetip
+# check OPC UA public type contracts and native stub agreement
+check-stubs:
+    uv run mypy --warn-unused-ignores tests/opcua/typecheck
+    uv run stubtest instro.opcua
+
 # check static typing across all supported python versions
-check-types-all:
+check-types-all: check-stubs
+    uv run mypy --python-version 3.15
     uv run mypy --python-version 3.14
     uv run mypy --python-version 3.13
     uv run mypy --python-version 3.12
     uv run mypy --python-version 3.11
-    uv run mypy --python-version 3.10
 
 # check code formatting | fix with `just fix-format`
 check-format:
@@ -64,7 +83,7 @@ check-imports:
 # run all python static analysis checks
 check-python: check-format check-types check-imports
 
-# check Rust formatting, lints, and lockfile | fix formatting with `just fix-rust`
+# check Rust formatting, lints, and lockfile | fix with `just fix-rust`
 check-rust:
     cargo +nightly fmt --all --check
     cargo clippy --locked --all-features --all-targets --workspace -- -D warnings
@@ -83,8 +102,9 @@ fix-format:
 # fix python imports and formatting
 fix-python: fix-format fix-imports
 
-# fixes Rust code formatting (note: mutates the code)
+# fixes Rust lints and code formatting (note: mutates the code)
 fix-rust:
+    cargo clippy --fix --allow-dirty --allow-staged --all-targets --all-features --workspace
     cargo +nightly fmt --all
 
 # fix imports and formatting
@@ -107,17 +127,27 @@ clean:
 build:
     uv build --wheel --all-packages
 
-# build docs
-build-docs:
-    uv run mkdocs build --config-file docs/sdk/mkdocs.yml
+# the docs group is empty below Python 3.12, so sphinx-build would fail with an opaque "not found"
+_check-docs-python:
+    uv run python -c "import sys; sys.exit(0 if sys.version_info >= (3, 12) else f'The docs toolchain needs Python >= 3.12 in the project environment (found {sys.version.split()[0]}). Recreate it with: uv sync --python 3.13 --group docs')"
 
-# generate Mintlify example pages and per-category index pages from examples/
-gen-examples:
-    uv run python docs/guides/generate_examples.py
+# build the docs site (guides + API reference) into docs/_build/dirhtml, running the example notebooks; warnings fail the build
+# OBJC_DISABLE_INITIALIZE_FORK_SAFETY: on macOS, -j forks Sphinx workers after notebook execution has started threads,
+# and the Objective-C runtime aborts the child; the variable has no effect on other platforms
+build-docs: _check-docs-python
+    OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES uv run --group docs sphinx-build -E -W --keep-going -j auto -b dirhtml docs docs/_build/dirhtml
 
-# regenerates examples in a temp sandbox; fails on drift or docs.json Examples tab gaps
-check-examples:
-    uv run python docs/guides/check_examples.py
+# refresh docs/_data/instrument_snapshot.json, which the docs read when instrument_db_refresh is "release"; commit it
+update-instrument-db: _check-docs-python
+    cd docs/_ext && uv run --group docs python -m instrument_db
+
+# cut the background out of a product photo and save it as docs/instruments/images/<driver_type>/<id>.webp for the Instruments gallery (needs network on first run, for the model)
+instrument-thumbnail photo driver_type id:
+    cd docs/_ext && uv run --no-project --with 'rembg[cpu]' --with pillow --with pyyaml python -m instrument_db.thumbnail {{absolute_path(photo)}} --out ../instruments/images/{{driver_type}} --name {{id}}
+
+# live-preview the docs on http://127.0.0.1:8000, rebuilding on page, example, or docstring changes
+serve-docs: _check-docs-python
+    OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES uv run --group docs --with sphinx-autobuild sphinx-autobuild -j auto -b dirhtml docs docs/_build/dirhtml --watch instro --watch packages --watch examples --ignore "*/docs/examples/*"
 
 # run EtherNet/IP integration tests against the live PLC at 10.123.1.199:44818
 eip-live-test:
@@ -172,5 +202,5 @@ eip-wheel-smoke-test:
 
 # Full EIP test suite: wheel smoke test, Rust/Python bindings, and cpppo integration
 eip-test: eip-sdist-smoke-test eip-wheel-smoke-test
-    cargo test --all-features --all-targets -p instro-ethernetip
+    cargo nextest run --all-features --all-targets -p instro-ethernetip
     uv run --reinstall-package instro-ethernetip --with-editable . pytest tests/ethernetip/test_ethernetip_bindings.py -q
