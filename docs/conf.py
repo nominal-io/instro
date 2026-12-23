@@ -249,7 +249,7 @@ html_theme_options = theme_options(
     github_url="https://github.com/nominal-io/instro",
     light_logo="_static/logo/instro-logo-solid-black.svg",
     dark_logo="_static/logo/instro-logo-solid-white.svg",
-    discord_url="https://discord.gg/nN4RzhQkr",
+    discord_url="https://discord.gg/9jsv3SreJA",
     # section tabs; the sidebar follows them (nominal_sphinx_theme)
     nav_links=[
         {"title": "Guides", "url": "index"},
@@ -262,12 +262,14 @@ html_theme_options = theme_options(
     nav_socials=[
         "github",
         "discord",
-        {"name": "Forum", "url": "https://community.instro.nominal.io", "icon": "lucide:messages-square"},
     ],
     # left nav lists pages only; generated class pages are reached from their tables
     toctree_maxdepth=1,
 )
 add_module_names = False
+
+# Left sidebar groups fold under their captions; only Overview starts open.
+nominal_sidebar_open = ["Overview"]
 
 
 def _drop_basemodel_init_doc(app, what, name, obj, options, lines):
