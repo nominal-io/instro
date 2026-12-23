@@ -152,6 +152,52 @@ instrument_db_sources = {
             "SQM160": "pressure",
         }
     },
+    # QCoDeS has no instrument categories either: class name -> category for ones the keyword rules miss
+    "qcodes": {
+        "category_overrides": {
+            "AcquisitionController": "daq",
+            "AlazarTechATS9360": "daq",
+            "AlazarTechATS9373": "daq",
+            "AlazarTechATS9440": "daq",
+            "AlazarTechATS9870": "daq",
+            "DemodulationAcquisitionController": "daq",
+            "HP83650A": "rf",
+            "HarvardDecadac": "daq",
+            "Keithley6500": "dmm",
+            "Keithley7510": "dmm",
+            "KeithleyS46": "rf",
+            "KeysightN5222B": "vna",
+            "KeysightN5230C": "vna",
+            "KeysightN5232B": "vna",
+            "KeysightN5245A": "vna",
+            "KeysightP9374A": "vna",
+            "KeysightB2200": "daq",
+            "KeysightB2201": "daq",
+            "KeysightN6705B": "psu",
+            "KeysightN9030B": "spectrum",
+            "KeysightM960x": "dmm",
+            "QDevQDac": "daq",
+            "DynaCool": "temperature",
+            "Agilent34401A": "dmm",
+            "Agilent34410A": "dmm",
+            "Agilent34411A": "dmm",
+            "AMIModel430": "psu",
+            "AMIModel4303D": "psu",
+            "OxfordTriton": "temperature",
+            "RigolDG1062": "awg",
+            "RohdeSchwarzZNB8": "vna",
+            "RohdeSchwarzZNB20": "vna",
+            "RohdeSchwarzZNLE3": "vna",
+            "RohdeSchwarzZNLE4": "vna",
+            "RohdeSchwarzZNLE6": "vna",
+            "RohdeSchwarzZNLE14": "vna",
+            "RohdeSchwarzZNLE18": "vna",
+            "SignalHoundUSBSA124B": "spectrum",
+            "Stahl": "psu",
+            "Ithaco1211": "other",
+            "SR560": "other",
+        }
+    },
 }
 
 # -- driver_docs: names exported by instro.<category>.drivers that skip a check --
@@ -203,7 +249,7 @@ html_theme_options = theme_options(
     github_url="https://github.com/nominal-io/instro",
     light_logo="_static/logo/instro-logo-solid-black.svg",
     dark_logo="_static/logo/instro-logo-solid-white.svg",
-    discord_url="https://discord.gg/nN4RzhQkr",
+    discord_url="https://discord.gg/9jsv3SreJA",
     # section tabs; the sidebar follows them (nominal_sphinx_theme)
     nav_links=[
         {"title": "Guides", "url": "index"},
@@ -216,12 +262,14 @@ html_theme_options = theme_options(
     nav_socials=[
         "github",
         "discord",
-        {"name": "Forum", "url": "https://community.instro.nominal.io", "icon": "lucide:messages-square"},
     ],
     # left nav lists pages only; generated class pages are reached from their tables
     toctree_maxdepth=1,
 )
 add_module_names = False
+
+# Left sidebar groups fold under their captions; only Overview starts open.
+nominal_sidebar_open = ["Overview"]
 
 
 def _drop_basemodel_init_doc(app, what, name, obj, options, lines):
@@ -259,6 +307,18 @@ def _alias_reexports(app, env):
             target, alias = f"{origin}.{qualname}", f"{modname}.{attr}"
             if target in py.objects and alias not in py.objects:
                 py.objects[alias] = py.objects[target]._replace(aliased=True)
+
+
+def _drop_unread_viewcode_modules(app, env):
+    """Keep modules viewcode couldn't read out of its ``_modules/`` index.
+
+    viewcode writes no source page for a module without Python source, such as the
+    compiled ``instro.opcua._opcua``, but still links it from the index, so the link
+    404s. Its contents stay documented under the public module that re-exports them.
+    """
+    modules = getattr(env, "_viewcode_modules", {})
+    for modname in [name for name, entry in modules.items() if not entry]:
+        del modules[modname]
 
 
 def _hide_edit_link_on_stubs(app, pagename, templatename, context, doctree):
@@ -382,5 +442,6 @@ def _add_seo(app, pagename, templatename, context, doctree):
 def setup(app):
     app.connect("autodoc-process-docstring", _drop_basemodel_init_doc)
     app.connect("env-updated", _alias_reexports)
+    app.connect("env-updated", _drop_unread_viewcode_modules)
     app.connect("html-page-context", _hide_edit_link_on_stubs, priority=600)
     app.connect("html-page-context", _add_seo)

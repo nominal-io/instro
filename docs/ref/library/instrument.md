@@ -10,4 +10,5 @@
    ~instro.lib.instrument.Instrument
    ~instro.lib.instrument.publish_measurement
    ~instro.lib.instrument.publish_command
+   ~instro.lib.instrument.on_instrument_created
 ```

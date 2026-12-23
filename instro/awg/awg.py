@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import abc
 import logging
-import threading
 import time
 from dataclasses import fields
 from enum import Enum
@@ -319,7 +318,6 @@ class InstroAWG(Instrument):
         self._num_channels = num_channels
         self._config = resolved_config
         self._channel_config_applied = False
-        self._resource_lock = threading.Lock()
         self._channel_waveforms: dict[int, Waveform] = {}
 
         self._define_background_daemon()
@@ -332,7 +330,7 @@ class InstroAWG(Instrument):
                 self.open()
                 self.start()
             except Exception:
-                self._driver.close()
+                self._close_driver()
                 for publisher in config_publishers:
                     publisher.close()
                 raise
@@ -392,13 +390,13 @@ class InstroAWG(Instrument):
     def open(self) -> None:
         """Open the underlying driver and apply any configured channel state."""
         logger.info("Opening AWG '%s'", self.name)
-        self._driver.open()
+        self._open_driver()
         try:
             self._apply_channel_config()
         except Exception:
             with self._resource_lock:
                 self._channel_waveforms.clear()
-            self._driver.close()
+            self._close_driver()
             raise
         logger.info("Opened AWG '%s'", self.name)
 
@@ -465,7 +463,7 @@ class InstroAWG(Instrument):
         try:
             super().close()
         finally:
-            self._driver.close()
+            self._close_driver()
         logger.info("Closed AWG '%s'", self.name)
 
     @publish_command
