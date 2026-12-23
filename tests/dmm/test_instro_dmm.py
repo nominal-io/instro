@@ -325,9 +325,7 @@ def test_measure_is_atomic_against_concurrent_function_change(stub_driver: _Stub
     reader.start()
     assert parked.wait(timeout=5)
 
-    switcher = threading.Thread(
-        target=lambda: dmm.set_measurement_function(MeasurementFunction.TWO_WIRE_RESISTANCE)
-    )
+    switcher = threading.Thread(target=lambda: dmm.set_measurement_function(MeasurementFunction.TWO_WIRE_RESISTANCE))
     switcher.start()
     switcher.join(timeout=0.2)
     resume.set()
