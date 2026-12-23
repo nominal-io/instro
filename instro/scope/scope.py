@@ -6,7 +6,6 @@ import abc
 import dataclasses
 import logging
 import math
-import threading
 import time
 from enum import Enum
 from pathlib import Path
@@ -363,7 +362,6 @@ class InstroScope(Instrument):
         self._num_channels = num_channels
         self._config = resolved_config
         self._config_applied = False
-        self._resource_lock = threading.Lock()
         self._state = ScopeState(
             channels={ch: ChannelState() for ch in range(1, num_channels + 1)},
         )
@@ -383,7 +381,7 @@ class InstroScope(Instrument):
                 self.open()
                 self.start()
             except Exception:
-                self._driver.close()
+                self._close_driver()
                 for publisher in config_publishers:
                     publisher.close()
                 raise
@@ -397,12 +395,12 @@ class InstroScope(Instrument):
     def open(self) -> None:
         """Open the underlying driver and apply any configured initial state."""
         logger.info("Opening scope '%s'", self.name)
-        self._driver.open()
+        self._open_driver()
         try:
             self._apply_config()
         except Exception:
             self._config_applied = False
-            self._driver.close()
+            self._close_driver()
             raise
         logger.info("Opened scope '%s'", self.name)
 
@@ -489,7 +487,7 @@ class InstroScope(Instrument):
         try:
             super().close()
         finally:
-            self._driver.close()
+            self._close_driver()
         logger.info("Closed scope '%s'", self.name)
 
     def _check_errors(self) -> None:

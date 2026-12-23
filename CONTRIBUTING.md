@@ -8,7 +8,7 @@ Thanks for your interest in contributing. This guide covers the development work
 
 ### Prerequisites
 
-The default development environment needs **Rust and a C/C++ toolchain**, even for `just check-python` and `just test-python`. The default `dev` group in [pyproject.toml](./pyproject.toml) includes the local `instro-ethernetip` package, whose [build backend](./packages/instro-ethernetip/pyproject.toml) is maturin. Both `uv sync` and the recipes' `uv run` commands can build this native extension on a fresh checkout.
+The default development environment needs **Rust and a C/C++ toolchain**, even for `just check-python` and `just test-python`. The default `dev` group in [pyproject.toml](./pyproject.toml) includes the local `instro-ethernetip` and `instro-opcua` packages, both built with maturin. Both `uv sync` and the recipes' `uv run` commands can build these native extensions on a fresh checkout.
 
 **`just check` and `just test` also need CMake and LLVM/libclang**: their [Rust recipes](./justfile) cover the whole [Cargo workspace](./Cargo.toml), including OPC UA and its C dependencies (`open62541-sys` and `mbedtls`). Python-only recipes skip those workspace-wide Rust checks, but still use the default development environment.
 
@@ -23,7 +23,7 @@ The default development environment needs **Rust and a C/C++ toolchain**, even f
 | Separate nightly toolchain with `rustfmt` | — | `just check` only |
 | [`cargo-nextest`](https://nexte.st/) (Rust test runner) | — | `just test` only |
 
-You do **not** need to install Python separately — `uv` downloads and manages a supported interpreter (3.11–3.14) for you. [rust-toolchain.toml](./rust-toolchain.toml) pins the Rust build toolchain, which `rustup` installs on first use. Formatting uses a separate `cargo +nightly fmt` invocation in `just check-rust` and `just fix-rust`; after installing rustup, install nightly rustfmt as [CI does](./.github/workflows/build-check-test.yml):
+You do **not** need to install Python separately — `uv` downloads and manages a supported interpreter (3.11 or newer; CI tests 3.11–3.15) for you. [rust-toolchain.toml](./rust-toolchain.toml) pins the Rust build toolchain, which `rustup` installs on first use. Formatting uses a separate `cargo +nightly fmt` invocation in `just check-rust` and `just fix-rust`; after installing rustup, install nightly rustfmt as [CI does](./.github/workflows/build-check-test.yml):
 
 ```bash
 rustup toolchain install nightly --profile minimal --component rustfmt
@@ -126,6 +126,8 @@ Common dev tasks (via [just](https://github.com/casey/just)):
 just check           # all static analysis: python (ruff format, mypy, ruff lint) + Rust (rustfmt, clippy)
 just test            # all tests: python + Rust workspace + EtherNet/IP wheel checks (no hardware required)
 just check-python    # python static analysis in the default development environment
+just check-stubs     # OPC UA type contracts and agreement with the native extension
+just test-opcua      # native tests, then Python tests with rebuilt OPC UA bindings
 just test-python     # python unit tests only
 just check-rust      # nightly rustfmt + clippy with the committed Cargo.lock
 just test-rust       # Rust library/integration/doc tests only
@@ -134,7 +136,9 @@ just test-rust       # Rust library/integration/doc tests only
 Notes:
 
 - The **first `just test` is slow**: it compiles `open62541` and `mbedtls` from C source. Subsequent runs are cached (CI caches this with `Swatinem/rust-cache`).
-- `uv sync` installs the default `dev` and `test` groups, including the EtherNet/IP, unstable, and contrib workspace packages. `just install` runs the same command. `uv run` also syncs this environment automatically.
+- `uv sync` installs the default `dev` and `test` groups, including the EtherNet/IP, OPC UA, unstable, and contrib workspace packages. `just install` runs the same command. `uv run` also syncs this environment automatically.
+- `just check-types` and `just check-types-all` include `check-stubs`. OPC UA type examples use `assert_type` for inferred types and error-code-specific `type: ignore[...]` annotations with `--warn-unused-ignores` for rejected calls. These checks run during static analysis rather than pytest; `stubtest` imports the installed native extension, so it must be built for the current checkout.
+- `just test-opcua` runs the OPC UA Rust tests and native fixture crate, then rebuilds the extension before running pytest. Python tests share a loopback server and scope fault clients and service patches to individual tests. Server teardown clears the stopped server’s address space before process finalization.
 - Add vendor extras only when needed, for example `uv sync --extra nidaq`. `uv sync --extra all` selects the extras listed in [pyproject.toml](./pyproject.toml); it does not install proprietary system SDKs or every workspace member.
 - The vendor extras (`daq`, `labjack`, `mccdaq`, `i2c`/`aardvark`) are **not** required for `just test` — those test directories are deselected by default (see `[tool.pytest.ini_options]` in `pyproject.toml`) and need proprietary vendor SDKs plus hardware.
 
@@ -153,6 +157,8 @@ release-please opens a single `chore(main): release` PR that carries every pendi
 To force a specific version (for example when a `!` commit should not ship as a major), land a commit whose footer is `Release-As: X.Y.Z`, one commit per component, each touching a file under that component's path. Root `instro` sees every commit outside its `exclude-paths` and takes the newest override, so merge the root one last. Squash-merge with the footer as the commit body (`gh pr merge --squash --body "Release-As: X.Y.Z"`); a footer buried in a bulleted commit list is ignored. See #476 and the Release PRs section of [AGENTS.md](AGENTS.md).
 
 Only commits that touch files shipped in the `instro` wheel (or its PyPI metadata: `pyproject.toml`, `README.md`) bump the root `instro` version. The root component's `exclude-paths` in [`.github/release-please-config.json`](.github/release-please-config.json) lists the top-level directories that don't ship (`packages`, `crates`, `tests`, `docs`, `examples`, `res`, and the CI/agent-tooling directories), so work confined to `packages/instro-unstable` or `.github/workflows` no longer cuts an `instro` release (#477). If you add a top-level directory that isn't part of the package, add it there.
+
+`instro-opcua` ships platform wheels and a source distribution through the [release workflow](.github/workflows/release-please-publish.yml). Configure a pending PyPI trusted publisher for `instro-opcua` with repository `nominal-io/instro` and workflow `release-please-publish.yml` before the first publish.
 
 ### Rust crate releases
 
@@ -246,6 +252,8 @@ Write unit tests to cover the invariant or edge case under test with the least n
 Bug fixes should add regression coverage. Opening a PR with a title like `fix(...): ...` needs to include at least one new test that would have failed before the fix. If no such test is written, provide a convincing explantation in the PR description for why new coverage is not necessary.
 
 ### Documentation
+
+Follow [Nominal’s documentation style guide](https://github.com/nominal-io/nominal-sphinx-theme/blob/main/skills/nominal-docs/SKILL.md) when writing or editing docs pages, READMEs, or docstrings.
 
 Docs live in this repo, so they ship in the same PR as the code change. If your change is user-visible or alters how contributors work, update the relevant files on the same branch:
 

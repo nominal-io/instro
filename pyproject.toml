@@ -1,6 +1,6 @@
 [project]
 name = "instro"
-version = "1.24.0"
+version = "1.27.0"
 description = "Typed Python API for test-and-measurement instruments: power supplies, multimeters, electronic loads, DAQs, and more"
 readme = "README.md"
 license = "Apache-2.0"
@@ -18,6 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering",
     "Topic :: System :: Hardware",
     "Topic :: System :: Hardware :: Hardware Drivers",
@@ -25,7 +26,7 @@ classifiers = [
     "Topic :: Software Development :: Testing",
     "Typing :: Typed",
 ]
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<4"
 dependencies = [
     "fastavro[snappy]>=1.12.1",
     "nominal>=1.180.0,<2.0.0",
@@ -54,9 +55,12 @@ mccdaq = ["instro-daq-mcc"]
 i2c = ["instro-i2c-aardvark"]
 aardvark = ["instro-i2c-aardvark"]
 ethernetip = ["instro-ethernetip"]
+opcua = ["instro-opcua"]
+opcua-explorer = ["instro-opcua-explorer"]
 contrib = ["instro-contrib"]
 unstable = ["instro-unstable"]
 pymeasure = ["instro-pymeasure"]
+qcodes = ["instro-qcodes; python_version < '3.15'"]
 # Plotly publisher; anywidget backs go.FigureWidget for live notebook plots
 plot = ["plotly>=6.0", "anywidget>=0.11"]
 all = [
@@ -65,9 +69,11 @@ all = [
     "instro-daq-mcc",
     "instro-i2c-aardvark",
     "instro-ethernetip",
+    "instro-opcua",
     "instro-contrib",
     "instro-unstable",
     "instro-pymeasure",
+    "instro-qcodes; python_version < '3.15'",
     "plotly>=6.0",
     "anywidget>=0.11",
 ]
@@ -97,11 +103,15 @@ dev = [
     "types-requests>=2.32.4.20250913",
     "types-pyserial>=3.0",
     "instro-ethernetip",
+    "instro-opcua",
+    "instro-opcua-explorer",
     "instro-unstable",
     "instro-contrib",
     "instro-pymeasure",
+    "instro-qcodes; python_version < '3.15'",
 ]
 test = [
+    "asyncua>=2,<3",
     "anywidget>=0.11",
     "cpppo>=4.0.0",
     "plotly>=6.0",
@@ -137,9 +147,12 @@ instro-daq-labjack = { workspace = true }
 instro-daq-mcc = { workspace = true }
 instro-i2c-aardvark = { workspace = true }
 instro-ethernetip = { workspace = true }
+instro-opcua = { workspace = true }
+instro-opcua-explorer = { workspace = true }
 instro-unstable = { workspace = true }
 instro-contrib = { workspace = true }
 instro-pymeasure = { workspace = true }
+instro-qcodes = { workspace = true }
 
 [tool.uv.workspace]
 members = [
@@ -149,9 +162,11 @@ members = [
     "packages/instro-i2c-aardvark",
     "packages/instro-ethernetip",
     "packages/instro-opcua",
+    "packages/instro-opcua-explorer",
     "packages/instro-unstable",
     "packages/instro-contrib",
     "packages/instro-pymeasure",
+    "packages/instro-qcodes",
 ]
 
 [tool.ruff]
@@ -159,6 +174,7 @@ line-length = 120
 include = [
     "instro/**/*.py",
     "packages/**/instro/**/*.py",
+    "packages/instro-opcua/instro/**/*.pyi",
     "tests/**/*.py",
     "examples/**/*.py",
 ]
@@ -178,8 +194,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-# instro.pymeasure shares pymeasure's name; keep the real package in the third-party block.
-known-third-party = ["pymeasure"]
+# instro.pymeasure and instro.qcodes share their libraries' names; keep the real packages in the third-party block.
+known-third-party = ["pymeasure", "qcodes"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -200,11 +216,14 @@ mypy_path = [
     "packages/instro-daq-mcc",
     "packages/instro-i2c-aardvark",
     "packages/instro-ethernetip",
+    "packages/instro-opcua",
+    "packages/instro-opcua-explorer",
     "packages/instro-unstable",
     "packages/instro-contrib",
     "packages/instro-pymeasure",
+    "packages/instro-qcodes",
 ]
-packages = ["instro", "instro.ethernetip", "instro.pymeasure"]
+packages = ["instro", "instro.ethernetip", "instro.opcua", "instro.opcua.explorer", "instro.pymeasure", "instro.qcodes"]
 
 [[tool.mypy.overrides]]
 # pymeasure ships no type information
@@ -214,6 +233,11 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 # pymavlink ships no type information
 module = ["pymavlink", "pymavlink.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# qcodes isn't installed on Python 3.15 yet (h5py has no 3.15 wheel); where it is installed, mypy still uses its types
+module = ["qcodes", "qcodes.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

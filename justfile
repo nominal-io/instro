@@ -46,15 +46,27 @@ test-rust:
     cargo nextest run --workspace --all-features --all-targets
     cargo test --workspace --all-features --doc
 
+# run OPC UA native tests and Python tests against the current extension
+test-opcua:
+    cargo nextest run --locked -p instro-opcua-py -p instro-opcua-test --all-targets
+    uv run --reinstall-package instro-opcua pytest tests/opcua
+
 # run all python and Rust tests plus EtherNet/IP packaging checks
 test: test-rust test-python eip-test
 
 # check static typing
-check-types:
+check-types: check-stubs
     uv run mypy
 
+# TODO(cartercanedy): generalize this for ethernetip + remove the lethargic wheel smoke test for ethernetip
+# check OPC UA public type contracts and native stub agreement
+check-stubs:
+    uv run mypy --warn-unused-ignores tests/opcua/typecheck
+    uv run stubtest instro.opcua
+
 # check static typing across all supported python versions
-check-types-all:
+check-types-all: check-stubs
+    uv run mypy --python-version 3.15
     uv run mypy --python-version 3.14
     uv run mypy --python-version 3.13
     uv run mypy --python-version 3.12
@@ -128,6 +140,10 @@ build-docs: _check-docs-python
 # refresh docs/_data/instrument_snapshot.json, which the docs read when instrument_db_refresh is "release"; commit it
 update-instrument-db: _check-docs-python
     cd docs/_ext && uv run --group docs python -m instrument_db
+
+# cut the background out of a product photo and save it as docs/instruments/images/<driver_type>/<id>.webp for the Instruments gallery (needs network on first run, for the model)
+instrument-thumbnail photo driver_type id:
+    cd docs/_ext && uv run --no-project --with 'rembg[cpu]' --with pillow --with pyyaml python -m instrument_db.thumbnail {{absolute_path(photo)}} --out ../instruments/images/{{driver_type}} --name {{id}}
 
 # live-preview the docs on http://127.0.0.1:8000, rebuilding on page, example, or docstring changes
 serve-docs: _check-docs-python

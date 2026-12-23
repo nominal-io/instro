@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.27.0](https://github.com/nominal-io/instro/compare/instro-v1.26.0...instro-v1.27.0) (2026-12-15)
+
+
+### Features
+
+* **docs:** add QCoDeS instruments to the instrument database ([#781](https://github.com/nominal-io/instro/issues/781)) ([6dcce2d](https://github.com/nominal-io/instro/commit/6dcce2d0d4ae13ed83356185ebc3e6a72ac64c65))
+* **qcodes:** publish QCoDeS instruments through instro publishers ([#780](https://github.com/nominal-io/instro/issues/780)) ([a2d6a89](https://github.com/nominal-io/instro/commit/a2d6a8945b0d0a68cf6aa7c501dd9068eedef504))
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+* **unstable:** add CanDevice, a DBC-driven CAN client ([#835](https://github.com/nominal-io/instro/issues/835)) ([4c2fa92](https://github.com/nominal-io/instro/commit/4c2fa920781f4462847ecee5f97b4f1179ed03de))
+* **unstable:** add counter inputs and an NI-DAQmx counter driver ([#837](https://github.com/nominal-io/instro/issues/837)) ([71aa3b3](https://github.com/nominal-io/instro/commit/71aa3b35a5f40b78f763c14ce41aecb81dc15c16))
+
+## [1.26.0](https://github.com/nominal-io/instro/compare/instro-v1.25.0...instro-v1.26.0) (2026-12-01)
+
+
+### Features
+
+* **docs:** thumbnail gallery for the supported instruments page ([#800](https://github.com/nominal-io/instro/issues/800)) ([9126ec6](https://github.com/nominal-io/instro/commit/9126ec61f7988259b18b628b2f0bfff6a9dd5dd3))
+* **opcua:** add a terminal address space explorer ([#802](https://github.com/nominal-io/instro/issues/802)) ([07ebf17](https://github.com/nominal-io/instro/commit/07ebf17849be69830b2755ad5cd0f437de81f7db))
+
+## [1.25.0](https://github.com/nominal-io/instro/compare/instro-v1.24.0...instro-v1.25.0) (2026-12-01)
+
+
+### Features
+
+* **dmm:** add Fluke 8808A RS-232 DMM driver (unstable) ([#629](https://github.com/nominal-io/instro/issues/629)) ([4aaaf15](https://github.com/nominal-io/instro/commit/4aaaf15118c52b53fc1eb0f4d3010422d4821909))
+* **docs:** add a searchable instrument database tab ([#763](https://github.com/nominal-io/instro/issues/763)) ([58d4013](https://github.com/nominal-io/instro/commit/58d401345533b3cf91cad101ae5218b9ac64e780))
+* **opcua:** add a config-driven OPC UA device ([#789](https://github.com/nominal-io/instro/issues/789)) ([20435fd](https://github.com/nominal-io/instro/commit/20435fde791f4a7b4f5e43a3d0d512783ffec468))
+* **opcua:** add connection lifecycle and discovery ([#756](https://github.com/nominal-io/instro/issues/756)) ([a30febe](https://github.com/nominal-io/instro/commit/a30febeeb2f64770c39c08588e668daf03987023))
+* **opcua:** add native Python value types ([#754](https://github.com/nominal-io/instro/issues/754)) ([17c2a9f](https://github.com/nominal-io/instro/commit/17c2a9f82ae6b297847771362a41f229a42efce3))
+* **opcua:** add navigation and ordered reads ([#758](https://github.com/nominal-io/instro/issues/758)) ([e9315ac](https://github.com/nominal-io/instro/commit/e9315ac43c4c3af27224c3b403250dbecf8d0e4c))
+* **opcua:** add subscriptions and fallback polling ([#759](https://github.com/nominal-io/instro/issues/759)) ([9197d02](https://github.com/nominal-io/instro/commit/9197d022d2484c7a62bc4d47c3f1cf879ae09c62))
+* **opcua:** automate releases and add the install extra ([#792](https://github.com/nominal-io/instro/issues/792)) ([183b1e1](https://github.com/nominal-io/instro/commit/183b1e194b125e5396f8a5d6c51ffa4b1201060e))
+* **opcua:** expose authentication and connection settings ([#757](https://github.com/nominal-io/instro/issues/757)) ([fed2eae](https://github.com/nominal-io/instro/commit/fed2eae9ab5aff4eba3d1e9aeecb5ab06d86e904))
+* **opcua:** promote the Python client to instro.opcua ([#791](https://github.com/nominal-io/instro/issues/791)) ([907e42f](https://github.com/nominal-io/instro/commit/907e42fdd5d4db276855e9df0426ed0cc32c3335))
+
 ## [1.24.0](https://github.com/nominal-io/instro/compare/instro-v1.23.0...instro-v1.24.0) (2026-11-17)
 
 

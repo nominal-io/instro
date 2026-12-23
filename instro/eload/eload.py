@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import abc
 import logging
-import threading
 import time
 from pathlib import Path
 from typing import Callable
@@ -145,7 +144,6 @@ class InstroELoad(Instrument):
         self._driver = driver
         self._config = resolved_config
         self._define_background_daemon()
-        self._resource_lock = threading.Lock()
 
         self._mode: LoadMode | None = None
         self._load_config_applied = False
@@ -158,7 +156,7 @@ class InstroELoad(Instrument):
                 self.open()
                 self.start()
             except Exception:
-                self._driver.close()
+                self._close_driver()
                 for publisher in config_publishers:
                     publisher.close()
                 raise
@@ -183,12 +181,12 @@ class InstroELoad(Instrument):
     def open(self) -> None:
         """Open the underlying driver and apply any configured load state."""
         logger.info("Opening E-Load '%s'", self.name)
-        self._driver.open()
+        self._open_driver()
         try:
             self._apply_load_config()
         except Exception:
             self._mode = None
-            self._driver.close()
+            self._close_driver()
             raise
         logger.info("Opened E-Load '%s'", self.name)
 
@@ -215,7 +213,7 @@ class InstroELoad(Instrument):
         try:
             super().close()
         finally:
-            self._driver.close()
+            self._close_driver()
         logger.info("Closed E-Load '%s'", self.name)
 
     @publish_command
