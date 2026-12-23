@@ -23,6 +23,14 @@ def _temp_timeout_cm() -> Iterator[None]:
 
 
 @pytest.fixture
+def frozen_clock() -> Iterator[MagicMock]:
+    """Freeze the clock at a large uptime so ``deadline - now`` rounds above the budget, as on a coarse Windows clock."""
+    with patch("instro.scope.scope.time") as mock_time:
+        mock_time.monotonic.return_value = 1234567.891
+        yield mock_time
+
+
+@pytest.fixture
 def visa_cls() -> Iterator[MagicMock]:
     with patch("instro.unstable.scope.drivers.keysight_3000tx.VisaDriver", autospec=True) as driver_cls:
         yield driver_cls
@@ -190,7 +198,7 @@ def test_wait_for_acquisition_bounds_poll_with_temporary_timeout(scope: Keysight
     "exc", [TimeoutError("VI_ERROR_TMO"), pyvisa.errors.VisaIOError(pyvisa.constants.StatusCode.error_timeout)]
 )
 def test_wait_for_acquisition_raises_timeout_and_clears_on_visa_timeout(
-    scope: Keysight3000TX, visa: MagicMock, exc: Exception
+    scope: Keysight3000TX, visa: MagicMock, exc: Exception, frozen_clock: MagicMock
 ) -> None:
     visa.query.side_effect = exc
 

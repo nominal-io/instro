@@ -205,7 +205,7 @@ class ScopeDriverBase(abc.ABC):
         """
         deadline = time.monotonic() + timeout
         while True:
-            remaining = max(0.0, deadline - time.monotonic())
+            remaining = min(timeout, max(0.0, deadline - time.monotonic()))
             try:
                 if self._get_acquisition_state_within(remaining) == AcquisitionState.STOPPED:
                     return

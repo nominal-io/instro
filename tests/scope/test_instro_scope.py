@@ -43,6 +43,14 @@ def _make_temp_timeout_cm() -> MagicMock:
 
 
 @pytest.fixture
+def frozen_clock() -> Iterator[MagicMock]:
+    """Freeze the clock at a large uptime so ``deadline - now`` rounds above the budget, as on a coarse Windows clock."""
+    with patch("instro.scope.scope.time") as mock_time:
+        mock_time.monotonic.return_value = 1234567.891
+        yield mock_time
+
+
+@pytest.fixture
 def keysight_visa_cls() -> Iterator[MagicMock]:
     with patch("instro.scope.drivers.keysight_1200x.VisaDriver", autospec=True) as driver_cls:
         yield driver_cls
@@ -979,7 +987,7 @@ def test_keysight_wait_for_acquisition_bounds_poll_with_temporary_timeout(
     "exc", [TimeoutError("VI_ERROR_TMO"), pyvisa.errors.VisaIOError(pyvisa.constants.StatusCode.error_timeout)]
 )
 def test_keysight_single_shot_fetch_bounds_visa_timeout_and_clears_on_timeout(
-    keysight: Keysight1200X, keysight_visa: MagicMock, exc: Exception
+    keysight: Keysight1200X, keysight_visa: MagicMock, exc: Exception, frozen_clock: MagicMock
 ) -> None:
     scope = InstroScope(name="ut", driver=keysight, num_channels=2)
     scope.single()
@@ -1004,7 +1012,7 @@ def test_keysight_wait_for_acquisition_propagates_non_timeout_error(
 
 
 def test_tektronix_wait_for_acquisition_bounds_poll_and_clears_on_timeout(
-    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock, frozen_clock: MagicMock
 ) -> None:
     tektronix_visa.query.side_effect = ["1", "0"]
     tektronix.wait_for_acquisition(timeout=0.5)
@@ -1024,7 +1032,7 @@ def test_tektronix_wait_for_acquisition_bounds_poll_and_clears_on_timeout(
 
 
 def test_siglent_wait_for_acquisition_bounds_poll_and_clears_on_timeout(
-    siglent: SiglentSDS1000XE, siglent_visa: MagicMock
+    siglent: SiglentSDS1000XE, siglent_visa: MagicMock, frozen_clock: MagicMock
 ) -> None:
     siglent_visa.query.side_effect = ["ARM", "STOP"]
     siglent.wait_for_acquisition(timeout=0.5)
