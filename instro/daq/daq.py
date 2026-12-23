@@ -30,6 +30,7 @@ from instro.daq.types import (
     TerminalConfig,
 )
 from instro.lib import InstroError, Instrument, InstrumentNotOpenError, Measurement
+from instro.lib.driver_base import DriverBase
 from instro.lib.instrument import publish_command, publish_measurement
 from instro.lib.publishers import Publisher
 from instro.lib.publishers.channel_buffer import ChannelValueTimeoutError
@@ -75,7 +76,7 @@ class HWTimestamper:
         return timestamps
 
 
-class DAQDriverBase(abc.ABC):
+class DAQDriverBase(DriverBase):
     """Vendor DAQ driver contract.
 
     The driver is the single source of truth for configured channels and
@@ -170,12 +171,12 @@ class DAQDriverBase(abc.ABC):
     # ========  DAQ State  ===========
 
     @abc.abstractmethod
-    def open(self):
+    def open(self) -> None:
         """Open the underlying transport (or verify the device is present, for handle-less SDKs)."""
         ...
 
     @abc.abstractmethod
-    def close(self):
+    def close(self) -> None:
         """Close every task/handle owned by the driver. Idempotent."""
         ...
 
