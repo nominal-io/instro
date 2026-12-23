@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.1](https://github.com/nominal-io/instro/compare/instro-unstable-v1.16.0...instro-unstable-v1.16.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **scope:** wait for STOPPED instead of digitize after single() ([#783](https://github.com/nominal-io/instro/issues/783)) ([cfe5a06](https://github.com/nominal-io/instro/commit/cfe5a069dbd9f158565dc26202cb9c959f1426e7))
+
 ## [1.16.0](https://github.com/nominal-io/instro/compare/instro-unstable-v1.15.0...instro-unstable-v1.16.0) (2026-12-15)
 
 
