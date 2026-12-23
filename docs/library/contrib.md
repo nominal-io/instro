@@ -69,13 +69,13 @@ This is the complete set of `instro-contrib` drivers as of the current release.
 ### Siglent SPS5042X PSU
 
 **Class**: `SiglentSPS5042X`  
-**Import**: `from instro.contrib.psu.drivers import SiglentSPS5042X`  
+**Import**: `from instro.contrib.drivers import SiglentSPS5042X`  
 **Tested against**: SPS5042X, firmware 3.1.1.8R1  
 **Protocol**: SCPI over VISA (tested over LAN)
 
 ```python
-from instro.contrib.psu.drivers import SiglentSPS5042X
-from instro.psu import InstroPSU
+from instro import InstroPSU
+from instro.contrib.drivers import SiglentSPS5042X
 
 psu = InstroPSU(
     name="myPSU",
