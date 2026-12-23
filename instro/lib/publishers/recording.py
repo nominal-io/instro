@@ -125,6 +125,8 @@ class RecordingEncoder:
         names: list[str] = []
         pending_kinds: dict[str, str] = {}
         for name, (values, timestamps) in columns.items():
+            if not values:
+                continue
             value_kind = self._kind_of(values, name)
             known = self._channel_kinds.get(name, value_kind)
             if known != value_kind:

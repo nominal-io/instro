@@ -8,6 +8,7 @@ import logging
 import os
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,7 +19,7 @@ try:
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    from instro.lib.publishers.recording import SCHEMA_VERSION, RecordingEncoder
+    from instro.lib.publishers.recording import SCHEMA_VERSION, VALUE_FLOAT, VALUE_STRING, RecordingEncoder
 except ImportError as e:
     raise ImportError('ParquetPublisher requires the storage extra: pip install "instro[storage]"') from e
 
@@ -56,7 +57,7 @@ class ParquetPublisher:
 
         Args:
             directory: Dataset directory, created if missing. Defaults to
-                ``instro-measurements/instro-<UTC timestamp>`` in the current working directory.
+                ``instro-measurements/instro-<UTC timestamp>-<random suffix>`` in the current working directory.
             max_rows_per_file: Buffered rows that trigger a write.
             max_file_seconds: Age of the oldest buffered row that triggers a write.
 
@@ -67,7 +68,7 @@ class ParquetPublisher:
             raise ValueError("max_rows_per_file and max_file_seconds must be positive")
         if directory is None:
             stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d-%H-%M-%S")
-            directory = Path.cwd() / "instro-measurements" / f"instro-{stamp}"
+            directory = Path.cwd() / "instro-measurements" / f"instro-{stamp}-{uuid.uuid4().hex[:6]}"
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.max_rows_per_file = max_rows_per_file
@@ -80,16 +81,16 @@ class ParquetPublisher:
         self._rows = 0
         self._oldest = 0.0
         self._error: BaseException | None = None
-        self.closed = False
+        self._closed = False
         self._stop = threading.Event()
 
         self._check_metadata()
         for stale in self.directory.glob(".part-*.tmp"):
             stale.unlink()
-        parts = sorted(self.directory.glob("part-*.parquet"))
-        self._next_part = int(parts[-1].stem.removeprefix("part-")) + 1 if parts else 0
+        parts = sorted(self.directory.glob("part-*.parquet"), key=self._part_number)
+        self._next_part = self._part_number(parts[-1]) + 1 if parts else 0
         if parts:
-            self._encoder.seed(self._last_seq(parts[-1]) + 1, [])
+            self._encoder.seed(self._last_seq(parts[-1]) + 1, self._channel_kinds(parts))
 
         self._timer = threading.Thread(target=self._flush_loop, name="ParquetPublisher-flush", daemon=True)
         self._timer.start()
@@ -100,11 +101,13 @@ class ParquetPublisher:
         Raises:
             Exception: Any error from an earlier background write.
         """
-        if self.closed:
-            logger.warning("Dropping publish request because ParquetPublisher is closed (directory=%s)", self.directory)
-            return
-        self._raise_pending_error()
         with self._lock:
+            if self._closed:
+                logger.warning(
+                    "Dropping publish request because ParquetPublisher is closed (directory=%s)", self.directory
+                )
+                return
+            self._raise_pending_error()
             table = self._encoder.encode(data).records
             if not self._tables:
                 self._oldest = time.monotonic()
@@ -119,20 +122,23 @@ class ParquetPublisher:
         pass
 
     def close(self) -> None:
-        """Write the last buffer and stop the background thread. Closing twice does nothing.
+        """Write the last buffer and stop the background thread.
+
+        Closing again does nothing, unless the last write failed: then it retries that write.
 
         Raises:
             Exception: Any error from a background write, or from writing the last buffer.
         """
         with self._lock:
-            if self.closed:
+            if self._closed and not self._tables:
                 return
-            self.closed = True
+            self._closed = True
         self._stop.set()
         if threading.current_thread() is not self._timer:
             self._timer.join()
         self._flush()
-        self._raise_pending_error()
+        with self._lock:
+            self._raise_pending_error()
 
     def __repr__(self) -> str:
         """Name the directory this publisher writes to."""
@@ -151,8 +157,8 @@ class ParquetPublisher:
         )
 
     def _raise_pending_error(self) -> None:
-        with self._lock:
-            error, self._error = self._error, None
+        """Raise the stored background error. Callers hold ``_lock``."""
+        error, self._error = self._error, None
         if error is not None:
             raise error
 
@@ -170,6 +176,25 @@ class ParquetPublisher:
         tmp = path.with_name(f".{METADATA_FILE}.tmp")
         tmp.write_text(json.dumps(meta, indent=2))
         os.replace(tmp, path)
+
+    @staticmethod
+    def _part_number(part: Path) -> int:
+        return int(part.stem.removeprefix("part-"))
+
+    @staticmethod
+    def _channel_kinds(parts: list[Path]) -> list[tuple[int, str, str]]:
+        """Read each channel's value type from existing parts, numbering channels in first-seen order."""
+        kinds: dict[str, str] = {}
+        for part in parts:
+            counts = (
+                pq.read_table(part, columns=["channel", "value_float64"])
+                .group_by("channel")
+                .aggregate([("value_float64", "count")])
+            )
+            for name, floats in zip(counts["channel"].to_pylist(), counts["value_float64_count"].to_pylist()):
+                if floats or name not in kinds:
+                    kinds[name] = VALUE_FLOAT if floats else VALUE_STRING
+        return [(key, name, kind) for key, (name, kind) in enumerate(kinds.items())]
 
     @staticmethod
     def _last_seq(part: Path) -> int:

@@ -1,3 +1,4 @@
+import os
 import threading
 
 import pytest
@@ -107,3 +108,37 @@ def test_concurrent_publishers_lose_nothing(tmp_path):
     table = ds.dataset(tmp_path).to_table()
     assert table.num_rows == 800
     assert len(set(table.column("ingest_seq").to_pylist())) == 800
+
+
+def test_default_directories_are_unique(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    first, second = ParquetPublisher(), ParquetPublisher()
+    first.close()
+    second.close()
+    assert first.directory != second.directory
+
+
+def test_reopen_orders_parts_numerically_and_keeps_channel_types(tmp_path):
+    publisher = ParquetPublisher(tmp_path)
+    publisher.publish(Measurement({"x": [1.0], "s": ["a"]}, [1]))
+    publisher.close()
+    (tmp_path / "part-00000.parquet").rename(tmp_path / "part-100000.parquet")
+    (tmp_path / "part-99999.parquet").write_bytes((tmp_path / "part-100000.parquet").read_bytes())
+
+    reopened = ParquetPublisher(tmp_path)
+    assert reopened._next_part == 100001
+    with pytest.raises(ValueError, match="changed value type"):
+        reopened.publish(Measurement({"x": ["oops"]}, [2]))
+    reopened.close()
+
+
+def test_failed_close_can_be_retried(tmp_path, monkeypatch):
+    publisher = ParquetPublisher(tmp_path)
+    publisher.publish(Measurement({"x": [1.0]}, [1]))
+    real = os.replace
+    monkeypatch.setattr(os, "replace", lambda *a: (_ for _ in ()).throw(OSError("disk")))
+    with pytest.raises(OSError):
+        publisher.close()
+    monkeypatch.setattr(os, "replace", real)
+    publisher.close()
+    assert ds.dataset(tmp_path).count_rows() == 1

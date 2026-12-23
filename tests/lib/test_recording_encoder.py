@@ -66,3 +66,10 @@ def test_seed_continues_sequence_and_channel_keys():
     assert batch.channels.column("channel_id").to_pylist() == ["c"]
     with pytest.raises(ValueError, match="changed value type"):
         encoder.encode(Measurement({"b": [1.0]}, [2]))
+
+
+def test_empty_channel_does_not_fix_its_type():
+    encoder = RecordingEncoder()
+    assert encoder.encode(Measurement({"a": []}, [])).samples.num_rows == 0
+    batch = encoder.encode(Measurement({"a": [1.0]}, [1]))
+    assert batch.channels.to_pylist() == [{"channel_key": 0, "channel_id": "a", "value_kind": "float64"}]

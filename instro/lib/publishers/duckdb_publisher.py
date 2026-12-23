@@ -155,6 +155,12 @@ class DuckDBPublisher:
             self._flush()
             with self._write_lock:
                 self._con.execute("CHECKPOINT")
+        except Exception as e:
+            with self._lock:
+                earlier, self._error = self._error, None
+            if earlier is not None:
+                raise e from earlier
+            raise
         finally:
             self._con.close()
         with self._lock:
@@ -190,11 +196,19 @@ class DuckDBPublisher:
             try:
                 for name, parts in tables.items():
                     con.register("_pending", pa.concat_tables(parts))
-                    con.execute(f"INSERT INTO {name} SELECT * FROM _pending")
+                    # name is one of the fixed keys of `tables` above, never user input
+                    con.execute(f"INSERT INTO {name} SELECT * FROM _pending")  # nosemgrep
                     con.unregister("_pending")
                 con.execute("COMMIT")
             except BaseException:
-                con.execute("ROLLBACK")
+                try:
+                    con.execute("ROLLBACK")
+                except Exception:
+                    logger.exception("DuckDBPublisher ROLLBACK failed (path=%s)", self.path)
+                # Put the batches back so the rows, and the channel rows they carry, are retried
+                with self._lock:
+                    self._buffer = pending + self._buffer
+                    self._buffered_rows = sum(b.samples.num_rows for b in self._buffer)
                 raise
 
     def __repr__(self) -> str:

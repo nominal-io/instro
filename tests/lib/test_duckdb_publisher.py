@@ -105,3 +105,26 @@ def test_concurrent_publishers_lose_nothing(tmp_path):
 
     assert _query(path, "SELECT count(*) FROM records") == [(threads * per_thread,)]
     assert _query(path, "SELECT count(DISTINCT ingest_seq) FROM batches") == [(threads * per_thread,)]
+
+
+def test_failed_write_is_retried_with_its_channels(tmp_path):
+    publisher = DuckDBPublisher(tmp_path / "x.duckdb", flush_interval=3600)
+    publisher.publish(Measurement({"a": [1.0]}, [T0]))
+    real = publisher._con
+    publisher._con = type(
+        "Failing",
+        (),
+        {
+            "execute": lambda self, sql, *a: (_ for _ in ()).throw(OSError("disk"))
+            if sql.startswith("INSERT")
+            else real.execute(sql, *a),
+            "register": lambda self, *a: real.register(*a),
+            "unregister": lambda self, *a: real.unregister(*a),
+        },
+    )()
+    with pytest.raises(OSError):
+        publisher._flush()
+    publisher._con = real
+    publisher.publish(Measurement({"a": [2.0]}, [T0 + 1]))
+    publisher.close()
+    assert _query(tmp_path / "x.duckdb", "SELECT value_float64 FROM records ORDER BY timestamp_ns") == [(1.0,), (2.0,)]
