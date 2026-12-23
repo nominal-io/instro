@@ -1,0 +1,24 @@
+VERSION ""
+
+
+NS_ :
+
+BS_:
+
+BU_: Engine Pack ECU
+
+
+BO_ 2364539904 Engine_Speed: 8 Engine
+ SG_ rpm : 24|16@1+ (0.125,0) [0|8031.875] "rpm" ECU
+
+BO_ 2566846224 Battery_A: 8 Pack
+ SG_ volts : 0|16@1+ (0.05,0) [0|3212.75] "V" ECU
+
+BO_ 2566846240 Battery_B: 8 Pack
+ SG_ volts : 0|16@1+ (0.05,0) [0|3212.75] "V" ECU
+
+BO_ 2566852862 Torque_Command: 8 ECU
+ SG_ torque : 0|16@1- (0.1,0) [-300|300] "Nm" Engine
+
+BA_DEF_ BO_ "VFrameFormat" ENUM "StandardCAN","ExtendedCAN","reserved","J1939PG";
+BA_DEF_DEF_ "VFrameFormat" "J1939PG";

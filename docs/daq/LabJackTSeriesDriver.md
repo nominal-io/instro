@@ -2,6 +2,7 @@
 orphan: true
 card: LabJack T-Series
 image: LabJackTSeriesDriver.png
+keywords: [T4, T7, T7-Pro, T8]
 ---
 
 # LabJackTSeriesDriver

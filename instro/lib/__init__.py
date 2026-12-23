@@ -50,7 +50,7 @@ from instro.lib.discover import (
 )
 from instro.lib.driver_base import DriverBase
 from instro.lib.exceptions import FeatureNotSupportedError, InstroError, InstrumentNotOpenError
-from instro.lib.instrument import Instrument, publish_command, publish_measurement
+from instro.lib.instrument import Instrument, on_instrument_created, publish_command, publish_measurement
 from instro.lib.nominal import install_nominal_core_log_handler
 from instro.lib.publishers import (
     BasicBufferedPublisher,
@@ -95,6 +95,7 @@ __all__ = [
     "InstroError",
     "Instrument",
     "InstrumentNotOpenError",
+    "on_instrument_created",
     "publish_command",
     "publish_measurement",
     # Data types

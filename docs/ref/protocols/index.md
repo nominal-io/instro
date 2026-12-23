@@ -10,3 +10,4 @@ access to browse, read, write, and monitor nodes.
 | [`EtherNetIPDevice`](ethernetip.md) | Allen-Bradley PLC tag access |
 | [`OpcUaClient`](opcua.md) | OPC UA browsing, attributes, and subscriptions |
 | [`OpcUaDevice`](opcua-device.md) | Configured OPC UA connection and browse-path checks |
+| [`CanDevice`](can.md) | CAN bus signals described by a DBC file (unstable) |

@@ -2,7 +2,7 @@
 
 A tool for whoever adds a picture, not part of the docs build. Needs two packages the docs group does not carry::
 
-    uv run --with 'rembg[cpu]' --with pillow python -m instrument_db.thumbnail photo.jpg --out docs/instruments/images/instro
+    uv run --with 'rembg[cpu]' --with pillow --with pyyaml python -m instrument_db.thumbnail photo.jpg --out docs/instruments/images/instro
 
 The result is ``<out>/<name>.webp``, named for the photo unless ``--name`` is given: name it ``<id>.webp``, the
 instrument's URL slug, and the gallery and the instrument's page pick it up. A photo that already has a

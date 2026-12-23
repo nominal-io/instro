@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import logging
 import threading
@@ -81,9 +82,85 @@ def publish_measurement(func: Callable) -> Callable:
 logger = logging.getLogger(__name__)
 
 
+class _Registration:
+    """One call to :func:`on_instrument_created`; compared by identity so each remover removes only its own."""
+
+    __slots__ = ("callback",)
+
+    def __init__(self, callback: Callable[[Instrument], None]) -> None:
+        self.callback = callback
+
+
+_creation_callbacks: list[_Registration] = []
+
+
+def on_instrument_created(callback: Callable[[Instrument], None]) -> Callable[[], None]:
+    """Call ``callback`` with every instrument constructed after registration.
+
+    The callback runs once per instance, on the constructing thread, after the outermost
+    ``__init__`` returns, so subclass state such as the driver is in place. It does not run
+    when construction raises. An exception from the callback is logged and does not affect
+    construction or the other callbacks.
+
+    Args:
+        callback: Receives the newly constructed :class:`Instrument`.
+
+    Returns:
+        Callable[[], None]: Removes the registration; calling it again does nothing.
+
+    Example::
+
+        from instro import InstroPSU
+        from instro.drivers import VirtualPSU
+        from instro.lib import on_instrument_created
+
+        created = []
+        remove = on_instrument_created(created.append)
+        psu = InstroPSU(name="bench", driver=VirtualPSU(num_channels=1), num_channels=1)
+        remove()
+        assert created == [psu]
+    """
+    registration = _Registration(callback)
+    _creation_callbacks.append(registration)
+
+    def remove() -> None:
+        with contextlib.suppress(ValueError):
+            _creation_callbacks.remove(registration)
+
+    return remove
+
+
+def _announce_construction(init: Callable) -> Callable:
+    @functools.wraps(init)
+    def wrapper(self: Instrument, *args, **kwargs) -> None:
+        if self.__dict__.get("_instro_constructing"):
+            init(self, *args, **kwargs)
+            return
+        self.__dict__["_instro_constructing"] = True
+        try:
+            init(self, *args, **kwargs)
+        finally:
+            del self.__dict__["_instro_constructing"]
+        for registration in list(_creation_callbacks):
+            callback = registration.callback
+            try:
+                callback(self)
+            except Exception:
+                logger.exception("Instrument creation callback %r failed for '%s'", callback, self.name)
+
+    return wrapper
+
+
 class Instrument:
     """Base class for Nominal instrument interfaces. Owns publishing and the background daemon."""
 
+    def __init_subclass__(cls, **kwargs) -> None:
+        """Report construction of subclass instances to :func:`on_instrument_created` callbacks."""
+        super().__init_subclass__(**kwargs)
+        if "__init__" in cls.__dict__:
+            cls.__init__ = _announce_construction(cls.__dict__["__init__"])  # type: ignore[method-assign]
+
+    @_announce_construction
     def __init__(
         self,
         name: str,
@@ -117,6 +194,9 @@ class Instrument:
 
         self.publishers = publishers or []
         self.default_tags: dict[str, str] = {}
+        # Serializes driver calls across threads (user calls and the background daemon).
+        # Not re-entrant: never hold it while calling a public method or joining the daemon.
+        self._resource_lock = threading.Lock()
 
         self._add_package_tags()
 
@@ -232,6 +312,16 @@ class Instrument:
             timestamps=[timestamp],
             tags={**self.default_tags},
         )
+
+    def _open_driver(self) -> None:
+        """Open ``self._driver`` under the resource lock, so it waits for in-flight driver calls."""
+        with self._resource_lock:
+            self._driver.open()  # type: ignore[attr-defined]
+
+    def _close_driver(self) -> None:
+        """Close ``self._driver`` under the resource lock; call after ``super().close()`` joins the daemon."""
+        with self._resource_lock:
+            self._driver.close()  # type: ignore[attr-defined]
 
     def open(self) -> None:
         """No-op base hook. Category subclasses override to open their transport."""

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.16.0](https://github.com/nominal-io/instro/compare/instro-unstable-v1.15.0...instro-unstable-v1.16.0) (2026-12-15)
+
+
+### Features
+
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+* **unstable:** add CanDevice, a DBC-driven CAN client ([#835](https://github.com/nominal-io/instro/issues/835)) ([4c2fa92](https://github.com/nominal-io/instro/commit/4c2fa920781f4462847ecee5f97b4f1179ed03de))
+* **unstable:** add counter inputs and an NI-DAQmx counter driver ([#837](https://github.com/nominal-io/instro/issues/837)) ([71aa3b3](https://github.com/nominal-io/instro/commit/71aa3b35a5f40b78f763c14ce41aecb81dc15c16))
+
 ## [1.15.0](https://github.com/nominal-io/instro/compare/instro-unstable-v1.14.0...instro-unstable-v1.15.0) (2026-12-01)
 
 

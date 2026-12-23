@@ -6,7 +6,6 @@ import abc
 import dataclasses
 import logging
 import math
-import threading
 import time
 from enum import Enum
 from pathlib import Path
@@ -177,6 +176,43 @@ class ScopeDriverBase(DriverBase):
     @abc.abstractmethod
     def get_acquisition_state(self) -> AcquisitionState:
         """Read back the acquisition run state (RUNNING / STOPPED)."""
+
+    def wait_for_acquisition(self, timeout: float) -> None:
+        """Poll until acquisition stops or ``timeout`` seconds elapse.
+
+        Default polls ``get_acquisition_state()`` every 50 ms. Drivers whose
+        status query uses a transport with its own I/O timeout should override
+        ``_get_acquisition_state_within()`` (or this method) so each query is
+        bounded by the remaining ``timeout``.
+
+        Args:
+            timeout: Maximum seconds to wait for the acquisition to stop.
+
+        Raises:
+            TimeoutError: Acquisition did not stop within ``timeout``.
+        """
+        deadline = time.monotonic() + timeout
+        while True:
+            remaining = min(timeout, max(0.0, deadline - time.monotonic()))
+            try:
+                if self._get_acquisition_state_within(remaining) == AcquisitionState.STOPPED:
+                    return
+            except TimeoutError as exc:
+                raise TimeoutError(
+                    f"Acquisition did not complete within {timeout}s. The trigger condition may not have been met."
+                ) from exc
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            time.sleep(min(0.05, remaining))
+
+        raise TimeoutError(
+            f"Acquisition did not complete within {timeout}s. The trigger condition may not have been met."
+        )
+
+    def _get_acquisition_state_within(self, timeout: float) -> AcquisitionState:
+        """Read acquisition state bounded to ``timeout`` seconds (override to bound transport I/O)."""
+        return self.get_acquisition_state()
 
     # --- Waveform data ---
 
@@ -352,7 +388,6 @@ class InstroScope(Instrument):
         self._num_channels = num_channels
         self._config = resolved_config
         self._config_applied = False
-        self._resource_lock = threading.Lock()
         self._state = ScopeState(
             channels={ch: ChannelState() for ch in range(1, num_channels + 1)},
         )
@@ -372,7 +407,7 @@ class InstroScope(Instrument):
                 self.open()
                 self.start()
             except Exception:
-                self._driver.close()
+                self._close_driver()
                 for publisher in config_publishers:
                     publisher.close()
                 raise
@@ -386,12 +421,12 @@ class InstroScope(Instrument):
     def open(self) -> None:
         """Open the underlying driver and apply any configured initial state."""
         logger.info("Opening scope '%s'", self.name)
-        self._driver.open()
+        self._open_driver()
         try:
             self._apply_config()
         except Exception:
             self._config_applied = False
-            self._driver.close()
+            self._close_driver()
             raise
         logger.info("Opened scope '%s'", self.name)
 
@@ -478,7 +513,7 @@ class InstroScope(Instrument):
         try:
             super().close()
         finally:
-            self._driver.close()
+            self._close_driver()
         logger.info("Closed scope '%s'", self.name)
 
     def _check_errors(self) -> None:
@@ -762,7 +797,7 @@ class InstroScope(Instrument):
         return self._package_measurement("acquisition_state", val.value, timestamp, **kwargs)
 
     def _wait_for_acquisition(self, timeout: float) -> None:
-        """If armed, block via the driver's ``digitize()`` until the acquisition completes or ``TimeoutError``.
+        """If armed, wait via the driver until STOPPED or ``TimeoutError``.
 
         Acquisition is global — all enabled channels capture simultaneously.
         Must be called while holding ``_resource_lock``.
@@ -770,9 +805,7 @@ class InstroScope(Instrument):
         if not self._acquisition_armed:
             return
 
-        # digitize() arms, waits for trigger, and acquires — blocking.
-        # It raises TimeoutError if the trigger doesn't fire in time.
-        self._driver.digitize(timeout)
+        self._driver.wait_for_acquisition(timeout)
         self._last_acquisition_ts = time.time_ns()
         self._acquisition_armed = False
 

@@ -150,14 +150,8 @@ class DataFormat:
             data = self.scaling.to_raw(physical)
             return self.pack_data(data)
 
-        # No scaling - treat physical as raw integer value
-        width = self._logical_width()
-        iv = int(round(physical))
-        minv = 0
-        maxv = (1 << width) - 1
-        if iv < minv or iv > maxv:
-            raise ValueError("value out of range")
-        return self.pack_data(iv)
+        # No scaling - treat physical as raw integer value; pack_data range-checks against ``signed``
+        return self.pack_data(int(round(physical)))
 
 
 @dataclass(frozen=True)
