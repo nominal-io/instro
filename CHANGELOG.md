@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.28.0](https://github.com/nominal-io/instro/compare/instro-v1.27.0...instro-v1.28.0) (2026-12-23)
+
+
+### Features
+
+* **lib:** catalog installed drivers for construction and description ([#824](https://github.com/nominal-io/instro/issues/824)) ([10edf47](https://github.com/nominal-io/instro/commit/10edf47613b8c77ad4891bc57a691fe074b124f6))
+* **lib:** describe instrument methods and invoke them with JSON arguments ([#823](https://github.com/nominal-io/instro/issues/823)) ([9efea79](https://github.com/nominal-io/instro/commit/9efea795358c8ffdca361ee5f13494da279fa00a))
+
+
+### Bug Fixes
+
+* **awg:** reject set_offset on a StaticValue carrier ([#557](https://github.com/nominal-io/instro/issues/557)) ([ad6ded1](https://github.com/nominal-io/instro/commit/ad6ded13601bf69ec605c43d8228b4ef2c2d1511))
+* **dmm:** guard _measurement_config with the resource lock ([#577](https://github.com/nominal-io/instro/issues/577)) ([f2ea5ff](https://github.com/nominal-io/instro/commit/f2ea5ffd5504de8becc201c54c83f2d1d92496f7))
+* **i2c:** allow negative values in DataFormat.raw_from_float ([#839](https://github.com/nominal-io/instro/issues/839)) ([32ec161](https://github.com/nominal-io/instro/commit/32ec161f70660881b6c03ebea4ae2bc2a567d937))
+* **i2c:** allow negative values in signed unscaled DataFormat.raw_from_float ([32ec161](https://github.com/nominal-io/instro/commit/32ec161f70660881b6c03ebea4ae2bc2a567d937)), closes [#838](https://github.com/nominal-io/instro/issues/838)
+* **modbus:** serialize device open and close on the transport lock ([#822](https://github.com/nominal-io/instro/issues/822)) ([5de51d0](https://github.com/nominal-io/instro/commit/5de51d0e0dc3c6b6dbf9a3040a25fc7426c1763f))
+* **publishers:** keep QueuedPublisher draining after a publish error ([#731](https://github.com/nominal-io/instro/issues/731)) ([ac381f4](https://github.com/nominal-io/instro/commit/ac381f4956e844a64821bab35bf5c6d3d859a094))
+* **scope:** fix tektronix mso driver fetch waveform truncation ([#566](https://github.com/nominal-io/instro/issues/566)) ([77105c7](https://github.com/nominal-io/instro/commit/77105c7226edacb2a81bd7b897f62b01b3b044dc))
+* **scope:** remove 1k point limit on Keysight 1200 series scope ([#601](https://github.com/nominal-io/instro/issues/601)) ([ab2fce2](https://github.com/nominal-io/instro/commit/ab2fce289731f148da01b02a640be41afe351f51))
+* **scope:** wait for STOPPED instead of digitize after single() ([#783](https://github.com/nominal-io/instro/issues/783)) ([cfe5a06](https://github.com/nominal-io/instro/commit/cfe5a069dbd9f158565dc26202cb9c959f1426e7))
+
+
+### Performance Improvements
+
+* **awg:** check Arbitrary samples in C, 1.7x faster for 65k floats ([#692](https://github.com/nominal-io/instro/issues/692)) ([96c05b7](https://github.com/nominal-io/instro/commit/96c05b7409c4e1805152ca56ac39fb0551634893))
+
 ## [1.27.0](https://github.com/nominal-io/instro/compare/instro-v1.26.0...instro-v1.27.0) (2026-12-15)
 
 
