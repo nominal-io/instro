@@ -2,15 +2,12 @@
 orphan: true
 card: B&K Precision 85xx
 image: BK85XXB.png
-myst:
-  html_meta:
-    description: "A driver for InstroELoad"
 ---
 
 # BK85XXB
 
 {.lead}
-A driver for [`InstroELoad`](/eload.md)
+Control the B&K Precision 85xx electronic load from Python through [`InstroELoad`](/eload.md).
 
 ![B&K Precision 85xx](BK85XXB.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`BK85XXB <instro.eload.drivers.bk_85xxb.BK85XXB>` provides a driver 
 ## Creating an [`InstroELoad`](/eload.md) with {py:obj}`BK85XXB <instro.eload.drivers.bk_85xxb.BK85XXB>`
 
 ```python
-from instro.eload.drivers import BK85XXB
-from instro.eload import InstroELoad
+from instro import InstroELoad
+from instro.drivers import BK85XXB
 
 eload = InstroELoad(
     name="myELoad",
@@ -28,4 +25,4 @@ eload = InstroELoad(
 )
 ```
 
-Parameters and methods specific to {py:obj}`BK85XXB <instro.eload.drivers.bk_85xxb.BK85XXB>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`BK85XXB <instro.eload.drivers.bk_85xxb.BK85XXB>` can be found in the [Reference](/ref/index.md).

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import can
 import pytest
 
-from instro.unstable.transports import CanConfig, CanTransport
+from instro.unstable.transports.can import CanConfig, CanTransport
 
 
 def _frame(arbitration_id: int, data: bytes = b"\x00", extended: bool = True) -> can.Message:
@@ -163,3 +163,35 @@ def test_unsubscribed_subscription_no_longer_receives(transport: CanTransport, b
 
     assert len(kept.drain()) == 1
     assert dropped.drain() == []
+
+
+def test_can_fd_on_vector_builds_bit_timing_from_the_sample_points(bus_cls: MagicMock, bus: MagicMock) -> None:
+    CanTransport(CanConfig(channel=0, interface="vector", bitrate=500_000, data_bitrate=2_000_000)).open()
+
+    kwargs = bus_cls.call_args.kwargs
+    assert "bitrate" not in kwargs
+    assert (kwargs["timing"].nom_bitrate, kwargs["timing"].data_bitrate) == (500_000, 2_000_000)
+
+
+def test_listen_only_is_rejected_on_an_interface_that_cannot_open_listen_only() -> None:
+    with pytest.raises(ValueError, match="listen-only"):
+        CanConfig(channel=0, interface="gs_usb", listen_only=True)
+
+
+def test_listen_only_bus_refuses_to_send(bus_cls: MagicMock, bus: MagicMock) -> None:
+    transport = CanTransport(CanConfig(channel=0, interface="vector", listen_only=True))
+    transport.open()
+
+    assert bus_cls.call_args.kwargs["listen_only"] is True
+    with pytest.raises(RuntimeError, match="listen-only"):
+        transport.send(0x123, b"\x00")
+    bus.send.assert_not_called()
+
+
+def test_close_stops_periodic_sends(transport: CanTransport, bus: MagicMock) -> None:
+    transport.open()
+    task = transport.send_periodic(0x123, b"\x01", period=10.0)
+
+    transport.close()
+
+    assert task.stopped

@@ -108,12 +108,8 @@
   "navbar": {
     "links": [
       {
-        "label": "Forum",
-        "href": "https://community.instro.nominal.io"
-      },
-      {
         "label": "Discord",
-        "href": "https://discord.gg/nN4RzhQkr"
+        "href": "https://discord.gg/9jsv3SreJA"
       }
     ],
     "primary": {
@@ -137,9 +133,9 @@
   "footer": {
     "socials": {
       "x": "https://x.com/nominal_io",
-      "discord": "https://discord.gg/nN4RzhQkr",
+      "discord": "https://discord.gg/9jsv3SreJA",
       "github": "https://github.com/nominal-io/instro",
-      "linkedin": "https://linkedin.com/company/nominal-io"
+      "linkedin": "https://www.linkedin.com/company/nominal-inc/"
     }
   },
   "seo": {

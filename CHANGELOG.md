@@ -1,5 +1,91 @@
 # Changelog
 
+## [1.27.0](https://github.com/nominal-io/instro/compare/instro-v1.26.0...instro-v1.27.0) (2026-12-15)
+
+
+### Features
+
+* **docs:** add QCoDeS instruments to the instrument database ([#781](https://github.com/nominal-io/instro/issues/781)) ([6dcce2d](https://github.com/nominal-io/instro/commit/6dcce2d0d4ae13ed83356185ebc3e6a72ac64c65))
+* **qcodes:** publish QCoDeS instruments through instro publishers ([#780](https://github.com/nominal-io/instro/issues/780)) ([a2d6a89](https://github.com/nominal-io/instro/commit/a2d6a8945b0d0a68cf6aa7c501dd9068eedef504))
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+* **unstable:** add CanDevice, a DBC-driven CAN client ([#835](https://github.com/nominal-io/instro/issues/835)) ([4c2fa92](https://github.com/nominal-io/instro/commit/4c2fa920781f4462847ecee5f97b4f1179ed03de))
+* **unstable:** add counter inputs and an NI-DAQmx counter driver ([#837](https://github.com/nominal-io/instro/issues/837)) ([71aa3b3](https://github.com/nominal-io/instro/commit/71aa3b35a5f40b78f763c14ce41aecb81dc15c16))
+
+## [1.26.0](https://github.com/nominal-io/instro/compare/instro-v1.25.0...instro-v1.26.0) (2026-12-01)
+
+
+### Features
+
+* **docs:** thumbnail gallery for the supported instruments page ([#800](https://github.com/nominal-io/instro/issues/800)) ([9126ec6](https://github.com/nominal-io/instro/commit/9126ec61f7988259b18b628b2f0bfff6a9dd5dd3))
+* **opcua:** add a terminal address space explorer ([#802](https://github.com/nominal-io/instro/issues/802)) ([07ebf17](https://github.com/nominal-io/instro/commit/07ebf17849be69830b2755ad5cd0f437de81f7db))
+
+## [1.25.0](https://github.com/nominal-io/instro/compare/instro-v1.24.0...instro-v1.25.0) (2026-12-01)
+
+
+### Features
+
+* **dmm:** add Fluke 8808A RS-232 DMM driver (unstable) ([#629](https://github.com/nominal-io/instro/issues/629)) ([4aaaf15](https://github.com/nominal-io/instro/commit/4aaaf15118c52b53fc1eb0f4d3010422d4821909))
+* **docs:** add a searchable instrument database tab ([#763](https://github.com/nominal-io/instro/issues/763)) ([58d4013](https://github.com/nominal-io/instro/commit/58d401345533b3cf91cad101ae5218b9ac64e780))
+* **opcua:** add a config-driven OPC UA device ([#789](https://github.com/nominal-io/instro/issues/789)) ([20435fd](https://github.com/nominal-io/instro/commit/20435fde791f4a7b4f5e43a3d0d512783ffec468))
+* **opcua:** add connection lifecycle and discovery ([#756](https://github.com/nominal-io/instro/issues/756)) ([a30febe](https://github.com/nominal-io/instro/commit/a30febeeb2f64770c39c08588e668daf03987023))
+* **opcua:** add native Python value types ([#754](https://github.com/nominal-io/instro/issues/754)) ([17c2a9f](https://github.com/nominal-io/instro/commit/17c2a9f82ae6b297847771362a41f229a42efce3))
+* **opcua:** add navigation and ordered reads ([#758](https://github.com/nominal-io/instro/issues/758)) ([e9315ac](https://github.com/nominal-io/instro/commit/e9315ac43c4c3af27224c3b403250dbecf8d0e4c))
+* **opcua:** add subscriptions and fallback polling ([#759](https://github.com/nominal-io/instro/issues/759)) ([9197d02](https://github.com/nominal-io/instro/commit/9197d022d2484c7a62bc4d47c3f1cf879ae09c62))
+* **opcua:** automate releases and add the install extra ([#792](https://github.com/nominal-io/instro/issues/792)) ([183b1e1](https://github.com/nominal-io/instro/commit/183b1e194b125e5396f8a5d6c51ffa4b1201060e))
+* **opcua:** expose authentication and connection settings ([#757](https://github.com/nominal-io/instro/issues/757)) ([fed2eae](https://github.com/nominal-io/instro/commit/fed2eae9ab5aff4eba3d1e9aeecb5ab06d86e904))
+* **opcua:** promote the Python client to instro.opcua ([#791](https://github.com/nominal-io/instro/issues/791)) ([907e42f](https://github.com/nominal-io/instro/commit/907e42fdd5d4db276855e9df0426ed0cc32c3335))
+
+## [1.24.0](https://github.com/nominal-io/instro/compare/instro-v1.23.0...instro-v1.24.0) (2026-11-17)
+
+
+### Features
+
+* **dmm:** add VirtualDMM, a simulated DMM with no transport or server ([#649](https://github.com/nominal-io/instro/issues/649)) ([c702650](https://github.com/nominal-io/instro/commit/c702650e30fda5c5d04f3a4823d63014719d5c82))
+* **eload:** add VirtualELoad, a simulated e-load with no transport or server ([#702](https://github.com/nominal-io/instro/issues/702)) ([4558d84](https://github.com/nominal-io/instro/commit/4558d84d243418ecc6a3e14096696185596b2b82))
+* flatten the public import namespace ([#724](https://github.com/nominal-io/instro/issues/724)) ([330df85](https://github.com/nominal-io/instro/commit/330df85e6f58239f974795682094a6ec909252bf))
+* **lib:** add notebook cards and Nominal connection options ([#711](https://github.com/nominal-io/instro/issues/711)) ([4a74c5f](https://github.com/nominal-io/instro/commit/4a74c5fe00acf42bfa5373b61f5161dff60472be))
+* **lib:** make instro importable without the nominal package ([#729](https://github.com/nominal-io/instro/issues/729)) ([7bd4b77](https://github.com/nominal-io/instro/commit/7bd4b77bfbe599f6f4c820c31944134c40ea2cfe))
+* **psu:** add VirtualPSU, a simulated PSU with no transport or server ([#705](https://github.com/nominal-io/instro/issues/705)) ([d2af329](https://github.com/nominal-io/instro/commit/d2af329073f5152560270e8d7cd17a90fa2a1863))
+* **publisher:** add plotly publisher ([#707](https://github.com/nominal-io/instro/issues/707)) ([38d696a](https://github.com/nominal-io/instro/commit/38d696a944ca74bcb662a78e8d6fbd2ead34e46c))
+* **publisher:** filepublisher accepts file like object ([#714](https://github.com/nominal-io/instro/issues/714)) ([b4bdbc7](https://github.com/nominal-io/instro/commit/b4bdbc7377809ef07dd7971b4718d6816673dc29))
+* **pymeasure:** publish pymeasure instruments through instro publishers ([#733](https://github.com/nominal-io/instro/issues/733)) ([17b34f0](https://github.com/nominal-io/instro/commit/17b34f038abeb582c228c981390599efedbad553))
+* **scope:** add VirtualScope, a simulated scope with no transport or server ([#706](https://github.com/nominal-io/instro/issues/706)) ([14e38d0](https://github.com/nominal-io/instro/commit/14e38d09e6c4baba22c570c4cb8335da0fedc592))
+
+
+### Bug Fixes
+
+* **ci:** build Rust on Ubuntu 26.04 runners ([#765](https://github.com/nominal-io/instro/issues/765)) ([043d903](https://github.com/nominal-io/instro/commit/043d903d71a5a85edeaa45fd5755073f46e9b5f6)), closes [#764](https://github.com/nominal-io/instro/issues/764)
+* **ci:** unify Rust toolchain before parallel docs builds ([#697](https://github.com/nominal-io/instro/issues/697)) ([b91f43a](https://github.com/nominal-io/instro/commit/b91f43a00d623dd2f26d4169d013a5686b7e1f5e))
+
+## [1.23.0](https://github.com/nominal-io/instro/compare/instro-v1.22.0...instro-v1.23.0) (2026-10-28)
+
+
+### Features
+
+* **unstable/dmm:** add Fluke 8845A driver wrapping Agilent34401A ([#668](https://github.com/nominal-io/instro/issues/668)) ([f2c1284](https://github.com/nominal-io/instro/commit/f2c1284794ff5824807c52aecd3b02b83833038f))
+* **unstable/scope:** add Keysight 3000T X-Series oscilloscope driver ([#667](https://github.com/nominal-io/instro/issues/667)) ([af43270](https://github.com/nominal-io/instro/commit/af43270ef472e8a472d83780dfa50759a9dc8fda))
+
+## [1.22.0](https://github.com/nominal-io/instro/compare/instro-v1.21.0...instro-v1.22.0) (2026-10-23)
+
+
+### Features
+
+* **discover:** add dataclass for discovered instruments with driver and config builders ([#620](https://github.com/nominal-io/instro/issues/620)) ([311aee4](https://github.com/nominal-io/instro/commit/311aee4ae227205b773e6cc9c523df9ea7e7ce03))
+* **dmm:** add per-function read shorthands to InstroDMM ([#559](https://github.com/nominal-io/instro/issues/559)) ([c11e7ae](https://github.com/nominal-io/instro/commit/c11e7aee7dc88ecf064cf6acf2d8f456d4c3f324))
+* **docs:** port sdk mkdocs to sphinx ([#583](https://github.com/nominal-io/instro/issues/583)) ([e758e73](https://github.com/nominal-io/instro/commit/e758e73c1d4e2b4ae9420bafd043b909d4399334))
+* **eload:** move rigol dl30xx driver from contrib to core ([#642](https://github.com/nominal-io/instro/issues/642)) ([dfb672b](https://github.com/nominal-io/instro/commit/dfb672b81de3813b66221e5f3d37c30b0e18d61f))
+* **psu:** add GW Instek GPD3303D driver ([#651](https://github.com/nominal-io/instro/issues/651)) ([460e8ce](https://github.com/nominal-io/instro/commit/460e8ce56a9bd65fcdbe9a03935c8cbc4f367704))
+* **psu:** add InstroPSU.apply for one-call channel bring-up ([#560](https://github.com/nominal-io/instro/issues/560)) ([1509827](https://github.com/nominal-io/instro/commit/1509827d28961fdd13c9d7cdc8ba7d080e7cf018))
+* **psu:** add OVP/OCP trip clear and query methods ([#599](https://github.com/nominal-io/instro/issues/599)) ([90f2ceb](https://github.com/nominal-io/instro/commit/90f2ceba72cb02b87d80206f82d9b294ec112670))
+* **psu:** implement get_operating_mode for RigolDP800 ([#598](https://github.com/nominal-io/instro/issues/598)) ([2bb81f4](https://github.com/nominal-io/instro/commit/2bb81f436c24bf3f292b32b7fdcce279f2e0c601))
+* **unstable:** sdr first pass ([#447](https://github.com/nominal-io/instro/issues/447)) ([a64cd13](https://github.com/nominal-io/instro/commit/a64cd131ed4f2b9110a65367822ba740f8c59f76))
+
+
+### Bug Fixes
+
+* **deps:** update nominal and fix security alerts ([#666](https://github.com/nominal-io/instro/issues/666)) ([1aa8ca0](https://github.com/nominal-io/instro/commit/1aa8ca0fd6a039257846599b4701e5c1c11ba549))
+* **just:** run clippy --fix in fix-rust recipe ([#568](https://github.com/nominal-io/instro/issues/568)) ([964921d](https://github.com/nominal-io/instro/commit/964921dda4b1b7811195de8e570c2ba5d9b27eb1))
+
 ## [1.21.0](https://github.com/nominal-io/instro/compare/instro-v1.20.0...instro-v1.21.0) (2026-09-18)
 
 
@@ -460,139 +546,139 @@
 * **daq:** remove InstroDAQFacade; driver owns channel/timing state ([#19](https://github.com/nominal-io/instro/issues/19)) ([cd43847](https://github.com/nominal-io/instro/commit/cd43847904a492b83cc3c2f8da97e356a06e9435))
 * **daq:** split digital line and port configuration into separate methods ([#36](https://github.com/nominal-io/instro/issues/36)) ([52c8c44](https://github.com/nominal-io/instro/commit/52c8c44e2981aae9610606309c411a9b44c4094c))
 
-## [0.7.0](https://github.com/nominal-io/instro/compare/instro-v0.6.0...instro-v0.7.0) (2026-05-27)
+## 0.7.0 (2026-05-27)
 
 
 ### Features
 
 * add PyPI project URLs ([#18](https://github.com/nominal-io/instro/issues/18)) ([5ffe6cf](https://github.com/nominal-io/instro/commit/5ffe6cfa8aec92504c9c4c2af91c33a5d7c3d26f))
 
-## [0.6.0](https://github.com/nominal-io/instrumentation/compare/instro-v0.5.2...instro-v0.6.0) (2026-05-01)
+## 0.6.0 (2026-05-01)
 
 
 ### Features
 
-* add CD workflow to publish instro-unstable to GemFury ([#167](https://github.com/nominal-io/instrumentation/issues/167)) ([b210ccd](https://github.com/nominal-io/instrumentation/commit/b210ccd4a1068725d506e8f3822aaf2f8384c87a))
-* add core logging capabilities ([#148](https://github.com/nominal-io/instrumentation/issues/148)) ([98c7c05](https://github.com/nominal-io/instrumentation/commit/98c7c050dd1f6672e5e408ce08892f8d471467b1))
-* add experimental workspace package for in-development features ([#154](https://github.com/nominal-io/instrumentation/issues/154)) ([e1a4b82](https://github.com/nominal-io/instrumentation/commit/e1a4b8260155cd6ca9d77b6c90ecdc3d7638e0a0))
-* add mccdaq driver ([#82](https://github.com/nominal-io/instrumentation/issues/82)) ([c6acfee](https://github.com/nominal-io/instrumentation/commit/c6acfeed8a34d53cc83edf369b1c0eff23984187))
-* add instro-unstable package alongside experimental ([#165](https://github.com/nominal-io/instrumentation/issues/165)) ([e57c218](https://github.com/nominal-io/instrumentation/commit/e57c21880c5f846d9c033f0e16835dd31c41f259))
-* **ethernetip:** add experimental rust bindings ([#164](https://github.com/nominal-io/instrumentation/issues/164)) ([6ec03b0](https://github.com/nominal-io/instrumentation/commit/6ec03b02e8866e853db8f0d1ee362ef963721bec))
-* **modbus:** add config types foundation for InstroModbus ([#155](https://github.com/nominal-io/instrumentation/issues/155)) ([0aab181](https://github.com/nominal-io/instrumentation/commit/0aab1814a1f48886ad39b3f1de938833e5c94c60))
-* **modbus:** add config validation for swaps, scale, and overlaps ([#157](https://github.com/nominal-io/instrumentation/issues/157)) ([2c5d86b](https://github.com/nominal-io/instrumentation/commit/2c5d86b9fff50fda8582578e55af8c1c6931f382))
-* **modbus:** add InstroModbus core read/write ([#156](https://github.com/nominal-io/instrumentation/issues/156)) ([97a18f7](https://github.com/nominal-io/instrumentation/commit/97a18f7fef59f18bf3d87dcaaf539fd026fe7347))
-* **modbus:** add read groups, bitmap extraction, background polling ([#159](https://github.com/nominal-io/instrumentation/issues/159)) ([8ddc7a0](https://github.com/nominal-io/instrumentation/commit/8ddc7a0106d17bbef24d54bc1aff6ded5dd21420))
-* **modbus:** add write safety — value maps, limits, type checking ([#158](https://github.com/nominal-io/instrumentation/issues/158)) ([1cf0301](https://github.com/nominal-io/instrumentation/commit/1cf03015ac8052d45063e8374976de70aadfc09c))
-* **scope:** add Keysight 1200X oscilloscope driver ([#175](https://github.com/nominal-io/instrumentation/issues/175)) ([34bfb2e](https://github.com/nominal-io/instrumentation/commit/34bfb2ec3375e8de22b3825669cadebacd7ab3a1))
-* **scope:** add InstroScope instrument class ([#172](https://github.com/nominal-io/instrumentation/issues/172)) ([5e21937](https://github.com/nominal-io/instrumentation/commit/5e21937499e1522d2a8406b4b53b3f25a5d57646))
-* **scope:** add oscilloscope types and driver base classes ([#171](https://github.com/nominal-io/instrumentation/issues/171)) ([ce666f2](https://github.com/nominal-io/instrumentation/commit/ce666f2d0d83d749779a07900cf3fdce289d3c05))
-* **scope:** add scope public API and driver discovery ([#173](https://github.com/nominal-io/instrumentation/issues/173)) ([502b259](https://github.com/nominal-io/instrumentation/commit/502b2598f4f327aee5ba43f872c4b670b701be5a))
-* **scope:** add Tektronix 2 Series MSO driver ([#174](https://github.com/nominal-io/instrumentation/issues/174)) ([855a61e](https://github.com/nominal-io/instrumentation/commit/855a61ea12a3f21591be86d1c2e75be03af64719))
-* use absolute timestamps for fetch waveform data ([#187](https://github.com/nominal-io/instrumentation/issues/187)) ([ddced95](https://github.com/nominal-io/instrumentation/commit/ddced95e36a46387e0fbd31acdd8828424720809))
+* add CD workflow to publish instro-unstable to GemFury (#167) (b210ccd)
+* add core logging capabilities (#148) (98c7c05)
+* add experimental workspace package for in-development features (#154) (e1a4b82)
+* add mccdaq driver (#82) (c6acfee)
+* add instro-unstable package alongside experimental (#165) (e57c218)
+* **ethernetip:** add experimental rust bindings (#164) (6ec03b0)
+* **modbus:** add config types foundation for InstroModbus (#155) (0aab181)
+* **modbus:** add config validation for swaps, scale, and overlaps (#157) (2c5d86b)
+* **modbus:** add InstroModbus core read/write (#156) (97a18f7)
+* **modbus:** add read groups, bitmap extraction, background polling (#159) (8ddc7a0)
+* **modbus:** add write safety — value maps, limits, type checking (#158) (1cf0301)
+* **scope:** add Keysight 1200X oscilloscope driver (#175) (34bfb2e)
+* **scope:** add InstroScope instrument class (#172) (5e21937)
+* **scope:** add oscilloscope types and driver base classes (#171) (ce666f2)
+* **scope:** add scope public API and driver discovery (#173) (502b259)
+* **scope:** add Tektronix 2 Series MSO driver (#174) (855a61e)
+* use absolute timestamps for fetch waveform data (#187) (ddced95)
 
 
 ### Bug Fixes
 
-* add actions read permission ([#153](https://github.com/nominal-io/instrumentation/issues/153)) ([dc696eb](https://github.com/nominal-io/instrumentation/commit/dc696eb150129243021d8af3110cf32d25ee373f))
-* **dmm:** don't start reading from DMM if not fully configured ([#145](https://github.com/nominal-io/instrumentation/issues/145)) ([e56db93](https://github.com/nominal-io/instrumentation/commit/e56db933a25a05f7d502a9914953dba132e7fb61))
+* add actions read permission (#153) (dc696eb)
+* **dmm:** don't start reading from DMM if not fully configured (#145) (e56db93)
 
-## [0.5.2](https://github.com/nominal-io/instrumentation/compare/instro-v0.5.1...instro-v0.5.2) (2026-03-20)
+## 0.5.2 (2026-03-20)
 
 
 ### Bug Fixes
 
-* **daq:** fix DAQ data integrity due to poor timestamp algorithm ([#134](https://github.com/nominal-io/instrumentation/issues/134)) ([db67690](https://github.com/nominal-io/instrumentation/commit/db6769042b166faf6e9dc35feaf51ef275827f7f))
+* **daq:** fix DAQ data integrity due to poor timestamp algorithm (#134) (db67690)
 
-## [0.5.1](https://github.com/nominal-io/instrumentation/compare/v0.5.0...v0.5.1) (2026-02-23)
+## 0.5.1 (2026-02-23)
 
 
 ### Features
 
-* adding relay for the keysight_34980a ([#114](https://github.com/nominal-io/instrumentation/issues/114)) ([0f25773](https://github.com/nominal-io/instrumentation/commit/0f257737322407ece9bb785fb3ad47b061fce2df))
-* reduce NominalConnectPublisher import path ([#120](https://github.com/nominal-io/instrumentation/issues/120)) ([d6ca816](https://github.com/nominal-io/instrumentation/commit/d6ca81665eb87a1b8533367cd6331dde576b2605))
+* adding relay for the keysight_34980a (#114) (0f25773)
+* reduce NominalConnectPublisher import path (#120) (d6ca816)
 
 
 ### Bug Fixes
 
-* **dmm:** fix InstroDMM daemon not starting ([#93](https://github.com/nominal-io/instrumentation/issues/93)) ([51cadee](https://github.com/nominal-io/instrumentation/commit/51cadee1316df080fdd432a4300369ee06527f93))
+* **dmm:** fix InstroDMM daemon not starting (#93) (51cadee)
 
-* **daq:** raise exceptions with verbose messages instead of failing silently, including for unconfigured channels in write_digital_line() ([#118](https://github.com/nominal-io/instrumentation/issues/118)) ([ce6cf81](https://github.com/nominal-io/instrumentation/commit/ce6cf81f63d47fbad23b5bd47e4aa6bba09f17fd))
-* **daq:** support multiple channels with same physical channel ([#87](https://github.com/nominal-io/instrumentation/issues/87)) ([aa069b6](https://github.com/nominal-io/instrumentation/commit/aa069b6c4135d5e1fffe92f2f734cb14886d320c))
-* **keysight:** correct logic polarity comparison in digital channel config ([#116](https://github.com/nominal-io/instrumentation/issues/116)) ([976800b](https://github.com/nominal-io/instrumentation/commit/976800b879e7946b63efaf14ff661f38e162a7a6))
+* **daq:** raise exceptions with verbose messages instead of failing silently, including for unconfigured channels in write_digital_line() (#118) (ce6cf81)
+* **daq:** support multiple channels with same physical channel (#87) (aa069b6)
+* **keysight:** correct logic polarity comparison in digital channel config (#116) (976800b)
 
-## [0.5.0](https://github.com/nominal-io/instrumentation/compare/v0.4.0...v0.5.0) (2026-02-04)
-
-
-### Features
-
-* add InstroDMM ([#88](https://github.com/nominal-io/instrumentation/issues/88)) ([ae04ad8](https://github.com/nominal-io/instrumentation/commit/ae04ad8893380e39f9052049e6f0568abc2d03d4))
-
-## [0.4.0](https://github.com/nominal-io/instrumentation/compare/v0.3.0...v0.4.0) (2025-12-19)
+## 0.5.0 (2026-02-04)
 
 
 ### Features
 
-* Handle bad network conditions by writing to fallback file ([#66](https://github.com/nominal-io/instrumentation/issues/66)) ([b7c3e4c](https://github.com/nominal-io/instrumentation/commit/b7c3e4c05ef1a89d374d5cefb85fc4cba11acddd))
-* add .avro file logging capabilities ([#70](https://github.com/nominal-io/instrumentation/issues/70)) ([7b0c9a9](https://github.com/nominal-io/instrumentation/commit/7b0c9a971a8c9745d47123e281bfc067174862a2))
-* add package name and version tag to measurements/commands([#74](https://github.com/nominal-io/instrumentation/issues/74)) ([d2e018a](https://github.com/nominal-io/instrumentation/commit/d2e018ae17b4603b992ac9ee48e6d625ba53f000))
-* add support for terminal config in InstroDAQ ([#62](https://github.com/nominal-io/instrumentation/issues/62)) ([f92a712](https://github.com/nominal-io/instrumentation/commit/f92a71217cc0ddc01012d8ee0181b4b030df9c75))
-* add configuration selection for visa backends ([#63](https://github.com/nominal-io/instrumentation/issues/63)) ([ab3051e](https://github.com/nominal-io/instrumentation/commit/ab3051e2cb790caacf6aa25d55578d0a8dc5ad52))
-* data access from main thread to background daemons ([#68](https://github.com/nominal-io/instrumentation/issues/68)) ([0a04d6f](https://github.com/nominal-io/instrumentation/commit/0a04d6ff36d16bb6f1cc4a796bcb47ecdb53665e))
-* software timed analog output for daq ([#72](https://github.com/nominal-io/instrumentation/issues/72)) ([1a5f443](https://github.com/nominal-io/instrumentation/commit/1a5f443de9d8b58bd011972da6ab671309469331))
+* add InstroDMM (#88) (ae04ad8)
+
+## 0.4.0 (2025-12-19)
+
+
+### Features
+
+* Handle bad network conditions by writing to fallback file (#66) (b7c3e4c)
+* add .avro file logging capabilities (#70) (7b0c9a9)
+* add package name and version tag to measurements/commands(#74) (d2e018a)
+* add support for terminal config in InstroDAQ (#62) (f92a712)
+* add configuration selection for visa backends (#63) (ab3051e)
+* data access from main thread to background daemons (#68) (0a04d6f)
+* software timed analog output for daq (#72) (1a5f443)
 
 
 ### Bug Fixes
 
-* labjack STREAM_ACTIVE and segfault ([#77](https://github.com/nominal-io/instrumentation/issues/77)) ([c9b7551](https://github.com/nominal-io/instrumentation/commit/c9b75515a6e223e6d00dca4470c9242aa4340b39))
-* prevent nominal core publisher from raising rust runtime error on exit ([#76](https://github.com/nominal-io/instrumentation/issues/76)) ([510decb](https://github.com/nominal-io/instrumentation/commit/510decbed60aae5bcb047db81faca309016ab45b))
-* remove analog input channels to avoid multiple channels with same physical channel ([#65](https://github.com/nominal-io/instrumentation/issues/65)) ([5d5ed50](https://github.com/nominal-io/instrumentation/commit/5d5ed501761dc80cad77c1b24dd05e4562e3f80a))
-* nominaldaq loop rate lies when background enable is false ([#75](https://github.com/nominal-io/instrumentation/issues/75)) ([ca48db6](https://github.com/nominal-io/instrumentation/commit/ca48db694764b701e3fcdab295c92337ad721b57))
+* labjack STREAM_ACTIVE and segfault (#77) (c9b7551)
+* prevent nominal core publisher from raising rust runtime error on exit (#76) (510decb)
+* remove analog input channels to avoid multiple channels with same physical channel (#65) (5d5ed50)
+* nominaldaq loop rate lies when background enable is false (#75) (ca48db6)
 
 ### Documentation
 
-* add example and reference documentation ([#56](https://github.com/nominal-io/instrumentation/issues/56)) ([6f7d307](https://github.com/nominal-io/instrumentation/commit/6f7d3073eb42c2ecf5cf60c953153ddda3a7d82c))
+* add example and reference documentation (#56) (6f7d307)
 
-## [0.3.0](https://github.com/nominal-io/instrumentation/compare/v0.2.0...v0.3.0) (2025-11-20)
-
-
-### Features
-
-* daq scaling support ([#57](https://github.com/nominal-io/instrumentation/issues/57)) ([9f78251](https://github.com/nominal-io/instrumentation/commit/9f78251b3f7aa4e76f40b824beab210d442ff366))
-
-## [0.2.0](https://github.com/nominal-io/instrumentation/compare/v0.1.0...v0.2.0) (2025-11-05)
+## 0.3.0 (2025-11-20)
 
 
 ### Features
 
-* i2c ([#33](https://github.com/nominal-io/instrumentation/issues/33)) ([d61c69f](https://github.com/nominal-io/instrumentation/commit/d61c69feb13d46fbef33a8c8f43c2e64863c80cc))
-* interface for drivers to HAL ([#48](https://github.com/nominal-io/instrumentation/issues/48)) ([02ecafe](https://github.com/nominal-io/instrumentation/commit/02ecafe0c0ab1880946bdd0b7a582958172bf925))
-* public abilities to define background daemon functions ([#50](https://github.com/nominal-io/instrumentation/issues/50)) ([36a155d](https://github.com/nominal-io/instrumentation/commit/36a155d75d350f59ed6b1b62af55306c03ef0e60))
-* unifying the instrument, driver, data_handler and factory patterns across HALs ([#45](https://github.com/nominal-io/instrumentation/issues/45)) ([a8c720f](https://github.com/nominal-io/instrumentation/commit/a8c720f4b554239c7cb8ac23da1668920600bf8c))
+* daq scaling support (#57) (9f78251)
+
+## 0.2.0 (2025-11-05)
+
+
+### Features
+
+* i2c (#33) (d61c69f)
+* interface for drivers to HAL (#48) (02ecafe)
+* public abilities to define background daemon functions (#50) (36a155d)
+* unifying the instrument, driver, data_handler and factory patterns across HALs (#45) (a8c720f)
 
 
 ### Bug Fixes
 
-* docstrings ([#51](https://github.com/nominal-io/instrumentation/issues/51)) ([5427abc](https://github.com/nominal-io/instrumentation/commit/5427abcc1619dd0208e7d246997b5a7379234f8c))
+* docstrings (#51) (5427abc)
 
 ## 0.1.0 (2025-10-15)
 
 
 ### Features
 
-* add just build command ([#37](https://github.com/nominal-io/instrumentation/issues/37)) ([1a7454e](https://github.com/nominal-io/instrumentation/commit/1a7454ef040f628e5708fbecb7aede3a212b2f74))
-* allow IDN match for "BK PRECISION" ([#34](https://github.com/nominal-io/instrumentation/issues/34)) ([0632d53](https://github.com/nominal-io/instrumentation/commit/0632d5305a4b46dc990324060ad96a630d8bf912))
-* overhaul devx ([89b95a5](https://github.com/nominal-io/instrumentation/commit/89b95a51ec1f760d6cbfc35839363d905ffa9efe))
-* packaging restructure for extensibility ([#35](https://github.com/nominal-io/instrumentation/issues/35)) ([0027400](https://github.com/nominal-io/instrumentation/commit/0027400cc9e8efaaaab76da00253aee7cb497af4))
-* poetry -&gt; uv ([4ac7738](https://github.com/nominal-io/instrumentation/commit/4ac773835fe948c9b82ba77e456ebcb0da100438))
-* psu registry/discovery without factory ([#23](https://github.com/nominal-io/instrumentation/issues/23)) ([e91c383](https://github.com/nominal-io/instrumentation/commit/e91c38364c4e80a408a5eee8c6997e73e7728b79))
+* add just build command (#37) (1a7454e)
+* allow IDN match for "BK PRECISION" (#34) (0632d53)
+* overhaul devx (89b95a5)
+* packaging restructure for extensibility (#35) (0027400)
+* poetry -&gt; uv (4ac7738)
+* psu registry/discovery without factory (#23) (e91c383)
 
 
 ### Bug Fixes
 
-* documentation & typing cleanup ([#26](https://github.com/nominal-io/instrumentation/issues/26)) ([4a77f1e](https://github.com/nominal-io/instrumentation/commit/4a77f1e14c817ae480ca1f6d7175510fb173d7c6))
-* rigol caps ([#28](https://github.com/nominal-io/instrumentation/issues/28)) ([3674f6a](https://github.com/nominal-io/instrumentation/commit/3674f6a843cb9d81ecb34f1e1db0477b1922bd41))
-* small typos ([cc9ee8f](https://github.com/nominal-io/instrumentation/commit/cc9ee8f205b5ca58cd5635ed1d5045695d10fe19))
-* small typos ([fea0ab5](https://github.com/nominal-io/instrumentation/commit/fea0ab565c7d9f5603b07d00d6474cc6f0aae459))
-* sort imports ([#27](https://github.com/nominal-io/instrumentation/issues/27)) ([df21199](https://github.com/nominal-io/instrumentation/commit/df2119925997055c8430d9b8caced04f44170e3d))
-* use global logger in scpi sim ([8eda021](https://github.com/nominal-io/instrumentation/commit/8eda021d24286bb3a1244274d7f9bab7cb3d4f52))
-* use global logger in scpi sim ([ad8f96f](https://github.com/nominal-io/instrumentation/commit/ad8f96f8c99828c46b8f2d7d577b7fc81575b030))
+* documentation & typing cleanup (#26) (4a77f1e)
+* rigol caps (#28) (3674f6a)
+* small typos (cc9ee8f)
+* small typos (fea0ab5)
+* sort imports (#27) (df21199)
+* use global logger in scpi sim (8eda021)
+* use global logger in scpi sim (ad8f96f)

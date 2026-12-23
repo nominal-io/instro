@@ -2,15 +2,12 @@
 orphan: true
 card: Keysight E36100
 image: KeysightE36100.png
-myst:
-  html_meta:
-    description: "A driver for InstroPSU"
 ---
 
 # KeysightE36100
 
 {.lead}
-A driver for [`InstroPSU`](/psu.md)
+Control the Keysight E36100 power supply from Python through [`InstroPSU`](/psu.md).
 
 ![Keysight E36100](KeysightE36100.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`KeysightE36100 <instro.psu.drivers.keysight_e36100.KeysightE36100>`
 ## Creating an [`InstroPSU`](/psu.md) with {py:obj}`KeysightE36100 <instro.psu.drivers.keysight_e36100.KeysightE36100>`
 
 ```python
-from instro.psu.drivers import KeysightE36100
-from instro.psu import InstroPSU
+from instro import InstroPSU
+from instro.drivers import KeysightE36100
 
 psu = InstroPSU(
     name="myPSU",
@@ -29,4 +26,4 @@ psu = InstroPSU(
 )
 ```
 
-Parameters and methods specific to {py:obj}`KeysightE36100 <instro.psu.drivers.keysight_e36100.KeysightE36100>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`KeysightE36100 <instro.psu.drivers.keysight_e36100.KeysightE36100>` can be found in the [Reference](/ref/index.md).

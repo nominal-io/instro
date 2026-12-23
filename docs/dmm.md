@@ -1,7 +1,8 @@
 ---
+seo_title: "Control a Digital Multimeter with Python - instro"
 myst:
   html_meta:
-    description: "Using InstroDMM for SCPI-based digital multimeters"
+    description: "Control digital multimeters from Python with one API for Keysight, Agilent, and Keithley: set functions and ranges, measure voltage, current, and resistance."
 ---
 
 # Digital Multimeter (DMM)
@@ -14,8 +15,8 @@ Using InstroDMM for SCPI-based digital multimeters
 ## Creating an InstroDMM
 
 ```python
-from instro.dmm.drivers import Agilent34401A
-from instro.dmm import InstroDMM
+from instro import InstroDMM
+from instro.drivers import Agilent34401A
 
 dmm = InstroDMM(
     name="myDMM",
@@ -28,6 +29,7 @@ dmm = InstroDMM(
 :::{driver-cards} dmm
 :::
 
+- **Virtual**: no hardware or server; readings simulated in-process (`VirtualDMM`, see [Virtual instruments](/library/simulated-instruments.md#virtual-instruments))
 - **Simulated**: no hardware required; pairs with the bundled [DMM simulator](/library/simulated-instruments.md#dmm-simulator) (`SimulatedDMM`)
 
 If your vendor or model is not listed, see [Custom Driver Development](/library/custom-instruments.md#digital-multimeter-dmm), or open a [Driver Request](https://github.com/nominal-io/instro/issues) issue on GitHub.
@@ -93,7 +95,7 @@ Each selects the function only when it isn't already active, so repeated calls i
 `InstroDMM` can also be constructed directly from a JSON config file, which removes the need to write any Python setup code:
 
 ```python
-from instro.dmm import InstroDMM
+from instro import InstroDMM
 
 dmm = InstroDMM(config="bench_dmm.json")
 ```
@@ -133,6 +135,8 @@ Where `bench_dmm.json` contains:
   ]
 }
 ```
+
+To try a config with no hardware, use the virtual driver: `"driver": {"connection_type": "virtual", "name": "VirtualDMM"}`.
 
 See [Config Files](/library/config-files.md) for the full field reference.
 

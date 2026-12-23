@@ -2,15 +2,12 @@
 orphan: true
 card: Keysight 1200X
 image: Keysight1200X.png
-myst:
-  html_meta:
-    description: "A driver for InstroScope"
 ---
 
 # Keysight1200X
 
 {.lead}
-A driver for [`InstroScope`](/scope.md)
+Control the Keysight 1200X oscilloscope from Python through [`InstroScope`](/scope.md).
 
 ![Keysight 1200X](Keysight1200X.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`Keysight1200X <instro.scope.drivers.keysight_1200x.Keysight1200X>` 
 ## Creating an [`InstroScope`](/scope.md) with {py:obj}`Keysight1200X <instro.scope.drivers.keysight_1200x.Keysight1200X>`
 
 ```python
-from instro.scope.drivers import Keysight1200X
-from instro.scope import InstroScope
+from instro import InstroScope
+from instro.drivers import Keysight1200X
 
 scope = InstroScope(
     name="myScope",
@@ -29,4 +26,4 @@ scope = InstroScope(
 )
 ```
 
-Parameters and methods specific to {py:obj}`Keysight1200X <instro.scope.drivers.keysight_1200x.Keysight1200X>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`Keysight1200X <instro.scope.drivers.keysight_1200x.Keysight1200X>` can be found in the [Reference](/ref/index.md).

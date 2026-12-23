@@ -37,6 +37,13 @@
     ".": {
       "release-type": "python",
       "component": "instro",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro')].version"
+        }
+      ],
       "exclude-paths": [
         ".agents",
         ".claude",
@@ -81,19 +88,62 @@
         }
       ]
     },
+    "packages/instro-opcua": {
+      "release-type": "simple",
+      "component": "instro-opcua",
+      "initial-version": "1.0.0",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "Cargo.toml",
+          "jsonpath": "$.package.version"
+        },
+        {
+          "type": "toml",
+          "path": "pyproject.toml",
+          "jsonpath": "$.project.version"
+        },
+        {
+          "type": "toml",
+          "path": "/Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-opcua-py')].version"
+        },
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-opcua')].version"
+        }
+      ]
+    },
+    "packages/instro-opcua-explorer": {
+      "release-type": "python",
+      "component": "instro-opcua-explorer",
+      "initial-version": "0.1.0",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "/uv.lock",
+          "jsonpath": "$.package[?(@.name.value == 'instro-opcua-explorer')].version"
+        }
+      ]
+    },
     "packages/instro-contrib": {
       "release-type": "python",
       "component": "instro-contrib"
     },
+    "packages/instro-pymeasure": {
+      "release-type": "python",
+      "component": "instro-pymeasure",
+      "initial-version": "0.1.0"
+    },
+    "packages/instro-qcodes": {
+      "release-type": "python",
+      "component": "instro-qcodes",
+      "initial-version": "0.1.0"
+    },
     "crates/instro-ethernetip": {
       "release-type": "rust",
       "component": "instro-ethernetip-rs",
-      "initial-version": "0.1.0",
-      "bump-minor-pre-major": true
-    },
-    "crates/instro-opcua": {
-      "release-type": "rust",
-      "component": "instro-opcua-rs",
       "initial-version": "0.1.0",
       "bump-minor-pre-major": true
     }

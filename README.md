@@ -13,17 +13,16 @@ An open-source, vendor-agnostic Python library for interfacing with test equipme
 [![PyPI](https://img.shields.io/pypi/v/instro.svg?color=419B55)](https://pypi.org/project/instro/)
 [![Downloads](https://img.shields.io/pepy/dt/instro?color=419B55&label=downloads)](https://pypi.org/project/instro/)
 [![Docs](https://img.shields.io/badge/docs-instro.nominal.io-419B55)](https://instro.nominal.io)
-[![SDK](https://img.shields.io/badge/sdk-instro.nominal.io-419B55)](https://instro.nominal.io/sdk/)
-[![Community](https://img.shields.io/badge/community-community.instro.nominal.io-419B55)](https://community.instro.nominal.io)
-[![Discord](https://img.shields.io/badge/discord-join-419B55?logo=discord&logoColor=white)](https://discord.gg/nN4RzhQkr)
+[![Reference](https://img.shields.io/badge/reference-instro.nominal.io-419B55)](https://instro.nominal.io/ref/)
+[![Discord](https://img.shields.io/badge/discord-join-419B55?logo=discord&logoColor=white)](https://discord.gg/9jsv3SreJA)
 
 ## Quickstart
 
 ```python
-from instro.daq.drivers.labjack import LabJackTSeriesDriver
-# from instro.daq.drivers.ni import NIDAQDriver
-from instro.daq import InstroDAQ
-from instro.lib.publishers import FilePublisher
+from instro.drivers import LabJackTSeriesDriver
+# from instro.drivers import NIDAQDriver
+from instro import InstroDAQ
+from instro.lib import FilePublisher
 
 pub = FilePublisher(format="jsonl", directory="/tmp/instro/")
 
@@ -95,10 +94,17 @@ Available packages:
 | **I2C** | `i2c` | All I2C packages |
 |  | `aardvark` | TotalPhase Aardvark package |
 | **EtherNet** | `ethernetip` | EtherNet/IP support |
+| **OPC UA** | `opcua` | OPC UA client and configured devices |
+|  | `opcua-explorer` | TUI for browsing an OPC UA server, backed by `instro-opcua` |
+| **Plotting** | `plot` | Plotly publisher, with `anywidget` for live notebook plots |
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
+|  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
+|  | `qcodes` | Publish [QCoDeS](https://microsoft.github.io/Qcodes/) instruments through instro |
 
 See [Installation](https://instro.nominal.io/installation) for more info.
+
+Install the standalone [OPC UA client](https://instro.nominal.io/library/protocols/opcua/) with `uv add instro-opcua` or `pip install instro-opcua`.
 
 ## [Supported devices](https://instro.nominal.io/instruments)
 
@@ -106,10 +112,10 @@ See [Installation](https://instro.nominal.io/installation) for more info.
 | Category | Class | Vendors |
 |---|---|---|
 | Power Supply | `InstroPSU` | B&K Precision (9115, 914X), EA Elektro-Automatik (PSB 10000-series), GW Instek (GPD-3303D), Keysight (E36100-series, N5700-series), Rigol (DP800-series), Siglent (SPD3303), TDK Lambda (Genesys), simulated |
-| Multimeter | `InstroDMM` | Agilent 34401A, Keysight 34461A, Keithley 2400, Keithley 2750 (unstable), simulated |
+| Multimeter | `InstroDMM` | Agilent 34401A, Keysight 34461A, Keithley 2400, Keithley 2750 (unstable), Fluke 8808A (unstable), Fluke 8845A (unstable), simulated |
 | Arbitrary Waveform Generator | `InstroAWG` | Keysight (33521B), Rigol (DG1022Z) |
 | Electronic Load | `InstroELoad` | B&K Precision (85xxB-series), EA Elektro-Automatik (PSB 10000-series), Rigol (DL3000-series) |
-| Oscilloscope | `InstroScope` | Keysight (1200X-series), Tektronix (2-series), Siglent (SDS1000X-E) |
+| Oscilloscope | `InstroScope` | Keysight (1200X-series, 3000T X-series (unstable)), Tektronix (2-series), Siglent (SDS1000X-E) |
 | Flow Controller | `InstroFlowController` | Alicat MC-series |
 | DAQ | `InstroDAQ` | Keysight 34980A, NI-DAQmx, LabJack T-series, MCC USB-series, DewesoftX (unstable) |
 | I2C | `I2CInterface` | Total Phase Aardvark |
@@ -129,7 +135,8 @@ git clone https://github.com/nominal-io/instro.git
 cd instro
 uv sync
 ```
-See [Contributing](https://github.com/nominal-io/instro/blob/main/CONTRIBUTING.md) for more info.
+The development environment includes the native EtherNet/IP and OPC UA packages and needs a Rust and C/C++ toolchain.
+See [Contributing](https://github.com/nominal-io/instro/blob/main/CONTRIBUTING.md) for prerequisites and checks.
 
 ## License
 

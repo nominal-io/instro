@@ -2,15 +2,13 @@
 orphan: true
 card: LabJack T-Series
 image: LabJackTSeriesDriver.png
-myst:
-  html_meta:
-    description: "A driver for InstroDAQ"
+keywords: [T4, T7, T7-Pro, T8]
 ---
 
 # LabJackTSeriesDriver
 
 {.lead}
-A driver for [`InstroDAQ`](/daq.md)
+Control the LabJack T-Series DAQ from Python through [`InstroDAQ`](/daq.md).
 
 ![LabJack T-Series](LabJackTSeriesDriver.png){.driver-image}
 
@@ -19,11 +17,11 @@ The {py:obj}`LabJackTSeriesDriver <instro.daq.drivers.labjack.t_series.LabJackTS
 ## Creating an [`InstroDAQ`](/daq.md) with {py:obj}`LabJackTSeriesDriver <instro.daq.drivers.labjack.t_series.LabJackTSeriesDriver>`
 
 ```python
-from instro.daq import InstroDAQ
-from instro.daq.drivers.labjack import LabJackTSeriesDriver
+from instro import InstroDAQ
+from instro.drivers import LabJackTSeriesDriver
 
 # serial number, device name, or IP address
 daq = InstroDAQ(name="ljDAQ", driver=LabJackTSeriesDriver(device_id="440020473"))
 ```
 
-Parameters and methods specific to {py:obj}`LabJackTSeriesDriver <instro.daq.drivers.labjack.t_series.LabJackTSeriesDriver>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`LabJackTSeriesDriver <instro.daq.drivers.labjack.t_series.LabJackTSeriesDriver>` can be found in the [Reference](/ref/index.md).

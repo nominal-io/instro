@@ -2,15 +2,12 @@
 orphan: true
 card: Keysight 33521B
 image: Keysight33521B.png
-myst:
-  html_meta:
-    description: "A driver for InstroAWG"
 ---
 
 # Keysight33521B
 
 {.lead}
-A driver for [`InstroAWG`](/awg.md)
+Control the Keysight 33521B function generator from Python through [`InstroAWG`](/awg.md).
 
 ![Keysight 33521B](Keysight33521B.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`Keysight33521B <instro.awg.drivers.keysight_33521b.Keysight33521B>`
 ## Creating an [`InstroAWG`](/awg.md) with {py:obj}`Keysight33521B <instro.awg.drivers.keysight_33521b.Keysight33521B>`
 
 ```python
-from instro.awg.drivers import Keysight33521B
-from instro.awg import InstroAWG
+from instro import InstroAWG
+from instro.drivers import Keysight33521B
 
 awg = InstroAWG(
     name="myAWG",
@@ -29,4 +26,4 @@ awg = InstroAWG(
 )
 ```
 
-Parameters and methods specific to {py:obj}`Keysight33521B <instro.awg.drivers.keysight_33521b.Keysight33521B>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`Keysight33521B <instro.awg.drivers.keysight_33521b.Keysight33521B>` can be found in the [Reference](/ref/index.md).

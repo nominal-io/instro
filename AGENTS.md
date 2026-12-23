@@ -5,20 +5,23 @@ Context for AI coding tools (Claude Code, Cursor, OpenAI Codex CLI, GitHub Copil
 ## Quick reference
 
 ```bash
-uv sync                          # default dev/test environment, including native EtherNet/IP
-uv sync --extra all              # additionally select all extras defined in pyproject.toml
-uv sync --extra <name>           # install one optional package (daq, labjack, nidaq, mccdaq, i2c, aardvark)
+uv sync                          # default dev/test environment, including native EtherNet/IP and OPC UA
+uv sync --extra all              # select the combined driver and plotting extras
+uv sync --extra <name>           # install one optional package (daq, labjack, nidaq, mccdaq, i2c, aardvark, plot, opcua, opcua-explorer)
 just check                       # all lints: python (ruff format, mypy, ruff lint) + Rust (rustfmt, clippy, lockfiles)
 just test                        # all tests: python + Rust; no hardware required
 just check-python / check-rust   # single-language lints (check-rust uses nightly fmt + locked clippy)
+just check-stubs                 # OPC UA type contracts and native stub agreement (included in check-types)
 just test-python / test-rust     # single-language tests
+just test-opcua                  # native OPC UA tests, then pytest with rebuilt bindings
 just build-docs / serve-docs     # docs site (docs/, Sphinx): strict build / live preview; needs the `docs` group, Python >=3.12
+just notebook / test-notebooks   # example notebooks (examples/notebooks/*.md, Jupytext MyST): open in JupyterLab / run all top to bottom
 uv build --wheel --package <name> # build a wheel for a workspace package
 ```
 
 `just check` and `just test` cover local linting and tests. [Build/test CI](./.github/workflows/build-check-test.yml) also checks `uv lock --check` and runs across supported OS/Python combinations. Separate workflows check [the docs build](./.github/workflows/docs-check.yml) (`just build-docs`, warnings as errors) and [PR titles](./.github/workflows/lint-pr-title.yml). A local pass does not guarantee a full CI pass. The [scheduled latest-dependencies workflow](./.github/workflows/latest-deps-test.yml) re-resolves dependencies and runs Python tests; it is not part of PR CI.
 
-The default `dev` group in [pyproject.toml](./pyproject.toml) includes the local maturin-built `instro-ethernetip` package, so fresh setup for Python checks/tests also needs Rust and a C/C++ compiler/linker. `just check` and `just test` additionally need CMake and LLVM/libclang for the OPC UA workspace crates. The [justfile](./justfile) uses a separate nightly rustfmt for `check-rust` and `fix-rust`; install it with `rustup toolchain install nightly --profile minimal --component rustfmt`. `test-rust` runs Rust tests with [`cargo-nextest`](https://nexte.st/) (plus `cargo test --doc` for doctests, which nextest skips); install it with `cargo install cargo-nextest --locked` or a prebuilt binary. See [Prerequisites](./CONTRIBUTING.md#prerequisites) for per-OS setup.
+The default `dev` group in [pyproject.toml](./pyproject.toml) includes the local maturin-built `instro-ethernetip` and `instro-opcua` packages, so fresh setup for Python checks/tests also needs Rust and a C/C++ compiler/linker. `just check` and `just test` additionally need CMake and LLVM/libclang for the OPC UA workspace crates. The [justfile](./justfile) uses a separate nightly rustfmt for `check-rust` and `fix-rust`; install it with `rustup toolchain install nightly --profile minimal --component rustfmt`. `test-rust` runs Rust tests with [`cargo-nextest`](https://nexte.st/) (plus `cargo test --doc` for doctests, which nextest skips); install it with `cargo install cargo-nextest --locked` or a prebuilt binary. See [Prerequisites](./CONTRIBUTING.md#prerequisites) for per-OS setup.
 
 ## Codebase layout
 
@@ -42,10 +45,12 @@ The `instro` repository is a shared `uv`/`cargo` workspace. The top-level Python
 - **Driver migrations from `instro-contrib` or `instro-unstable` are not breaking changes**, including moves to core or another workspace package that change imports. Use a normal Conventional Commit title without `!` or a `BREAKING CHANGE` footer for the migration itself; no major-version release or release override is required solely for the move. Document the new import path in the PR and affected user docs. See [migration policy](./CONTRIBUTING.md#pull-request-titles).
 - **No comments unless the *why* is non-obvious.** Don't restate what the code does.
 - **Type hints required** on all public methods. `mypy` is enforced.
+- **Type contract checks belong in static analysis recipes.** `check-types` and `check-types-all` include `check-stubs` for OPC UA. Use `assert_type` examples and error-code-specific `type: ignore[...]` annotations checked with `--warn-unused-ignores`; run `stubtest` directly against the built native extension. Do not wrap these CLI checks in pytest subprocess tests.
+- **OPC UA test boundaries.** Call private Rust subjects directly in inline unit tests. Initialize the interpreter when PyO3 requires it. Test Python conversion, properties, operators, errors, warnings, signals, and public workflows with pytest against an extension built from the current checkout. Keep peer controls at service or transport boundaries.
 - **`ruff format` and `ruff check` are enforced.** Run `just check` before pushing.
 - **Targeted unit tests.** Cover the invariant or edge case under test with the least necessary complexity. Prefer a few high-signal tests over redundant matrices, test-only abstractions, or rewrites that manufacture shared behavior. Don't add tests just to increase coverage numbers or case counts; every test needs a real reason to exist. Bug-fix PRs (`fix(...): ...`) need to add regression coverage or explain why no new test is needed.
 - **Scope discipline.** Keep PRs focused on the work at hand. If you find something unrelated, open a separate GitHub issue rather than expanding the PR.
-- **GitHub Actions are SHA-pinned.** Every `uses:` in `.github/workflows/` pins a full commit SHA with the release as a trailing comment (`@11d5960a... # v4.4.0`). Resolve SHAs from the upstream repo's releases — never trust an unverified suggestion. Dependabot bumps the pins weekly.
+- **GitHub Actions are SHA-pinned.** Every `uses:` in `.github/workflows/` pins a full commit SHA with the release as a trailing comment (`@11d5960a... # v4.4.0`). Resolve SHAs from the upstream repo's releases — never trust an unverified suggestion. Dependabot bumps the pins weekly. The exception is `bump-theme.yml`'s pin of nominal-sphinx-theme's reusable workflow: that repo has no releases, so the comment is `# main, <date>` and Dependabot can't move it. Move it by hand when that workflow changes.
 - **README links are absolute.** Every README that ships as a package `readme` (root and `packages/*/`) renders on PyPI, where relative `./` paths are dead. Link to `https://github.com/nominal-io/instro/blob/main/...` and load images from `raw.githubusercontent.com`. Package metadata (`keywords`, `classifiers`, `[project.urls]` with Documentation and Changelog) lives in each `pyproject.toml`; keep the sub-packages' blocks in step with the root when you add one (#514).
 - **Docs ship with the code.** This repo contains its own docs (`README.md`, `CONTRIBUTING.md`, `docs/`, and this file). When a change is user-visible or alters conventions, update the relevant docs in the same PR: see [Documentation](#documentation) below.
 
@@ -63,24 +68,26 @@ Use `instro/psu/drivers/bk_9115.py` as the reference. The shape is:
 2. Compose `VisaDriver` (or another transport) in `__init__`: don't subclass it. Accept `str | VisaConfig` so callers can customize.
 3. Implement `open`, `close`, and the category-required methods.
 4. Add per-driver `_write_checked` / `_check_errors` helpers if the device supports `SYST:ERR?`. Do **not** extract these to a shared mixin (see Patterns below).
-5. Register in `instro/<category>/drivers/__init__.py` (both the import and `__all__`), and in `instro/<category>/config.py`'s `<CAT>_VENDOR_REGISTRY` as a `DriverEntry` carrying the driver's `*IDN?` `IdnPattern`(s). The registry is the single identity table: JSON config resolves `driver.name` through it and `instro discover` matches against its patterns, and `tests/lib/test_registry.py` fails for a non-simulated entry without a pattern. `tests/lib/test_registry.py` also runs `check_registry()` per category so a pattern's `num_channels` matches what the category's driver config requires or forbids.
+5. Register in `instro/<category>/drivers/__init__.py` (both the import and `__all__`), in the flat `instro/drivers/__init__.py` (same; `tests/test_flat_imports.py` fails without it), and in `instro/<category>/config.py`'s `<CAT>_VENDOR_REGISTRY` as a `DriverEntry` carrying the driver's `*IDN?` `IdnPattern`(s). The registry is the single identity table: JSON config resolves `driver.name` through it and `instro discover` matches against its patterns, and `tests/lib/test_registry.py` fails for an entry without a pattern unless it is a `Simulated*` or `Virtual*` driver (no real instrument to identify). `tests/lib/test_registry.py` also runs `check_registry()` per category so a pattern's `num_channels` matches what the category's driver config requires or forbids.
 6. Add targeted tests following the category's existing layout. The mocked-transport reference is [tests/psu/bk/test_bk_9115_software.py](./tests/psu/bk/test_bk_9115_software.py): patch the driver's `VisaDriver` reference with `autospec=True` and assert wire-level commands. PSU driver tests live under `tests/psu/<vendor>/`; `tests/psu/test_psu_drivers.py` covers the base contract and HAL composition. Avoid redundant matrices, coverage-count padding, or shared helpers that obscure the behavior under test.
 
 ## How to add a community driver
 
-Same shape as above, but in `packages/instro-contrib/instro/contrib/<category>/drivers/<vendor>_<model>.py`. Register in the corresponding contrib `drivers/__init__.py`. The smoke test at `tests/contrib/test_contrib_smoke.py` picks it up automatically: it walks every module under `instro.contrib`.
+Same shape as above, but in `packages/instro-contrib/instro/contrib/<category>/drivers/<vendor>_<model>.py`. Register in the corresponding contrib `drivers/__init__.py` and in the flat `instro/contrib/drivers/__init__.py`. The smoke test at `tests/contrib/test_contrib_smoke.py` picks it up automatically: it walks every module under `instro.contrib`.
 
 The contrib bar is in [CONTRIBUTING.md](./CONTRIBUTING.md#instro-contrib--community-contributed-drivers).
 
 Add the driver to the "Available drivers" section of [`docs/library/contrib.md`](./docs/library/contrib.md) in the same PR. That section is documented as the complete set of contrib drivers for the current release — a merged driver missing from it makes the doc wrong.
 
 ## Documentation
+Use the [nominal-docs skill](https://github.com/nominal-io/nominal-sphinx-theme/blob/main/skills/nominal-docs/SKILL.md) when writing or editing docs pages, READMEs, or docstrings.
+
 Docs live in this repo and ship in the same PR as the code change.
 
 ### Overview
 There are several kinds of docs:
 * Docstrings, in the code. They generate the API reference; style below.
-* The docs site, `docs/`: one Sphinx site with the guides (MyST Markdown in `docs/`), the examples (generated from `examples/` at build time), and the API reference (`docs/sdk/`). Build with `just build-docs` (warnings fail it, as in PR CI), preview with `just serve-docs`. Structure, conventions, and tasks: [`docs/AGENTS.md`](./docs/AGENTS.md).
+* The docs site, `docs/`: one Sphinx site with the guides (MyST Markdown in `docs/`), the examples (generated from `examples/` at build time), and the API reference (`docs/ref/`). Build with `just build-docs` (warnings fail it, as in PR CI), preview with `just serve-docs`. Structure, conventions, and tasks: [`docs/AGENTS.md`](./docs/AGENTS.md).
 
 ### Doc-string style
 All new code should have docstrings using Google format. They should have:
@@ -90,14 +97,14 @@ All new code should have docstrings using Google format. They should have:
 * For classes, the `__init__` should provide a full usage example.
 * Docstrings are reStructuredText, rendered by Sphinx: ``` ``code`` ``` for literals, and a single-backtick name (`` `Measurement` ``) or `` :class:`~instro.lib.types.Measurement` `` to link to other parts of the code, where relevant. Markdown links and mkdocstrings `[Name][path]` references don't render. In `Returns:` sections, continuation lines keep the first line's indent.
 
-### Changes 
+### Changes
  When a change is user-visible or alters how contributors work, update the relevant files on the same branch:
 
 | Change type | Files to update |
 |---|---|
-| New vendor driver | `README.md` "Supported devices" table; a driver page and image in `docs/<category>/`, and the Vendor Drivers table in `docs/sdk/instruments/<category>.md` (see [`docs/AGENTS.md`](./docs/AGENTS.md#add-a-vendor-driver)) |
+| New vendor driver | `README.md` "Supported devices" table; a driver page and image in `docs/<category>/`, and the Vendor Drivers table in `docs/ref/instruments/<category>.md` (see [`docs/AGENTS.md`](./docs/AGENTS.md#add-a-vendor-driver)) |
 | New contrib driver | "Available drivers" section of `docs/library/contrib.md` |
-| Public API change (HAL methods, signatures, return types, new category) | `docs/sdk/` (reference pages) and any affected guide pages in `docs/` |
+| Public API change (HAL methods, signatures, return types, new category) | `docs/ref/` (reference pages) and any affected guide pages in `docs/` |
 | New feature, behavior change, or new install extra | Guide pages in `docs/`; also `README.md` if it touches the quickstart, install instructions, or extras table |
 | New category or top-level module | All of the above plus the sidebar toctrees in `docs/index.md` (see [`docs/AGENTS.md`](./docs/AGENTS.md#add-an-instrument-category)) |
 | Contributor workflow, repo convention, or tooling change | `CONTRIBUTING.md` and this file (`AGENTS.md`) |
@@ -115,11 +122,13 @@ To override the version release-please computes (e.g. a `!` commit that should n
 
 The root `instro` component has no `paths` restriction, so release-please hands it every commit in the repo and only `exclude-paths` narrows that. The root `exclude-paths` list in `.github/release-please-config.json` names every top-level directory that does not ship in the `instro` wheel or its PyPI page: the other workspace members (`packages`, `crates`), `tests`, `docs`, `examples`, `res`, and the CI/agent-tooling directories. A `feat`/`fix` commit whose files all sit under those paths does not bump `instro` or appear in its changelog (#477). Matching is directory-prefix only, so top-level files like `uv.lock` or `AGENTS.md` cannot be excluded; a `fix(ci)` that also edits `AGENTS.md` still reaches root. When you add a top-level directory that is not part of the `instro` package, add it to this list.
 
+`instro-opcua` uses the `simple` release strategy because the pinned release-please version starts its Rust and Python strategies at 0.1.0. The component's `extra-files` entries keep its Cargo and Python manifests and their workspace lockfiles in sync.
+
 ## Rust crate releases
 
 Pure-Rust crates under `crates/` that are published to crates.io are independent release-please components with `release-type: rust`. Do not add them to the legacy top-level `groups` block; that block is unsupported release-please config and should not be extended.
 
-Use distinct release-please component names when a Rust crate would otherwise collide with a Python package tag lineage. The public Cargo crate is `instro-ethernetip`, but its release-please component is `instro-ethernetip-rs` so tags do not collide with the PyPI package's `instro-ethernetip-v...` tags. The OPC UA crate uses `instro-opcua-rs` for the same Rust-crate tag convention.
+Use distinct release-please component names when a Rust crate would otherwise collide with a Python package tag lineage. The public Cargo crate is `instro-ethernetip`, but its release-please component is `instro-ethernetip-rs` so tags do not collide with the PyPI package's `instro-ethernetip-v...` tags.
 
 When a Rust core crate backs a Python package, keep the wrapper dependency key identical to the core crate's `[package].name`. release-please's `cargo-workspace` plugin matches dependency table keys rather than resolved Cargo paths, so aliases such as `instro-ethernetip-rs = { package = "instro-ethernetip", ... }` break the automatic wrapper patch bump.
 
@@ -136,6 +145,7 @@ This repo prefers duplicated, explicit code over premature abstraction. The cons
 - **Drivers own their lifecycle (`__init__`, `open`, `close`).** Because transports vary per driver, the resource a driver holds varies in shape: a `VisaDriver` wrapper for SCPI, a bare `int` handle for vendor SDKs (LabJack), a lazily-imported module object (Aardvark). `open()` sometimes does real work: Aardvark defers `import pyaardvark` to keep the optional dep out of import time. No single `self._transport` protocol fits all of these.
 - **`_check_errors` is per-driver because SCPI error semantics vary.** Response prefix (`"0"` for B&K/Rigol, `"+0"` for Siglent), command form (`SYST:ERR?` vs `:SYST:ERR?`), and the vendor name in the raised message are all per-device. A configurable mixin would carry more code than the four duplicated lines.
 - **`_write_checked` is per-driver because some drivers can't use it.** The helper assumes `write + _check_errors` is one atomic step. Stateful drivers can't fit that shape: `BK9140` must hold the VISA lock across `INST <n>` channel-select + write + check, so it inlines the sequence. Keeping the helper driver-local lets stateless drivers stay terse and stateful ones write atomic sequences directly.
+- **Flat import namespaces re-export; they don't define.** Users import instrument classes and types from `instro`, drivers from `instro.drivers`, and shared building blocks from `instro.lib`; the category paths (`instro.psu`, `instro.psu.drivers`, `instro.lib.publishers`, …) keep working and export the same objects. `instro/__init__.py` loads its names lazily (PEP 562 `__getattr__`) so `import instro.lib.types` doesn't import every category, and its `TYPE_CHECKING` block mirrors `_EXPORTS` for mypy and IDEs (a test checks they match). A name goes top-level only when it is unambiguous there: `modbus.TimingConfig` and the i2c `RegisterDef` (top-level `RegisterDef` is Modbus's) stay in their category packages. Docs, examples, and docstrings import each name from the shallowest module that exports it (`tests/test_flat_imports.py` checks `docs/` and `examples/`). Inside the library, keep importing from the defining module, not the flat namespaces, to avoid import cycles. `instro` is a regular package that calls `pkgutil.extend_path`, so workspace packages can still contribute `instro.contrib`, `instro.unstable`, and `instro.ethernetip`.
 - **`pkgutil.extend_path` in `drivers/__init__.py`** is required for any category whose drivers can come from workspace vendor packages (`daq`, `i2c` currently). Without it, vendor-package subpackages disappear at import time.
 - **Shared JSON-config blocks live in `instro/lib/config.py`.** `TimingConfig`, the publisher config models (`NominalCorePublisherConfig`, `FilePublisherConfig`, `PublisherConfigType`), `build_publisher`, and the generic `load_config(config, model_cls)` loader are identical across category configs, so category `config.py` modules (`instro/psu/config.py`, `instro/dmm/config.py`, `instro/eload/config.py`, `instro/awg/config.py`, `instro/scope/config.py`) import them from there instead of redefining them. Category-specific blocks (the vendor registry, the driver config, DMM's `measurement` block, Scope's `channels`/`acquisition`/`trigger` blocks) stay in the category's own `config.py`. Scope's tracked-state dataclasses are named `ScopeState`/`ChannelState`/`TriggerState` so the Pydantic config models keep the `<Category>Config` naming. Modbus and EtherNet/IP predate this and keep their own divergent `TimingConfig` variants in their own types modules.
 - **VISA drivers' `__init__` accepts `str | VisaConfig`.** `VisaConfig` is the canonical customization vehicle for `VisaDriver`. Don't propose dropping the union. Drivers on other transports take whatever their transport needs.

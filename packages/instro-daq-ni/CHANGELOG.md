@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.3.0](https://github.com/nominal-io/instro/compare/instro-daq-ni-v1.2.0...instro-daq-ni-v1.3.0) (2026-12-15)
+
+
+### Features
+
+* remove Python &lt;3.15 cap and test 3.15 in CI ([#804](https://github.com/nominal-io/instro/issues/804)) ([c01c066](https://github.com/nominal-io/instro/commit/c01c066d016ae2fba5d7b3205dcbefc015df86f0))
+
+## [1.2.0](https://github.com/nominal-io/instro/compare/instro-daq-ni-v1.1.1...instro-daq-ni-v1.2.0) (2026-11-17)
+
+
+### Features
+
+* flatten the public import namespace ([#724](https://github.com/nominal-io/instro/issues/724)) ([330df85](https://github.com/nominal-io/instro/commit/330df85e6f58239f974795682094a6ec909252bf))
+
+## [1.1.1](https://github.com/nominal-io/instro/compare/instro-daq-ni-v1.1.0...instro-daq-ni-v1.1.1) (2026-10-23)
+
+
+### Bug Fixes
+
+* **deps:** update nominal and fix security alerts ([#666](https://github.com/nominal-io/instro/issues/666)) ([1aa8ca0](https://github.com/nominal-io/instro/commit/1aa8ca0fd6a039257846599b4701e5c1c11ba549))
+
 ## [1.1.0](https://github.com/nominal-io/instro/compare/instro-daq-ni-v1.0.1...instro-daq-ni-v1.1.0) (2026-08-31)
 
 

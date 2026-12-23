@@ -2,15 +2,12 @@
 orphan: true
 card: Keysight 34980A
 image: Keysight34980A.png
-myst:
-  html_meta:
-    description: "A driver for InstroDAQ"
 ---
 
 # Keysight34980A
 
 {.lead}
-A driver for [`InstroDAQ`](/daq.md)
+Control the Keysight 34980A DAQ from Python through [`InstroDAQ`](/daq.md).
 
 ![Keysight 34980A](Keysight34980A.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`Keysight34980A <instro.daq.drivers.keysight_34980a.Keysight34980A>`
 ## Creating an [`InstroDAQ`](/daq.md) with {py:obj}`Keysight34980A <instro.daq.drivers.keysight_34980a.Keysight34980A>`
 
 ```python
-from instro.daq import InstroDAQ
-from instro.daq.drivers import Keysight34980A
+from instro import InstroDAQ
+from instro.drivers import Keysight34980A
 
 daq = InstroDAQ(
     name="keysightDAQ",
@@ -28,4 +25,4 @@ daq = InstroDAQ(
 )
 ```
 
-Parameters and methods specific to {py:obj}`Keysight34980A <instro.daq.drivers.keysight_34980a.Keysight34980A>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`Keysight34980A <instro.daq.drivers.keysight_34980a.Keysight34980A>` can be found in the [Reference](/ref/index.md).

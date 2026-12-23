@@ -2,15 +2,12 @@
 orphan: true
 card: Siglent SPD3303
 image: SiglentSPD3303.png
-myst:
-  html_meta:
-    description: "A driver for InstroPSU"
 ---
 
 # SiglentSPD3303
 
 {.lead}
-A driver for [`InstroPSU`](/psu.md)
+Control the Siglent SPD3303 power supply from Python through [`InstroPSU`](/psu.md).
 
 ![Siglent SPD3303](SiglentSPD3303.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`SiglentSPD3303 <instro.psu.drivers.siglent_spd3303.SiglentSPD3303>`
 ## Creating an [`InstroPSU`](/psu.md) with {py:obj}`SiglentSPD3303 <instro.psu.drivers.siglent_spd3303.SiglentSPD3303>`
 
 ```python
-from instro.psu.drivers import SiglentSPD3303
-from instro.psu import InstroPSU
+from instro import InstroPSU
+from instro.drivers import SiglentSPD3303
 
 psu = InstroPSU(
     name="myPSU",
@@ -29,4 +26,4 @@ psu = InstroPSU(
 )
 ```
 
-Parameters and methods specific to {py:obj}`SiglentSPD3303 <instro.psu.drivers.siglent_spd3303.SiglentSPD3303>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`SiglentSPD3303 <instro.psu.drivers.siglent_spd3303.SiglentSPD3303>` can be found in the [Reference](/ref/index.md).

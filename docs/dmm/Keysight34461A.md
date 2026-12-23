@@ -2,15 +2,12 @@
 orphan: true
 card: Keysight 34461A
 image: Keysight34461A.png
-myst:
-  html_meta:
-    description: "A driver for InstroDMM"
 ---
 
 # Keysight34461A
 
 {.lead}
-A driver for [`InstroDMM`](/dmm.md)
+Control the Keysight 34461A multimeter from Python through [`InstroDMM`](/dmm.md).
 
 ![Keysight 34461A](Keysight34461A.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`Keysight34461A <instro.dmm.drivers.keysight_34461a.Keysight34461A>`
 ## Creating an [`InstroDMM`](/dmm.md) with {py:obj}`Keysight34461A <instro.dmm.drivers.keysight_34461a.Keysight34461A>`
 
 ```python
-from instro.dmm.drivers import Keysight34461A
-from instro.dmm import InstroDMM
+from instro import InstroDMM
+from instro.drivers import Keysight34461A
 
 dmm = InstroDMM(
     name="myDMM",
@@ -28,4 +25,4 @@ dmm = InstroDMM(
 )
 ```
 
-Parameters and methods specific to {py:obj}`Keysight34461A <instro.dmm.drivers.keysight_34461a.Keysight34461A>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`Keysight34461A <instro.dmm.drivers.keysight_34461a.Keysight34461A>` can be found in the [Reference](/ref/index.md).

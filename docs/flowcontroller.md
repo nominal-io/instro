@@ -1,7 +1,8 @@
 ---
+seo_title: "Control a Flow Controller with Python - instro"
 myst:
   html_meta:
-    description: "Using InstroFlowController for gas flow controllers"
+    description: "Control gas mass flow controllers such as Alicat from Python with instro: set flow setpoints, select gases, and read flow, pressure, and temperature."
 ---
 
 # Flow Controller
@@ -27,7 +28,7 @@ fc = InstroFlowController(
 )
 ```
 
-A bare resource string applies the Alicat RS-232 defaults (19200 baud, carriage-return terminators). Pass a `VisaConfig` from `instro.lib.transports.visa` instead to override them, and `device_id` to address a unit other than `"A"`.
+A bare resource string applies the Alicat RS-232 defaults (19200 baud, carriage-return terminators). Pass a `VisaConfig` from `instro.lib` instead to override them, and `device_id` to address a unit other than `"A"`.
 
 ## Supported Vendors
 

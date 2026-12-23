@@ -1,7 +1,8 @@
 ---
+seo_title: "Control an Electronic Load with Python - instro"
 myst:
   html_meta:
-    description: "Using InstroELoad for SCPI-based programmable electronic loads"
+    description: "Control programmable electronic loads from Python with instro: set CC, CV, CR, or CP mode and level, enable the input, and read voltage and current."
 ---
 
 # Electronic Load (ELoad)
@@ -14,8 +15,8 @@ Using InstroELoad for SCPI-based programmable electronic loads
 ## Creating an InstroELoad
 
 ```python
-from instro.eload.drivers.bk_85xxb import BK85XXB
-from instro.eload import InstroELoad
+from instro import InstroELoad
+from instro.drivers import BK85XXB
 
 eload = InstroELoad(
     name="myELoad",
@@ -27,6 +28,8 @@ eload = InstroELoad(
 
 :::{driver-cards} eload
 :::
+
+- **Virtual**: no hardware or server; the load and its source simulated in-process (`VirtualELoad`, see [Virtual instruments](/library/simulated-instruments.md#virtual-instruments))
 
 If your vendor or model is not listed, see [Custom Driver Development](/library/custom-instruments.md#electronic-load-eload), or open a [Driver Request](https://github.com/nominal-io/instro/issues) issue on GitHub.
 
@@ -82,7 +85,7 @@ The operating mode must be set using `set_mode()` before you can configure the l
 `InstroELoad` can also be constructed directly from a JSON config file, which removes the need to write any Python setup code:
 
 ```python
-from instro.eload import InstroELoad
+from instro import InstroELoad
 
 eload = InstroELoad(config="bench_eload.json")
 ```
@@ -132,6 +135,8 @@ Where `bench_eload.json` contains:
   ]
 }
 ```
+
+To try a config with no hardware, use the virtual driver: `"driver": {"connection_type": "virtual", "name": "VirtualELoad"}`. Optional `source_voltage` (V, default 12) and `source_resistance` (ohms, default 0.5) set the simulated source it draws from.
 
 See [Config Files](/library/config-files.md) for the full field reference.
 

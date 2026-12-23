@@ -2,15 +2,12 @@
 orphan: true
 card: Siglent SDS1000X-E
 image: SiglentSDS1000XE.png
-myst:
-  html_meta:
-    description: "A driver for InstroScope"
 ---
 
 # SiglentSDS1000XE
 
 {.lead}
-A driver for [`InstroScope`](/scope.md)
+Control the Siglent SDS1000X-E oscilloscope from Python through [`InstroScope`](/scope.md).
 
 ![Siglent SDS1000X-E](SiglentSDS1000XE.png){.driver-image}
 
@@ -19,8 +16,8 @@ The {py:obj}`SiglentSDS1000XE <instro.scope.drivers.siglent_sds1000x_e.SiglentSD
 ## Creating an [`InstroScope`](/scope.md) with {py:obj}`SiglentSDS1000XE <instro.scope.drivers.siglent_sds1000x_e.SiglentSDS1000XE>`
 
 ```python
-from instro.scope.drivers import SiglentSDS1000XE
-from instro.scope import InstroScope
+from instro import InstroScope
+from instro.drivers import SiglentSDS1000XE
 
 scope = InstroScope(
     name="myScope",
@@ -29,4 +26,4 @@ scope = InstroScope(
 )
 ```
 
-Parameters and methods specific to {py:obj}`SiglentSDS1000XE <instro.scope.drivers.siglent_sds1000x_e.SiglentSDS1000XE>` can be found in the [SDK](/sdk/index.md).
+Parameters and methods specific to {py:obj}`SiglentSDS1000XE <instro.scope.drivers.siglent_sds1000x_e.SiglentSDS1000XE>` can be found in the [Reference](/ref/index.md).
