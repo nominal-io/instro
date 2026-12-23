@@ -109,6 +109,7 @@ dev = [
     "instro-contrib",
     "instro-pymeasure",
     "instro-qcodes; python_version < '3.15'",
+    "pytest-xdist>=3.8,<4",
 ]
 test = [
     "asyncua>=2,<3",
