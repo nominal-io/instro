@@ -6,9 +6,11 @@ owning a VisaDriver, and InstroScope delegating to its driver.
 
 import math
 from collections.abc import Iterator
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import pytest
+import pyvisa.constants
+import pyvisa.errors
 
 from instro.lib.transports.visa import SerialConfig, VisaConfig
 from instro.lib.types import BackgroundDaemonConfig, Measurement
@@ -38,6 +40,14 @@ def _make_temp_timeout_cm() -> MagicMock:
 
 
 # --- Keysight1200X unit tests ---
+
+
+@pytest.fixture
+def frozen_clock() -> Iterator[MagicMock]:
+    """Freeze the clock at a large uptime so ``deadline - now`` rounds above the budget, as on a coarse Windows clock."""
+    with patch("instro.scope.scope.time") as mock_time:
+        mock_time.monotonic.return_value = 1234567.891
+        yield mock_time
 
 
 @pytest.fixture
@@ -161,21 +171,37 @@ def test_keysight_digitize_raises_timeout_and_clears(keysight: Keysight1200X, ke
     keysight_visa.clear.assert_called_once()
 
 
-def test_keysight_fetch_waveform_uses_query_binary_values(keysight: Keysight1200X, keysight_visa: MagicMock) -> None:
-    # First three queries are :SYSTem:ERRor? (error check), then :WAVeform:PREamble?
+def test_keysight_fetch_waveform_requests_max_points_and_sizes_from_preamble(
+    keysight: Keysight1200X, keysight_visa: MagicMock
+) -> None:
+    n = 100_000
     keysight_visa.query.side_effect = [
         '0,"No error"',  # check_errors after setup
-        "+0,+0,4,+0,1.0E-9,0.0,0,1.0E-3,0,32768",  # PREamble
+        f"+0,+0,{n},+0,1.0E-9,0.0,0,1.0E-3,0,32768",  # PREamble
     ]
-    keysight_visa.query_binary_values.return_value = [32768, 32769, 32770, 32771]
+    keysight_visa.query_binary_values.return_value = [32768] * n
 
     waveform = keysight.fetch_waveform(channel=1)
 
+    calls = [(c[0], c[1][0]) for c in keysight_visa.mock_calls if c[0] in ("write", "query")]
+    mode = ("write", ":WAVeform:POINts:MODE MAXimum")
+    assert calls.index(mode) < calls.index(("query", ":SYSTem:ERRor?")) < calls.index(("query", ":WAVeform:PREamble?"))
     keysight_visa.query_binary_values.assert_called_once_with(
         ":WAVeform:DATA?", datatype="H", is_big_endian=False, container=list
     )
-    assert len(waveform.voltages) == 4
-    assert len(waveform.times) == 4
+    assert len(waveform.times) == len(waveform.voltages) == n
+
+
+def test_keysight_fetch_waveform_rounds_time_axis_to_nearest_ns(
+    keysight: Keysight1200X, keysight_visa: MagicMock
+) -> None:
+    # int(1.5e-8 * 1e9) == 14 because of float error; the axis must step by exactly 15 ns.
+    keysight_visa.query.side_effect = ['0,"No error"', "+0,+0,3,+0,1.5E-8,0.0,0,1.0E-3,0,32768"]
+    keysight_visa.query_binary_values.return_value = [32768] * 3
+
+    waveform = keysight.fetch_waveform(channel=1)
+
+    assert waveform.times == [0, 15, 30]
 
 
 def test_keysight_measure_vpp_installs_then_queries(keysight: Keysight1200X, keysight_visa: MagicMock) -> None:
@@ -391,6 +417,67 @@ def test_tektronix_digitize_raises_timeout_and_clears(
         tektronix.digitize(timeout=0.1)
 
     tektronix_visa.clear.assert_called_once()
+
+
+def test_tektronix_fetch_waveform_requests_full_record_and_sizes_times_from_curve(
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock
+) -> None:
+    tektronix_visa.query.side_effect = ["1", "1.0E-9", "0.0", "1.0E-3", "0", "0.0"]
+    tektronix_visa.query_binary_values.return_value = [10, 20, 30]
+
+    waveform = tektronix.fetch_waveform(channel=1)
+
+    writes = [c.args[0] for c in tektronix_visa.write.call_args_list]
+    assert "DATa:STARt 1" in writes
+    assert "DATa:STOP 1000000000" in writes
+    assert len(waveform.times) == len(waveform.voltages) == 3
+    assert waveform.voltages == pytest.approx([0.01, 0.02, 0.03])
+
+
+def test_tektronix_fetch_waveform_drains_errors_before_first_query(
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock
+) -> None:
+    tektronix_visa.query.side_effect = ["1", "1.0E-9", "0.0", "1.0E-3", "0", "0.0"]
+    tektronix_visa.query_binary_values.return_value = [0, 1, 2, 3]
+
+    tektronix.fetch_waveform(channel=1)
+
+    calls = [c for c in tektronix_visa.mock_calls if c[0] in ("write", "query")]
+    first_query_index = next(i for i, c in enumerate(calls) if c[0] == "query")
+    assert calls[first_query_index] == call.query("ALLEv?")
+    assert all(c[0] == "write" for c in calls[:first_query_index])
+
+
+def test_tektronix_read_file_disables_read_termination_during_binary_read(
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock
+) -> None:
+    inst = MagicMock()
+    inst.read_termination = "\n"
+    tektronix_visa._inst = inst
+    seen: list[object] = []
+
+    def read_raw() -> bytes:
+        seen.append(inst.read_termination)
+        return b"\x89PNG\r\n\x1a\nbody\n"
+
+    tektronix_visa.read_raw.side_effect = read_raw
+
+    data = tektronix._read_file_from_instrument("C:/shot.png")
+
+    assert seen == [None]  # a "\n" terminator would cut the read short inside the PNG header
+    assert inst.read_termination == "\n"
+    assert data == b"\x89PNG\r\n\x1a\nbody"
+
+
+def test_tektronix_load_settings_host_writes_definite_length_block(
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock, tmp_path
+) -> None:
+    path = tmp_path / "setup.set"
+    path.write_bytes(b"hello")
+
+    tektronix.load_settings(str(path))
+
+    tektronix_visa.write_raw.assert_called_once_with(b'FILESystem:WRITEFile "C:/nominal_temp_setup.set",#15hello')
 
 
 # --- SiglentSDS1000XE unit tests ---
@@ -914,3 +1001,128 @@ def test_instro_scope_get_coupling_publishes_a_measurement_and_is_readable_from_
         assert scope.get_single_channel_value("ch1.coupling") == "DC"
     finally:
         scope.stop()
+
+
+def test_single_shot_fetch_waveform_polls_without_calling_digitize(stub_driver: _StubScopeDriver) -> None:
+    scope = InstroScope(name="ut", driver=stub_driver, num_channels=2)
+    scope.single()
+    wf = scope.fetch_waveform(channel=1)
+
+    assert ("single",) in stub_driver.calls
+    assert not any(call[0] == "digitize" for call in stub_driver.calls)
+    assert wf.channel_data == {"ut.ch1.waveform": [0.1, 0.2, 0.3]}
+
+
+def test_single_shot_measure_polls_without_calling_digitize(stub_driver: _StubScopeDriver) -> None:
+    scope = InstroScope(name="ut", driver=stub_driver, num_channels=2)
+    scope.single()
+    val = scope.measure(ScopeMeasurementType.VPP, channel=1)
+
+    assert ("single",) in stub_driver.calls
+    assert not any(call[0] == "digitize" for call in stub_driver.calls)
+    assert val.latest == 1.23
+
+
+def test_single_shot_waits_for_running_to_stopped_transition(stub_driver: _StubScopeDriver) -> None:
+    states = [AcquisitionState.RUNNING, AcquisitionState.RUNNING, AcquisitionState.STOPPED]
+    stub_driver.get_acquisition_state = lambda: states.pop(0) if states else AcquisitionState.STOPPED
+
+    scope = InstroScope(name="ut", driver=stub_driver, num_channels=2)
+    scope.single()
+    wf = scope.fetch_waveform(channel=1, timeout=1.0)
+
+    assert not any(call[0] == "digitize" for call in stub_driver.calls)
+    assert wf.channel_data == {"ut.ch1.waveform": [0.1, 0.2, 0.3]}
+
+
+def test_single_shot_times_out_when_acquisition_never_stops(stub_driver: _StubScopeDriver) -> None:
+    stub_driver.get_acquisition_state = lambda: AcquisitionState.RUNNING
+
+    scope = InstroScope(name="ut", driver=stub_driver, num_channels=2)
+    scope.single()
+
+    with pytest.raises(TimeoutError, match="Acquisition did not complete within 0.02s"):
+        scope.fetch_waveform(channel=1, timeout=0.02)
+
+    assert not any(call[0] == "digitize" for call in stub_driver.calls)
+
+
+def test_keysight_wait_for_acquisition_bounds_poll_with_temporary_timeout(
+    keysight: Keysight1200X, keysight_visa: MagicMock
+) -> None:
+    keysight_visa.query.side_effect = ["8", "0"]
+
+    keysight.wait_for_acquisition(timeout=0.5)
+
+    assert keysight_visa.temporary_timeout.call_count == 2
+    for call in keysight_visa.temporary_timeout.call_args_list:
+        (timeout_ms,) = call.args
+        assert 1 <= timeout_ms <= 500
+
+
+@pytest.mark.parametrize(
+    "exc", [TimeoutError("VI_ERROR_TMO"), pyvisa.errors.VisaIOError(pyvisa.constants.StatusCode.error_timeout)]
+)
+def test_keysight_single_shot_fetch_bounds_visa_timeout_and_clears_on_timeout(
+    keysight: Keysight1200X, keysight_visa: MagicMock, exc: Exception, frozen_clock: MagicMock
+) -> None:
+    scope = InstroScope(name="ut", driver=keysight, num_channels=2)
+    scope.single()
+    keysight_visa.query.side_effect = exc
+
+    with pytest.raises(TimeoutError, match="Acquisition did not complete within 0.1s"):
+        scope.fetch_waveform(channel=1, timeout=0.1)
+
+    keysight_visa.temporary_timeout.assert_called_once()
+    (timeout_ms,) = keysight_visa.temporary_timeout.call_args.args
+    assert 1 <= timeout_ms <= 100
+    keysight_visa.clear.assert_called_once()
+
+
+def test_keysight_wait_for_acquisition_propagates_non_timeout_error(
+    keysight: Keysight1200X, keysight_visa: MagicMock
+) -> None:
+    keysight_visa.query.side_effect = pyvisa.errors.VisaIOError(pyvisa.constants.StatusCode.error_connection_lost)
+    with pytest.raises(pyvisa.errors.VisaIOError):
+        keysight.wait_for_acquisition(timeout=0.1)
+    keysight_visa.clear.assert_not_called()
+
+
+def test_tektronix_wait_for_acquisition_bounds_poll_and_clears_on_timeout(
+    tektronix: Tektronix2SeriesMSO, tektronix_visa: MagicMock, frozen_clock: MagicMock
+) -> None:
+    tektronix_visa.query.side_effect = ["1", "0"]
+    tektronix.wait_for_acquisition(timeout=0.5)
+    assert tektronix_visa.temporary_timeout.call_count == 2
+    for call in tektronix_visa.temporary_timeout.call_args_list:
+        (timeout_ms,) = call.args
+        assert 1 <= timeout_ms <= 500
+
+    tektronix_visa.reset_mock()
+    tektronix_visa.query.side_effect = pyvisa.errors.VisaIOError(pyvisa.constants.StatusCode.error_timeout)
+    with pytest.raises(TimeoutError, match="Acquisition did not complete within 0.1s"):
+        tektronix.wait_for_acquisition(timeout=0.1)
+    tektronix_visa.temporary_timeout.assert_called_once()
+    (timeout_ms,) = tektronix_visa.temporary_timeout.call_args.args
+    assert 1 <= timeout_ms <= 100
+    tektronix_visa.clear.assert_called_once()
+
+
+def test_siglent_wait_for_acquisition_bounds_poll_and_clears_on_timeout(
+    siglent: SiglentSDS1000XE, siglent_visa: MagicMock, frozen_clock: MagicMock
+) -> None:
+    siglent_visa.query.side_effect = ["ARM", "STOP"]
+    siglent.wait_for_acquisition(timeout=0.5)
+    assert siglent_visa.temporary_timeout.call_count == 2
+    for call in siglent_visa.temporary_timeout.call_args_list:
+        (timeout_ms,) = call.args
+        assert 1 <= timeout_ms <= 500
+
+    siglent_visa.reset_mock()
+    siglent_visa.query.side_effect = pyvisa.errors.VisaIOError(pyvisa.constants.StatusCode.error_timeout)
+    with pytest.raises(TimeoutError, match="Acquisition did not complete within 0.1s"):
+        siglent.wait_for_acquisition(timeout=0.1)
+    siglent_visa.temporary_timeout.assert_called_once()
+    (timeout_ms,) = siglent_visa.temporary_timeout.call_args.args
+    assert 1 <= timeout_ms <= 100
+    siglent_visa.clear.assert_called_once()
