@@ -127,6 +127,7 @@ just check           # all static analysis: python (ruff format, mypy, ruff lint
 just test            # all tests: python + Rust workspace + EtherNet/IP wheel checks (no hardware required)
 just check-python    # python static analysis in the default development environment
 just check-stubs     # OPC UA type contracts and agreement with the native extension
+just check-ty        # advisory ty type check; non-gating, mypy is the gate
 just test-opcua      # native tests, then Python tests with rebuilt OPC UA bindings
 just test-python     # python unit tests only
 just check-rust      # nightly rustfmt + clippy with the committed Cargo.lock
