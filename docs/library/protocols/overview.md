@@ -10,10 +10,6 @@ myst:
 {.lead}
 Protocol-based instrument communication for industrial protocols
 
-:::{note}
-The Nominal Instrumentation Library is in alpha testing. To request access, open the [Support Portal](https://portal.usepylon.com/nominal).
-:::
-
 Protocol clients complement instrument drivers: drivers expose purpose-built APIs for specific instrument categories, while protocol clients expose protocol-level operations. Modbus and EtherNet/IP use JSON config files to describe register or tag interfaces. The OPC UA client lets you browse nodes, read and write attributes, and subscribe to updates.
 
 ## When to use protocol clients

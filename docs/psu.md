@@ -129,7 +129,7 @@ See [Config Files](/library/config-files.md) for the full field reference.
 
 ### Simulated Power Supply
 
-For development and testing without physical hardware, Nominal Instrumentation includes a local SCPI power-supply simulator. See [PSU simulator](/library/simulated-instruments.md#psu-simulator) for the quickstart, usage notes, and supported command set. To skip the server entirely, use `VirtualPSU`, which simulates the outputs in-process.
+For development and testing without physical hardware, instro includes a local SCPI power-supply simulator. See [PSU simulator](/library/simulated-instruments.md#psu-simulator) for the quickstart, usage notes, and supported command set. To skip the server entirely, use `VirtualPSU`, which simulates the outputs in-process.
 
 ## Custom Driver Development
 

@@ -10,10 +10,6 @@ myst:
 {.lead}
 Using EtherNet/IP for Allen-Bradley PLC tag communication
 
-:::{note}
-The Nominal Instrumentation Library is in alpha testing. To request access, open the [Support Portal](https://portal.usepylon.com/nominal).
-:::
-
 EtherNet/IP config files declare an Allen-Bradley PLC endpoint, an optional local backplane route, and the scalar tags Nominal reads or writes. `EtherNetIPDevice` exposes those tags by local alias from Python and can publish boolean and numeric tag values to Nominal Core or Nominal Connect.
 
 :::{note}
