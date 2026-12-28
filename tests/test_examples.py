@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import subprocess
@@ -97,3 +98,31 @@ def test_ethernetip_examples_type_check(tmp_path: Path) -> None:
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("script", ["psu.py", "psu_background_daemon.py"])
+@pytest.mark.parametrize("args", [[], ["--simulate"]], ids=["virtual", "simulate"])
+def test_psu_examples_run(script: str, args: list[str], tmp_path: Path) -> None:
+    """Run each PSU example without hardware and check that it records voltage."""
+    example = EXAMPLES_DIR / "psu" / script
+    # A local checkout may have been edited to enable a physical supply.
+    settings = example.read_text(encoding="utf-8").splitlines()
+    assert any(line.partition("#")[0].strip() == "VISA_RESOURCE = None" for line in settings), (
+        f"Set VISA_RESOURCE to None in {script} before running this test."
+    )
+
+    result = subprocess.run(
+        [sys.executable, str(example), *args],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={**os.environ, "TMPDIR": str(tmp_path), "INSTRO_EXAMPLE_DURATION": "1"},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    files = list(tmp_path.rglob("*.csv"))
+    assert len(files) == 1, files
+    with files[0].open(encoding="utf-8", newline="") as stream:
+        readings = csv.DictReader(stream)
+        assert any(row["channel"].endswith(".voltage") and float(row["value"]) > 0 for row in readings)
