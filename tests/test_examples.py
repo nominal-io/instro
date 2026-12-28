@@ -111,8 +111,11 @@ def test_psu_examples_run(script: str, args: list[str], tmp_path: Path) -> None:
         f"Set VISA_RESOURCE to None in {script} before running this test."
     )
 
+    command = [sys.executable]
+    if "--simulate" in args:
+        command.append(str(REPO_ROOT / "tests/psu/simulated/simulated_psu_safe_startup_and_shutdown.py"))
     result = subprocess.run(
-        [sys.executable, str(example), *args],
+        [*command, str(example), *args],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
