@@ -80,16 +80,19 @@ with ExitStack() as stack:
 
     psu.background_interval = POLL_INTERVAL
     stack.enter_context(psu)
+    # Attempt shutdown even if the initial setup fails.
+    stack.callback(psu.output_enable, False, channel=1)
+
+    # With enable=False, apply turns off a live channel before changing either setpoint.
+    psu.apply(current_limit=CURRENT_LIMIT, voltage=VOLTAGE, enable=False, channel=1)
+
     # This launches a background daemon that queries the measured voltage, current, and output state.
     psu.start()
 
-    # Allow the daemon to publish some current-state measurements before reconfiguring the outputs.
+    # Record a baseline with the output off.
     time.sleep(1)
 
-    psu.set_current_limit(CURRENT_LIMIT, 1)
-    psu.set_voltage(VOLTAGE, 1)
-    stack.callback(psu.output_enable, False, 1)
-    psu.output_enable(True, 1)
+    psu.output_enable(True, channel=1)
 
     start = time.monotonic()
     try:

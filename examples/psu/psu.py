@@ -78,7 +78,9 @@ with ExitStack() as stack:
     # psu = InstroPSU(config="examples/psu/bench_psu.json")
 
     stack.enter_context(psu)
-    # Set up initial state of test: current limit, then voltage, then output off
+    # Attempt shutdown even if the initial setup fails.
+    stack.callback(psu.output_enable, False, channel=1)
+
     psu.apply(current_limit=CURRENT_LIMIT, voltage=0, channel=1)
 
     time.sleep(SETTLE_TIME)
@@ -86,8 +88,6 @@ with ExitStack() as stack:
     psu.get_current(channel=1)
     psu.get_voltage(channel=1)
 
-    # Disable output before closing the PSU, even if the sweep is interrupted.
-    stack.callback(psu.output_enable, False, channel=1)
     psu.apply(current_limit=CURRENT_LIMIT, voltage=INITIAL_VOLTAGE, enable=True, channel=1)
 
     # Voltage sweep
