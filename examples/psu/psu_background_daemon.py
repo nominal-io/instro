@@ -1,48 +1,92 @@
 """Example: PSU with background daemon.
 
-Demonstrates publishing measurements/commands to a dataset (Nominal Core publisher).
+Monitor channel 1 every half second and save readings to a temporary CSV.
+Use --simulate to start a local SCPI simulator instead of the virtual PSU.
+For --nominal, set DATASET_RID below and configure your default Nominal profile.
+See https://docs.nominal.io/python/guides/api-keys-setup/
 
+After a one-second baseline, monitor the enabled output for about 10 seconds.
+Set INSTRO_EXAMPLE_DURATION in seconds, or use 0 to run until Ctrl+C.
+Example: INSTRO_EXAMPLE_DURATION=30 uv run python examples/psu/psu_background_daemon.py
 """
 
+import argparse
+import logging
+import math
+import os
+import tempfile
 import time
+from contextlib import ExitStack
 
 from instro import InstroPSU
-from instro.drivers import SimulatedPSU
-from instro.lib import NominalCorePublisher
+from instro.drivers import SimulatedPSU, VirtualPSU
+from instro.lib import FilePublisher, NominalCorePublisher, install_nominal_core_log_handler
 
-VISA_RESOURCE = "TCPIP0::127.0.0.1::5025::SOCKET"
+# enable logging
+logging.basicConfig(level=logging.DEBUG)
+
+# Example settings
+VOLTAGE = 28
+CURRENT_LIMIT = 1.5
+POLL_INTERVAL = 0.5
 DATASET_RID = "<dataset_rid>"  # Replace with your dataset RID.
 
-psu = InstroPSU(
-    name="myPSU",
-    driver=SimulatedPSU(VISA_RESOURCE),
-    num_channels=2,
-)
-psu.add_publisher(NominalCorePublisher(dataset_rid=DATASET_RID))
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("--simulate", action="store_true")
+parser.add_argument("--nominal", action="store_true")
+args = parser.parse_args()
+try:
+    duration = float(os.getenv("INSTRO_EXAMPLE_DURATION", "10"))
+    if not math.isfinite(duration) or duration < 0:
+        raise ValueError
+except ValueError:
+    parser.error("INSTRO_EXAMPLE_DURATION must be a finite number of seconds >= 0 (0 runs until Ctrl+C).")
 
-psu.background_interval = 0.5  # query psu for new values every half second.
+with ExitStack() as stack:
+    if args.simulate:
+        from instro.psu.scpi_sim_server import SimulatedPSU as Supply
+        from instro.psu.scpi_sim_server import SimulatedPSUServer
 
-with psu:
+        server = SimulatedPSUServer(Supply(num_channels=1), host="127.0.0.1", port=0)
+        server.start()
+        stack.callback(server.shutdown)
+        VISA_RESOURCE = f"TCPIP0::127.0.0.1::{server.port}::SOCKET"
+
+    psu = InstroPSU(
+        name="myPSU",
+        driver=SimulatedPSU(VISA_RESOURCE) if args.simulate else VirtualPSU(num_channels=1),
+        num_channels=1,
+    )
+
+    if args.nominal:
+        # forward all debug logs to Nominal Core
+        install_nominal_core_log_handler(DATASET_RID, level=logging.DEBUG)
+        psu.add_publisher(NominalCorePublisher(dataset_rid=DATASET_RID))
+    else:
+        publisher = FilePublisher(format="csv", directory=tempfile.mkdtemp(prefix="instro-psu-"))
+        psu.add_publisher(publisher)
+        print(f"Saving locally because --nominal was not specified. Temporary CSV: {publisher.file_path}")
+
+    psu.background_interval = POLL_INTERVAL
+    stack.enter_context(psu)
     # This launches a background daemon that queries the measured voltage, current, and output state.
     psu.start()
 
     # Allow the daemon to publish some current-state measurements before reconfiguring the outputs.
     time.sleep(1)
 
-    psu.set_current_limit(1.5, 1)
-    psu.set_voltage(28, 1)
+    psu.set_current_limit(CURRENT_LIMIT, 1)
+    psu.set_voltage(VOLTAGE, 1)
+    stack.callback(psu.output_enable, False, 1)
     psu.output_enable(True, 1)
 
-    while True:
-        try:
-            # Main progam loop.
-            # Sit in this while loop until ctrl+c is pressed.
-            # InstroPSU will acquire data from the psu in the background and publish to the configured Publisher.
+    start = time.monotonic()
+    try:
+        while duration == 0 or time.monotonic() - start < duration:
+            # Wait for the next voltage sample collected by the background daemon.
             voltage = psu.get_channel("myPSU.ch1.voltage", 1, True)
             print(voltage.latest)
-
-        except KeyboardInterrupt:
-            break
+    except KeyboardInterrupt:
+        pass
 
     print("Done")
-    psu.output_enable(False, 1)
