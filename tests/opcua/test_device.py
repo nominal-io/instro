@@ -12,6 +12,7 @@ from asyncua.ua.attribute_ids import AttributeIds
 from asyncua.ua.status_codes import StatusCodes
 from pydantic import ValidationError
 
+from instro.lib.catalog import Catalog
 from instro.lib.publishers import Publisher
 from instro.lib.types import Command, Measurement
 from instro.opcua import (
@@ -57,6 +58,21 @@ def test_invalid_device_config_fails_before_connect(overrides: dict[str, object]
 
     assert failure.value.errors()[0]["loc"] == field
     connect.connect.assert_not_called()
+
+
+def test_catalog_creates_an_unopened_device(endpoint: str, tmp_path: Path) -> None:
+    catalog = Catalog()
+    driver_id = "instro-opcua.opcua.OpcUaDevice"
+    config = {"name": "rig", "connection": {"endpoint_url": endpoint, "pki_dir": str(tmp_path)}}
+
+    device = catalog.create(driver_id, config)
+    assert isinstance(device, OpcUaDevice)
+    assert catalog.describe(device)["driver_id"] == driver_id
+    with pytest.raises(RuntimeError, match="Call open"):
+        _ = device.client
+
+    with device:
+        assert device.read(TEMPERATURE).channel_data == {"rig./0:Objects/2:Rig/2:Temperature": [23.5]}
 
 
 def test_device_revalidates_existing_config_before_connect():
