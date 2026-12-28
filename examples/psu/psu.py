@@ -24,6 +24,12 @@ from instro.lib import FilePublisher, NominalCorePublisher, install_nominal_core
 # enable logging
 logging.basicConfig(level=logging.DEBUG)
 
+# Example settings
+CURRENT_LIMIT = 0.2  # Amps
+INITIAL_VOLTAGE = 0.5  # Volts when the output is enabled, before the sweep
+SETTLE_TIME = 0.5  # Seconds before the initial measurements
+SWEEP_VOLTAGES = range(10)  # 0 through 9 V in 1 V steps
+STEP_DELAY = 1  # Seconds to wait before measuring each step
 DATASET_RID = "<dataset_rid>"  # Replace with your dataset RID.
 
 parser = argparse.ArgumentParser()
@@ -62,21 +68,21 @@ with ExitStack() as stack:
 
     stack.enter_context(psu)
     # Set up initial state of test: current limit, then voltage, then output off
-    psu.apply(current_limit=0.2, voltage=0, channel=1)
+    psu.apply(current_limit=CURRENT_LIMIT, voltage=0, channel=1)
 
-    time.sleep(0.5)
+    time.sleep(SETTLE_TIME)
 
     psu.get_current(channel=1)
     psu.get_voltage(channel=1)
 
     # Disable output before closing the PSU, even if the sweep is interrupted.
     stack.callback(psu.output_enable, False, channel=1)
-    psu.apply(current_limit=0.2, voltage=0.5, enable=True, channel=1)
+    psu.apply(current_limit=CURRENT_LIMIT, voltage=INITIAL_VOLTAGE, enable=True, channel=1)
 
     # Voltage sweep
-    for v in range(10):
+    for v in SWEEP_VOLTAGES:
         psu.set_voltage(v, channel=1)
-        time.sleep(1)
+        time.sleep(STEP_DELAY)
         reading = psu.get_voltage(channel=1)
         psu.get_current(channel=1)
         if reading is not None:
