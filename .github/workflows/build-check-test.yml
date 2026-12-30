@@ -111,3 +111,15 @@ jobs:
       - name: Rust format and lint checks
         run: |
           just check-rust
+
+  # Single required check for branch protection so matrix changes don't require repo settings updates.
+  # `if: always()` ensures a matrix failure fails this job rather than skipping it (GitHub treats skipped required checks as passing).
+  check-and-test-gate:
+    if: always()
+    needs: [check-and-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check check-and-test result
+        env:
+          RESULT: ${{ needs.check-and-test.result }}
+        run: test "$RESULT" = "success"
