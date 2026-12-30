@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/nominal-io/instro/compare/instro-opcua-v1.2.0...instro-opcua-v1.3.0) (2026-12-30)
+
+
+### Features
+
+* **opcua:** register OpcUaDevice in the driver catalog ([#853](https://github.com/nominal-io/instro/issues/853)) ([ad42f24](https://github.com/nominal-io/instro/commit/ad42f2489545e4d21dc6caa8aaa2ee47d8cf33b2))
+
 ## [1.2.0](https://github.com/nominal-io/instro/compare/instro-opcua-v1.1.0...instro-opcua-v1.2.0) (2026-12-15)
 
 
