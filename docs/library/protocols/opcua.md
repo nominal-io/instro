@@ -27,6 +27,10 @@ pip install "instro[opcua]"
 To install the standalone package, run `uv add instro-opcua` or `pip install instro-opcua`.
 If you used a prerelease checkout, update your imports from `instro.unstable.opcua` to `instro.opcua`.
 
+## Driver catalog
+
+With Instro 1.28 or later, use the [driver catalog](/library/driver-catalog.md#construct-an-instrument-from-a-configuration) to create an unopened `OpcUaDevice`. The driver ID is `instro-opcua.opcua.OpcUaDevice`. After you open the device, you can invoke `read` through the catalog with a browse path string.
+
 ## Connect and read
 
 Read the server clock and check the status returned with the sample.

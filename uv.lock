@@ -1791,7 +1791,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "instro", editable = "." },
-    { name = "pydantic", specifier = ">=2.0" },
+    { name = "pydantic", specifier = ">=2.1" },
 ]
 
 [[package]]

@@ -33,6 +33,7 @@ logger = logging.getLogger(__name__)
 _DEFAULT_SUBSCRIPTION_POLL_INTERVAL_MS = 1000.0
 _DEFAULT_SUBSCRIPTION_QUEUE_SIZE = 2
 _UINT32_FIELD = pydantic.Field(strict=True, ge=0, le=2**32 - 1)
+_BROWSE_PATH_SCHEMA = pydantic.GetPydanticSchema(lambda _, handler: handler(str))
 
 
 class _ConfigModel(pydantic.BaseModel):
@@ -58,7 +59,7 @@ class OpcUaConnectionConfig(_ConfigModel):
 
     endpoint_url: str
     authentication: OpcUaAnonymousAuth | OpcUaUsernameAuth = pydantic.Field(
-        default_factory=OpcUaAnonymousAuth, discriminator="mode"
+        default_factory=OpcUaAnonymousAuth, discriminator="mode", json_schema_extra={"required": ["mode"]}
     )
     security_mode: Literal["None", "Sign", "SignAndEncrypt"] = "None"
     security_policy: str = "None"
@@ -134,7 +135,9 @@ class OpcUaDeviceConfig(_ConfigModel):
 
     connection: OpcUaConnectionConfig
     nodes: dict[str, str] = pydantic.Field(default_factory=dict)
-    sampling: OpcUaSubscriptionConfig | OpcUaPollConfig | None = pydantic.Field(default=None, discriminator="kind")
+    sampling: OpcUaSubscriptionConfig | OpcUaPollConfig | None = pydantic.Field(
+        default=None, discriminator="kind", json_schema_extra={"required": ["kind"]}
+    )
 
     @pydantic.field_validator("nodes")
     @classmethod
@@ -320,7 +323,7 @@ class OpcUaDevice(Instrument):
 
         return self._package_measurement(str(node.browse_path.relative_path), value, timestamp)
 
-    def read(self, node_or_path: str | RelativePath | Node) -> Measurement:
+    def read(self, node_or_path: typing.Annotated[str | RelativePath | Node, _BROWSE_PATH_SCHEMA]) -> Measurement:
         """Read a node's Value attribute and publish one measurement.
 
         Use the source timestamp when available, then the server timestamp,
