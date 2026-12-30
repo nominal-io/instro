@@ -165,3 +165,18 @@ def test_docs_import_from_shallowest_module(path: Path) -> None:
                     f"line {text[: match.start()].count(chr(10)) + 1}: import {name} from {best}, not {module}"
                 )
     assert not deeper, "\n".join(deeper)
+
+
+@pytest.mark.parametrize("name", ["DuckDBPublisher", "ParquetPublisher"])
+def test_lib_publishers_lazily_exports_storage_publishers(name: str) -> None:
+    import instro.lib.publishers as publishers
+
+    assert name not in publishers.__all__
+    try:
+        importlib.import_module("duckdb")
+        importlib.import_module("pyarrow")
+    except ImportError:
+        with pytest.raises(ImportError, match="storage"):
+            getattr(publishers, name)
+    else:
+        assert getattr(publishers, name).__name__ == name

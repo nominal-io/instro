@@ -70,6 +70,7 @@ Here is a table of available packages:
 | **OPC UA** | `opcua` | OPC UA client and configured devices |
 |  | `opcua-explorer` | Opt-in terminal explorer for OPC UA nodes |
 | **Plotting** | `plot` | Plotly publisher, with `anywidget` for live notebook plots |
+| **Storage** | `storage` | DuckDB and Parquet publishers for local recordings |
 | **Other** | `contrib` | Community-contributed drivers |
 |  | `unstable` | Experimental unstable modules |
 |  | `pymeasure` | Publish [pymeasure](https://pymeasure.readthedocs.io) instruments through instro |
