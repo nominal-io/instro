@@ -58,6 +58,10 @@ test: test-rust test-python eip-test
 check-types: check-stubs
     uv run mypy
 
+# advisory static typing with ty (non-gating; mypy is the gate)
+check-ty:
+    uvx ty@1.4.0 check --python .venv
+
 # TODO(cartercanedy): generalize this for ethernetip + remove the lethargic wheel smoke test for ethernetip
 # check OPC UA public type contracts and native stub agreement
 check-stubs:
