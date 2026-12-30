@@ -33,7 +33,7 @@ psu.open()
 
 The catalog covers the PSU, DMM, ELoad, scope and AWG vendor registries and config-driven Modbus.
 
-Install `instro[opcua]` to add [OPC UA](/library/protocols/opcua.md) to the catalog. Use the fields from `OpcUaDeviceConfig` and an optional `name` for the instrument. The name defaults to `OpcUaDevice`.
+Install `instro[opcua]` to add [OPC UA](/library/protocols/opcua.md) to the catalog. Supply the fields from `OpcUaDeviceConfig` and a unique `name` for the published channel prefix.
 
 ```python
 device = catalog.create(

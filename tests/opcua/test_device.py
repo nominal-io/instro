@@ -13,6 +13,7 @@ from asyncua.ua.status_codes import StatusCodes
 from pydantic import ValidationError
 
 from instro.lib.catalog import Catalog
+from instro.lib.methods import methods
 from instro.lib.publishers import Publisher
 from instro.lib.types import Command, Measurement
 from instro.opcua import (
@@ -29,6 +30,7 @@ from instro.opcua.types import DataType, RelativePath
 from tests.opcua.conftest import AsyncRunner, ServerNode
 
 TEMPERATURE = "/Objects/2:Rig/2:Temperature"
+DRIVER_ID = "instro-opcua.opcua.OpcUaDevice"
 
 
 @pytest.mark.parametrize(
@@ -60,19 +62,36 @@ def test_invalid_device_config_fails_before_connect(overrides: dict[str, object]
     connect.connect.assert_not_called()
 
 
+def test_catalog_requires_a_channel_prefix_and_explicit_union_tags() -> None:
+    catalog = Catalog()
+    schema = catalog.drivers[DRIVER_ID].config_schema
+    assert schema is not None
+    assert "name" in schema["required"]
+    assert "kind" in schema["properties"]["sampling"]["required"]
+    connection = schema["$defs"]["OpcUaConnectionConfig"]
+    assert "mode" in connection["properties"]["authentication"]["required"]
+
+    with pytest.raises(ValidationError, match="name"):
+        catalog.validate(DRIVER_ID, {"connection": {"endpoint_url": "opc.tcp://localhost"}})
+
+
 def test_catalog_creates_an_unopened_device(endpoint: str, tmp_path: Path) -> None:
     catalog = Catalog()
-    driver_id = "instro-opcua.opcua.OpcUaDevice"
     config = {"name": "rig", "connection": {"endpoint_url": endpoint, "pki_dir": str(tmp_path)}}
 
-    device = catalog.create(driver_id, config)
+    device = catalog.create(DRIVER_ID, config)
     assert isinstance(device, OpcUaDevice)
-    assert catalog.describe(device)["driver_id"] == driver_id
+    description = catalog.describe(device)
+    assert description["driver_id"] == DRIVER_ID
+    read = next(method for method in description["methods"] if method["name"] == "read")
+    assert read["arguments_schema"]["properties"]["node_or_path"]["type"] == "string"
+
     with pytest.raises(RuntimeError, match="Call open"):
         _ = device.client
 
     with device:
-        assert device.read(TEMPERATURE).channel_data == {"rig./0:Objects/2:Rig/2:Temperature": [23.5]}
+        result = methods(device)["read"].invoke({"node_or_path": TEMPERATURE})
+        assert result["channel_data"] == {"rig./0:Objects/2:Rig/2:Temperature": [23.5]}
 
 
 def test_device_revalidates_existing_config_before_connect():

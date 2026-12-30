@@ -97,8 +97,9 @@ def methods(instrument: Instrument) -> dict[str, Method]:
 
     Discovery reads type annotations only; it never calls the instrument or its driver. Methods
     defined on :class:`~instro.lib.instrument.Instrument` itself, and methods whose annotations
-    cannot be resolved or expressed as JSON Schema, are not described. Whether the connected
-    hardware supports a method is only known when it is invoked.
+    cannot be resolved or expressed as JSON Schema, are not described. Discovery preserves
+    ``Annotated`` metadata so a method can specify which arguments it accepts as JSON.
+    Whether the connected hardware supports a method is only known when it is invoked.
 
     Args:
         instrument: Any instrument, however it was constructed.
@@ -157,7 +158,7 @@ def _describe(function: Any) -> _Described | None:
 
 
 def _described(function: Any) -> _Described | None:
-    hints = get_type_hints(function)
+    hints = get_type_hints(function, include_extras=True)
     returned: Any = hints.get("return")
     if not _names(returned, Measurement) and not _names(returned, Command):
         return None

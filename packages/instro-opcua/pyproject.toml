@@ -20,7 +20,7 @@ classifiers = [
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11,<4"
-dependencies = ["instro>=1.15.0", "pydantic>=2.0"]
+dependencies = ["instro>=1.28.0", "pydantic>=2.1"]
 
 [project.entry-points."instro.drivers"]
 opcua = "instro.opcua._catalog:DRIVER"

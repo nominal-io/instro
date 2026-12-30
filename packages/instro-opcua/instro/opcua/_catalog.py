@@ -10,7 +10,11 @@ from .device import OpcUaDevice, OpcUaDeviceConfig
 class _CatalogConfig(OpcUaDeviceConfig):
     """OPC UA configuration with the instrument name used for published channels."""
 
-    name: str = pydantic.Field(default="OpcUaDevice", min_length=1, title="Instrument name")
+    name: str = pydantic.Field(min_length=1, title="Instrument name")
+
+    def create_device(self) -> OpcUaDevice:
+        """Pass the name separately because the device configuration rejects extra fields."""
+        return OpcUaDevice(self.name, self.model_dump(exclude={"name"}))
 
 
 DRIVER = Driver(
@@ -19,5 +23,5 @@ DRIVER = Driver(
     display_name="OpcUaDevice",
     implementation="instro.opcua.device.OpcUaDevice",
     config_model=_CatalogConfig,
-    construct=lambda config: OpcUaDevice(config.name, config.model_dump(exclude={"name"})),
+    construct=_CatalogConfig.create_device,
 )
